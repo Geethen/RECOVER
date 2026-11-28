@@ -1,0 +1,22 @@
+{
+ "max_share_or_rel_area_diff": 0.0,
+ "max_roundtrip_error_in_steps": 0.5000000000002558,
+ "cells_set": 35822331,
+ "files": {
+  "condition_2022": {
+   "pixels": 35733577,
+   "blocks": 4844,
+   "MB": 402.959695
+  },
+  "classes_2022": {
+   "pixels": 35822331,
+   "blocks": 4891,
+   "MB": 50.544064
+  },
+  "trends_2000_2022": {
+   "pixels": 35822331,
+   "blocks": 4891,
+   "MB": 411.037797
+  }
+ }
+}

@@ -78,7 +78,7 @@ def add_hybrid(df, thr, sfx=""):
 
 
 def read_px(pattern, cols):
-    fs = [f for f in glob.glob(str(R / pattern)) if "tmp" not in f]
+    fs = [f for f in glob.glob(str(R / pattern)) if ".tmp" not in os.path.basename(f)]
     return pd.concat([pd.read_parquet(f, columns=cols) for f in fs], ignore_index=True)
 
 
