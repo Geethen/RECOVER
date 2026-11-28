@@ -1,6 +1,0 @@
-{"backend": "gdal", "year": 2017, "tile_id": "x8121p0qtb9yyoam3-0000008192-0000008192", "n_px": 9176, "seconds": 36.04, "batch_blocks": 8, "max_concurrency": 16, "manifest_cache": "on"}
-{"backend": "loader", "year": 2017, "tile_id": "x8121p0qtb9yyoam3-0000008192-0000008192", "n_px": 9176, "seconds": 17.0, "batch_blocks": 8, "max_concurrency": 16, "manifest_cache": "on"}
-{"backend": "gdal", "year": 2018, "tile_id": "xvet7kl93a4u7flz0-0000008192-0000000000", "n_px": 22304, "seconds": 48.59, "batch_blocks": 8, "max_concurrency": 16, "manifest_cache": "on"}
-{"backend": "loader", "year": 2018, "tile_id": "xvet7kl93a4u7flz0-0000008192-0000000000", "n_px": 22304, "seconds": 38.39, "batch_blocks": 8, "max_concurrency": 16, "manifest_cache": "on"}
-{"backend": "gdal", "year": 2017, "tile_id": "x8121p0qtb9yyoam3-0000000000-0000008192", "n_px": 1305898, "seconds": 116.31, "batch_blocks": 8, "max_concurrency": 16, "manifest_cache": "on"}
-{"backend": "loader", "year": 2017, "tile_id": "x8121p0qtb9yyoam3-0000000000-0000008192", "n_px": 1305898, "seconds": 94.17, "batch_blocks": 8, "max_concurrency": 16, "manifest_cache": "on"}
