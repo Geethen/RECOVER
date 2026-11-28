@@ -10,10 +10,10 @@ from tqdm.auto import tqdm
 
 # Initialize Earth Engine with High Volume Endpoint
 try:
-    ee.Initialize(project='ee-gsingh', opt_url='https://earthengine-highvolume.googleapis.com')
+    ee.Initialize(project=os.environ.get("EE_PROJECT", "ee-gsingh"), opt_url='https://earthengine-highvolume.googleapis.com')
 except Exception as e:
     print(f"Failed to initialize GEE High Volume: {e}")
-    ee.Initialize(project='ee-gsingh')
+    ee.Initialize(project=os.environ.get("EE_PROJECT", "ee-gsingh"))
 
 def retry(max_retries=3, backoff_factor=2):
     """Decorator for retrying GEE calls with exponential backoff."""

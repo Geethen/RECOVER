@@ -11,6 +11,7 @@ resumes. Pixels on a shared edge can appear twice; 20_fill_points.py drops dupli
 Output: code/data/abandoned_fill/<ix>_<iy>_<k>.parquet (same columns as abandoned_ag_gpp_2000_2022_SA.parquet)
 Run:    /c/Users/geethen.singh/projects/RECOVER/.venv/Scripts/python.exe national/19_fill_failed_tiles.py
 """
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -77,7 +78,7 @@ def one(img, ix, iy, k):
 
 
 def main():
-    ee.Initialize(project="ee-gsingh", opt_url="https://earthengine-highvolume.googleapis.com")
+    ee.Initialize(project=os.environ.get("EE_PROJECT", "ee-gsingh"), opt_url="https://earthengine-highvolume.googleapis.com")
     OUT.mkdir(parents=True, exist_ok=True)
     img = stack()
     jobs = [(ix, iy, k) for ix, iy in CELLS for k in range(SUB * SUB)]

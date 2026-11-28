@@ -35,7 +35,7 @@ MAX_WORKERS = 10
 MAX_RETRIES = 3
 
 
-def init_gee(project="ee-gsingh"):
+def init_gee(project=os.environ.get("EE_PROJECT", "ee-gsingh")):
     try:
         ee.Initialize(project=project,
                       opt_url="https://earthengine-highvolume.googleapis.com")

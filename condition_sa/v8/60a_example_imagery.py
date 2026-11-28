@@ -9,6 +9,7 @@ per site so that every tile has the same extent.
 Output: data/example_imagery/<site>_<source>_<date>.png and index.json. Needs earthengine-api (project ee-gsingh):
 run with the `geo` pixi env, e.g. ~/.pixi/envs/geo/python.exe v8/60a_example_imagery.py
 """
+import os
 import io
 import json
 import math
@@ -55,7 +56,7 @@ def landsat(lon, lat, year):
 
 
 def main():
-    ee.Initialize(project="ee-gsingh")
+    ee.Initialize(project=os.environ.get("EE_PROJECT", "ee-gsingh"))
     OUT.mkdir(parents=True, exist_ok=True)
     index = {"half_m": HALF_M, "sites": {}}
     for site, s in SITES.items():

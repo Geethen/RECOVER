@@ -275,7 +275,7 @@ def identify_recovering_pixels(eco_id, chunk_size=50000, test_mode=False):
 # ======================================================================
 
 def extract_embeddings(eco_id, df_rec=None, batch_size=2000, max_workers=20,
-                       project='ee-gsingh', test_mode=False):
+                       project=os.environ.get("EE_PROJECT", "ee-gsingh"), test_mode=False):
     """Batch-extract AlphaEarth 64D embeddings from GEE.
 
     Benchmark lessons applied:

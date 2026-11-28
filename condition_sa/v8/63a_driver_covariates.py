@@ -14,6 +14,7 @@ old-field pixel in national/data/aef/abandoned/points.parquet. Sampled with redu
 Rerunning this script overwrites data/driver_covariates.parquet: rerun 63b_ afterwards.
 Output: data/driver_covariates.parquet. Resumable (data/driver_batches/). Run: pixi run -e gee python v8/63a_driver_covariates.py
 """
+import os
 import concurrent.futures as cf
 import time
 
@@ -72,7 +73,7 @@ def batch(i, df, layers):
 
 
 def main():
-    ee.Initialize(project="ee-gsingh", opt_url="https://earthengine-highvolume.googleapis.com")
+    ee.Initialize(project=os.environ.get("EE_PROJECT", "ee-gsingh"), opt_url="https://earthengine-highvolume.googleapis.com")
     P = pd.read_parquet(lib.HERE.parent / "national" / "data" / "aef" / "abandoned" / "points.parquet", columns=["x", "y"])
     c = pd.DataFrame({"cell_x": np.floor(P.x.to_numpy() / CELL).astype(np.int64),
                       "cell_y": np.floor(P.y.to_numpy() / CELL).astype(np.int64)}).drop_duplicates().reset_index(drop=True)

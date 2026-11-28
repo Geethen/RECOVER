@@ -14,6 +14,7 @@ nat_2km and fire_n are copied from data/driver_covariates_worldclim_srtm.parquet
 Output: data/driver_covariates.parquet (the file 63_drivers.py reads; old values kept as *_wc / *_srtm columns),
 batches in data/driver_batches_gem15/. Run: pixi run -e gee python v8/63b_driver_covariates_chelsa_gem15.py
 """
+import os
 import concurrent.futures as cf
 import time
 
@@ -73,7 +74,7 @@ def batch(i, df, img):
 
 
 def main(test=False):
-    ee.Initialize(project="ee-gsingh", opt_url="https://earthengine-highvolume.googleapis.com")
+    ee.Initialize(project=os.environ.get("EE_PROJECT", "ee-gsingh"), opt_url="https://earthengine-highvolume.googleapis.com")
     c = pd.read_parquet(OLD)
     img = gem_slope()
     jobs = [(i, c.iloc[s:s + BATCH]) for i, s in enumerate(range(0, len(c), BATCH))]

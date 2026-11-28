@@ -54,7 +54,7 @@ DATA_DIR = os.path.join(BASE_DIR, "data")
 
 
 # ── GEE Helpers ─────────────────────────────────────────────────────
-def init_gee(project="ee-gsingh"):
+def init_gee(project=os.environ.get("EE_PROJECT", "ee-gsingh")):
     try:
         ee.Initialize(project=project,
                       opt_url="https://earthengine-highvolume.googleapis.com")

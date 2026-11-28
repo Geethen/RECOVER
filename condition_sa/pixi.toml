@@ -9,7 +9,8 @@
 #   pixi run -e gee step02e            # the Earth Engine steps need the gee env
 #
 # The Rust kernels keep their own workspace (pipeline/rust_kernels/pixi.toml):
-# their toolchain is Windows-specific (see its README) and nothing here needs it.
+# their toolchain is Windows-specific (see its README). v8/41_v8_local.py (paper stage 2)
+# loads the built condition_rs.dll; the other stages do not need it.
 [workspace]
 name = "condition-sa"
 channels = ["conda-forge"]
@@ -45,9 +46,9 @@ affine = ">=2.4"
 [pypi-dependencies]
 condition = { path = "pipeline", editable = true }
 aef-loader-plus = { path = "aef_loader_plus", editable = true }
-# CAST::knndm port (spatial CV folds). Local path for now; switch to a pinned
-# git dependency once the repo has a remote, before submission.
-knndm = { path = "../../../knndm", editable = true }
+# CAST::knndm port (spatial CV folds and TWCV weights), pinned to the commit the
+# paper runs used.
+knndm = { git = "https://github.com/Geethen/pyKNNDM.git", rev = "93ece35969541a01bf143a732db58b82159dbe67" }
 
 [feature.dev.dependencies]
 pytest = ">=9"
@@ -64,7 +65,7 @@ gee = { features = ["dev", "gee"], solve-group = "main" }
 [tasks]
 test = { cmd = "python -m pytest -q -m 'not network and not slow'", cwd = "pipeline" }
 test-all = { cmd = "python -m pytest -q", cwd = "pipeline" }
-lint = { cmd = "ruff check pipeline/src pipeline/scripts pipeline/tests national" }
+lint = { cmd = "ruff check --config pipeline/pyproject.toml pipeline/src pipeline/scripts pipeline/tests national" }
 step00 = "python pipeline/scripts/00_build_polygons.py"
 step01 = "python pipeline/scripts/01_plan_reads.py"
 step02 = "python pipeline/scripts/02_extract_embeddings.py"
@@ -84,6 +85,24 @@ national01 = "python national/01_build_points.py"
 national02 = "python national/02_score_national.py"
 national03 = "python national/03_summarise.py"
 national04 = "python national/04_extract_aef.py"
+
+# --- Paper reproduction (README.md, "Reproduce the paper"). Each stage reads the
+# outputs of the stage before it; run them in order. ---
+# Stage 2: deployed scores for every abandoned pixel and the national sample. 2025 is scored
+# too because 57_hybrid_scope.py reads both years; the paper reports 2022.
+paper-scores = { cmd = "python v8/37_v8_final.py 2022 2025 && python v8/41_v8_local.py 2022 2025", env = { PYTHONIOENCODING = "utf-8" } }
+paper-scores-allnat = { cmd = "python v8/41_v8_local.py 2022", env = { V8_ALL_NATURALS = "1", PYTHONIOENCODING = "utf-8" } }
+# Stage 3: GPP / short-vegetation-height trends 2000-2022 (Mann-Kendall, Hamed-Rao).
+paper-trends = { cmd = "python v8/30_trajectory_gpp_svh.py && python v8/50_trajectory_hamed_rao.py", env = { PYTHONIOENCODING = "utf-8" } }
+# Stage 4: evaluation (spatial CV of the natural-vs-converted separation, expert thicket test).
+paper-eval = { cmd = "python v8/25_deploy_all_bioregions.py && python v8/bo/expert_corr.py && python v8/bo/fig5a_nested_v3.py --deployed", env = { V8_SUFFIX = "_v3", V8_TAG = "_reference_unoptimised", PYTHONIOENCODING = "utf-8" } }
+# Stage 5: manuscript numbers and supplementary tables (results/*.json, *.csv, *.md).
+paper-numbers = { cmd = "python v8/57_hybrid_scope.py && python v8/42_paper_matrix.py && python v8/51_paper_population.py && python v8/61_ecology_summaries.py && python v8/63_drivers.py && python v8/71_table_s1.py && python v8/72_supp_tables_md.py && python v8/83a_supp_chart_tables.py", env = { PYTHONIOENCODING = "utf-8" } }
+# Stage 6: figures (v8/figures/paper/). Run `pixi run -e gee python v8/60a_example_imagery.py`
+# first: it fetches the Landsat and Esri Wayback imagery for the example-sites figure.
+paper-figures = { cmd = "python v8/53_paper_workflow_v2.py && python v8/44_paper_figures.py && python v8/45_paper_fig5.py && python v8/47_paper_supp.py && python v8/60_paper_fig_example.py && python v8/77_figS_reference_selection.py && python v8/82_spline_invariance.py && python v8/83_supp_charts.py && python v8/bo/expert_corr_fig.py", env = { PYTHONIOENCODING = "utf-8" } }
+# Stage 7: final 2022 layers for Google Earth Engine (v8/results/gee_layers/).
+gee-layers = { cmd = "python v8/84_gee_layers.py", env = { PYTHONIOENCODING = "utf-8" } }
 
 # data/ and outputs/ are condition_sa/data and condition_sa/outputs, as in the
 # 2026-09 runs (CHANGES_SA.md). pixi expands variables in the host shell's

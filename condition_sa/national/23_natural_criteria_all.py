@@ -15,6 +15,7 @@ Output: national/data/natural_criteria_all.parquet (pid, sbtn, nf, ghm, bii, c1,
   natural_raw = the old code's rule (B0 >= 1), kept to compare with the flags the points were selected with.
 Run:    pixi run -e gee python national/23_natural_criteria_all.py   (resumes from data/natural_criteria_parts/)
 """
+import os
 import importlib.util
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -47,7 +48,7 @@ def part(i, df):
 
 
 def main():
-    ee.Initialize(project="ee-gsingh", opt_url="https://earthengine-highvolume.googleapis.com")
+    ee.Initialize(project=os.environ.get("EE_PROJECT", "ee-gsingh"), opt_url="https://earthengine-highvolume.googleapis.com")
     PARTS.mkdir(parents=True, exist_ok=True)
     P = pd.read_parquet(PTS, columns=["pid", "lon", "lat"])
     chunks = [P.iloc[i:i + CHUNK] for i in range(0, len(P), CHUNK)]

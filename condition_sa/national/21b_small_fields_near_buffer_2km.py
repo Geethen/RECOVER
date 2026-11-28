@@ -8,6 +8,7 @@ Distance to the nearest filled pixel with fastDistanceTransform at 30 m (3 km = 
 cell (a 4 km margin so edges see their neighbours), summed over South Africa.
 Output: national/data/small_fields_near_buffer.json. Run: pixi run -e gee python national/21_small_fields_near_buffer.py
 """
+import os
 import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -45,7 +46,7 @@ def one(cell):
 
 
 def main():
-    ee.Initialize(project="ee-gsingh", opt_url="https://earthengine-highvolume.googleapis.com")
+    ee.Initialize(project=os.environ.get("EE_PROJECT", "ee-gsingh"), opt_url="https://earthengine-highvolume.googleapis.com")
     sa = ee.FeatureCollection("FAO/GAUL/2015/level0").filter(ee.Filter.eq("ADM0_NAME", "South Africa")).geometry()
     cells = [(x, y) for x in range(16, 33) for y in range(-35, -22)
              if ee.Geometry.Rectangle([x, y, x + 1, y + 1]).intersects(sa, 100).getInfo()]

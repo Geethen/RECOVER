@@ -9,7 +9,7 @@ from tqdm.auto import tqdm
 
 # Initialize Earth Engine with High Volume Endpoint
 try:
-    ee.Initialize(project='ee-gsingh', opt_url='https://earthengine-highvolume.googleapis.com')
+    ee.Initialize(project=os.environ.get("EE_PROJECT", "ee-gsingh"), opt_url='https://earthengine-highvolume.googleapis.com')
     print("[OK] Initialized GEE with High Volume Endpoint")
 except Exception as e:
     print(f"Failed to initialize GEE High Volume: {e}")

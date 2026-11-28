@@ -8,6 +8,7 @@ This samples the same layers at every grid point (nearest pixel at 30 m) so the 
 Output: national/data/grid_natural_flags.parquet (pid, sbtn, nf, ghm, bii, natural)
 Run:    pixi run -e gee python national/22_grid_natural_flags.py
 """
+import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -49,7 +50,7 @@ def one(df):
 
 
 def main():
-    ee.Initialize(project="ee-gsingh", opt_url="https://earthengine-highvolume.googleapis.com")
+    ee.Initialize(project=os.environ.get("EE_PROJECT", "ee-gsingh"), opt_url="https://earthengine-highvolume.googleapis.com")
     P = pd.read_parquet(PTS, columns=["pid", "role", "bioregion_id", "lon", "lat"])
     P = P[P.pid.astype(str).str.startswith("ras")].reset_index(drop=True)
     print(len(P), "grid points", flush=True)

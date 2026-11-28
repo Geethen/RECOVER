@@ -10,6 +10,7 @@ Sampled with reduceRegions(first) at 90 m, in batches of 4,000 points, 8 request
 Output: v8/data/env_covariates.parquet (pid + covariates). Resumable per batch (v8/data/env_batches/).
 Run with an environment that has earthengine-api (not the pixi env):  <python> v8/34_env_covariates.py
 """
+import os
 import concurrent.futures as cf
 import time
 from pathlib import Path
@@ -23,7 +24,7 @@ OUT = HERE / "data" / "env_batches"
 OUT.mkdir(parents=True, exist_ok=True)
 BATCH = 4000
 
-ee.Initialize(project="ee-gsingh")
+ee.Initialize(project=os.environ.get("EE_PROJECT", "ee-gsingh"))
 bio = ee.Image("WORLDCLIM/V1/BIO")
 dem = ee.Image("USGS/SRTMGL1_003").select("elevation")
 slope = ee.Terrain.slope(dem).rename("slope")

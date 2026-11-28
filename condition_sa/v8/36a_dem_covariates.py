@@ -12,6 +12,7 @@ Resumable per batch (v8/data/dem_batches_b20/<key>/, key = hash of the point lis
 changed point list or band set never reuses old batches).
 Run with an environment that has earthengine-api (not the pixi env):  <python> v8/36a_dem_covariates.py
 """
+import os
 import concurrent.futures as cf
 import hashlib
 import time
@@ -24,7 +25,7 @@ HERE = Path(__file__).resolve().parent
 BATCH = 2000
 COLS = ["elev", "elev90", "slope", "tpi990"]
 
-ee.Initialize(project="ee-gsingh")
+ee.Initialize(project=os.environ.get("EE_PROJECT", "ee-gsingh"))
 _col = ee.ImageCollection("COPERNICUS/DEM/GLO30")
 dem = _col.select("DEM").mosaic().setDefaultProjection(_col.first().select("DEM").projection())
 STACK = ee.Image.cat([
