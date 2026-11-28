@@ -1,7 +1,8 @@
 # Git hooks, adapted from NINAnor/template-python (https://github.com/NINAnor/template-python).
 # Differences: the environment is pixi (conda-forge GDAL), so the uv-lock and deptry hooks are
-# replaced by the pixi tests in CI; ruff checks the package code only (pipeline/, national/), as
-# `pixi run lint` does, and does not reformat the analysis scripts that produced the paper.
+# replaced by the pixi tests in CI; ruff checks for run-breaking errors only and does not reformat
+# the analysis scripts that produced the paper; machine-written results are exempt from the
+# whitespace and JSON hooks (Python writes NaN, which strict JSON rejects).
 # Install: `uv tool install prek` (or `pipx install prek`), then `prek install`; run: `prek run --all-files`.
 # schema: https://www.schemastore.org/prek.json
 
@@ -12,7 +13,7 @@ hooks = [
   # machine-written result files and locks stay byte-identical to the runs
   {id = "trailing-whitespace", exclude = '^condition_sa/(pixi\.lock|v8/results/|v8/bo/runs/|v8/bo/optenv/pixi\.lock)'},
   {id = "end-of-file-fixer", exclude = '^condition_sa/(pixi\.lock|v8/results/|v8/bo/runs/|v8/bo/optenv/pixi\.lock)'},
-  {id = "check-json"},
+  {id = "check-json", exclude = '^condition_sa/v8/(results|bo/runs|report)/'},
   {id = "check-toml"},
   {id = "check-yaml"},
   {id = "check-case-conflict"},
@@ -39,7 +40,9 @@ rev = "v1.24.1"
 
 [[repos]]
 hooks = [
-  {id = "ruff-check", args = ["--config", "condition_sa/pipeline/pyproject.toml"], files = '^condition_sa/(pipeline/(src|scripts|tests)|national)/'}
+  # errors that break a run (syntax errors, undefined names) in all Python; the full style lint of the package code
+  # is `pixi run lint` and is not enforced, so the analysis code stays as it produced the paper
+  {id = "ruff-check", args = ["--select", "E9,F63,F7,F82", "--no-fix"]}
 ]
 repo = "https://github.com/astral-sh/ruff-pre-commit"
 rev = "v0.15.10"
