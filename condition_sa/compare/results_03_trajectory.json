@@ -1,0 +1,235 @@
+{
+  "stand_level": {
+    "n_stands_matched": 327,
+    "n_unlabelled_stands_total": 375,
+    "n_existing_points_total": 55551,
+    "crosstab_trajectory_x_existing_bucket": {
+      "0% recovering (class 0 only)": {
+        "fluctuating": 0,
+        "improving": 2,
+        "stable": 1
+      },
+      "<50% recovering": {
+        "fluctuating": 1,
+        "improving": 6,
+        "stable": 37
+      },
+      "50-99% recovering": {
+        "fluctuating": 26,
+        "improving": 30,
+        "stable": 203
+      },
+      "100% recovering (class 1 only)": {
+        "fluctuating": 1,
+        "improving": 4,
+        "stable": 16
+      }
+    },
+    "new_improving_vs_old_recovering_agreement": 0.20795107033639143,
+    "new_improving_vs_old_recovering_kappa": -0.020532841701912385,
+    "corr_sen_slope_vs_gpp_slope": {
+      "n": 327,
+      "spearman_r": 0.20813319294334387,
+      "spearman_p": 0.00015011094101221678,
+      "pearson_r": 0.18266624704079987,
+      "pearson_p": 0.000905042798837525
+    },
+    "corr_sen_slope_vs_svh_slope": {
+      "n": 327,
+      "spearman_r": 0.053190211504749146,
+      "spearman_p": 0.3376384644888087,
+      "pearson_r": -0.010082875141476327,
+      "pearson_p": 0.8558680306015513
+    },
+    "corr_sen_slope_vs_existing_sen_slope_sparse": {
+      "n": 206,
+      "spearman_r": 0.08899857131438649,
+      "spearman_p": 0.2033294392490389,
+      "pearson_r": 0.015440081811668147,
+      "pearson_p": 0.8256596962770905
+    },
+    "n_stands_with_sparse_sen_slope": 206
+  },
+  "pixel_level": {
+    "n_matched": 55551,
+    "median_match_dist_m": 3.982658309302284,
+    "p90_match_dist_m": 5.62337988714338,
+    "crosstab_new_traj_x_existing_class_label": {
+      "Both recovering": {
+        "declining": 36,
+        "fluctuating": 10692,
+        "improving": 13009,
+        "stable": 15416
+      },
+      "No data / NIAPS excluded": {
+        "declining": 15,
+        "fluctuating": 4042,
+        "improving": 5328,
+        "stable": 7013
+      }
+    },
+    "corr_sen_slope_vs_gpp_slope": {
+      "n": 55551,
+      "spearman_r": 0.18083110431137378,
+      "spearman_p": 0.0,
+      "pearson_r": 0.15535093190795002,
+      "pearson_p": 4.537417217550581e-297
+    },
+    "corr_sen_slope_vs_svh_slope": {
+      "n": 55551,
+      "spearman_r": -0.1798510391448547,
+      "spearman_p": 0.0,
+      "pearson_r": -0.1951901635642338,
+      "pearson_p": 0.0
+    },
+    "corr_sen_slope_vs_existing_sen_slope_sparse": {
+      "n": 904,
+      "spearman_r": 0.11501021724100319,
+      "spearman_p": 0.0005308557050033679,
+      "pearson_r": 0.05872236377488436,
+      "pearson_p": 0.07762068150094631
+    },
+    "n_pixels_with_sparse_sen_slope": 904
+  },
+  "cultivated_improving_investigation": {
+    "by_role_slope_summary": [
+      {
+        "ref_role": "bad",
+        "n": 400,
+        "frac_slope_pos": 0.9875,
+        "mean_slope": 0.0669,
+        "median_slope": 0.0527
+      },
+      {
+        "ref_role": "good",
+        "n": 2046,
+        "frac_slope_pos": 0.9795,
+        "mean_slope": 0.0554,
+        "median_slope": 0.0502
+      },
+      {
+        "ref_role": "unlabelled",
+        "n": 375,
+        "frac_slope_pos": 1.0,
+        "mean_slope": 0.062,
+        "median_slope": 0.06
+      }
+    ],
+    "bad_trajectory_counts": {
+      "stable": 243,
+      "improving": 104,
+      "fluctuating": 53
+    },
+    "bad_trajectory_frac": {
+      "stable": 0.6075,
+      "improving": 0.26,
+      "fluctuating": 0.1325
+    },
+    "bad_by_trajectory_slope_mkp_sd": [
+      {
+        "trajectory": "fluctuating",
+        "sen_slope": 0.1062,
+        "mk_p": 0.1114,
+        "sd": 0.3838
+      },
+      {
+        "trajectory": "improving",
+        "sen_slope": 0.1071,
+        "mk_p": 0.0297,
+        "sd": 0.3374
+      },
+      {
+        "trajectory": "stable",
+        "sen_slope": 0.0411,
+        "mk_p": 0.276,
+        "sd": 0.215
+      }
+    ],
+    "axis_level_by_role_by_year": [
+      {
+        "ref_role": "bad",
+        "c_2017": -0.2039,
+        "c_2018": -0.2619,
+        "c_2019": -0.2785,
+        "c_2020": -0.2013,
+        "c_2021": -0.1611,
+        "c_2022": -0.1073,
+        "c_2023": -0.1297,
+        "c_2024": -0.1391,
+        "c_2025": -0.1571
+      },
+      {
+        "ref_role": "good",
+        "c_2017": 0.1371,
+        "c_2018": 0.0868,
+        "c_2019": 0.0638,
+        "c_2020": 0.0937,
+        "c_2021": 0.1488,
+        "c_2022": 0.2103,
+        "c_2023": 0.198,
+        "c_2024": 0.1846,
+        "c_2025": 0.1594
+      },
+      {
+        "ref_role": "unlabelled",
+        "c_2017": 0.0182,
+        "c_2018": -0.0396,
+        "c_2019": -0.0587,
+        "c_2020": -0.0057,
+        "c_2021": 0.0392,
+        "c_2022": 0.1015,
+        "c_2023": 0.0813,
+        "c_2024": 0.0755,
+        "c_2025": 0.0504
+      }
+    ],
+    "pixel_grain_by_role": [
+      {
+        "role": "bad",
+        "n": 32259,
+        "frac_pos": 0.9808115564648625,
+        "mean_slope": 0.07161746197854418,
+        "n_improving": 8702.0,
+        "n_declining": 1.0,
+        "frac_improving": 0.26975417712886324
+      },
+      {
+        "role": "good",
+        "n": 161498,
+        "frac_pos": 0.9730089536712528,
+        "mean_slope": 0.059191756281546604,
+        "n_improving": 27052.0,
+        "n_declining": 127.0,
+        "frac_improving": 0.16750671834945324
+      },
+      {
+        "role": "unlabelled",
+        "n": 1823027,
+        "frac_pos": 0.9861592834335421,
+        "mean_slope": 0.07146890857996674,
+        "n_improving": 423392.0,
+        "n_declining": 1007.0,
+        "frac_improving": 0.23224669738846435
+      },
+      {
+        "role": "conflict",
+        "n": 36,
+        "frac_pos": 1.0,
+        "mean_slope": 0.059300982319409896,
+        "n_improving": 5.0,
+        "n_declining": 0.0,
+        "frac_improving": 0.1388888888888889
+      }
+    ],
+    "conclusion": "The 26% 'improving' cultivated-stand rate is NOT a cultivated-specific recovery signal. sen_slope is positive for 98.75% of cultivated stands, 97.9% of NATURAL REFERENCE stands and 100% of abandoned stands alike (near-identical mean magnitude, 0.055-0.067 z/yr) -- a shared, AOI-wide upward drift on the naturalness axis that predates any land-use interpretation. Candidate drivers (not adjudicated here, no independent data checked): (a) genuine widespread greening from Eastern Cape rainfall recovery after the ~2015-2019 multi-year drought into wetter 2020-2023 La Nina years, which would lift crop vigour and natural vegetation alike, not just abandoned land; (b) a systematic AlphaEarth annual-embedding artefact (processing-baseline or compositing changes across 2017-2025 pushing the same ground toward the 'natural' pole every year, independent of true land cover). Within that shared drift, 'improving' vs 'stable' cultivated stands differ mainly in how little year-to-year noise (sd) surrounds the same-sized slope, not in the slope itself -- i.e. the classifier is partly just picking out the least-noisy series to call significant, which is exactly the underpowered-p-value failure mode CHANGES_SA.md already flags for the missing-Hansen fallback."
+  },
+  "declining_absence": {
+    "n_stands_negative_slope": 47,
+    "n_stands_total": 2821,
+    "n_stands_negative_and_significant": 1,
+    "n_pixels_negative_slope": 30210,
+    "n_pixels_total": 2016820,
+    "n_pixels_negative_and_significant": 1135,
+    "conclusion": "'declining' is not merely rare because the fallback p-value rule is underpowered on 9 points (it is, see docs/METHODS.md point 7 and CHANGES_SA.md \u00a73) -- it is rare because almost nothing in this AOI has a negative slope to begin with. Only 47/2821 stands (1.7%) and 30,210/2,016,820 pixels (1.50%) show ANY sign of decline on the naturalness axis in 2017-2025, before even applying significance. This is the same AOI-wide upward drift documented in section C: with virtually the whole population moving one direction, there is very little raw material for 'declining' to be built from, gate or no gate, Hansen or no Hansen. Genuine local degradation (if present) would need to be a steeper-than-average negative deviation FROM that shared trend to register at all under either rule -- something this pilot's un-calibrated (no Hansen) trajectory step cannot currently separate from the background drift."
+  }
+}

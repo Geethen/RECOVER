@@ -1,0 +1,302 @@
+<title>Condition Scoring Speed-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f6f7f4; --surface:#ffffff; --ink:#15201c; --ink-2:#4a5752; --ink-3:#77837e;
+  --rule:#dde2dc; --grid:#e8ece6; --accent:#2a78d6; --accent-2:#eb6834; --muted-bar:#b9c2bd;
+  --ok:#1f7a4d; --ok-bg:#e3f2e9; --warn:#8a5a00; --warn-bg:#fbf0d6; --code-bg:#eef1ec;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#121614; --surface:#1a1f1d; --ink:#eef2ef; --ink-2:#b8c2bd; --ink-3:#8b9892;
+    --rule:#2c3431; --grid:#252c29; --accent:#3987e5; --accent-2:#d95926; --muted-bar:#4b5652;
+    --ok:#7fd3a4; --ok-bg:#1c3326; --warn:#f0c46a; --warn-bg:#3a2f14; --code-bg:#222826;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121614; --surface:#1a1f1d; --ink:#eef2ef; --ink-2:#b8c2bd; --ink-3:#8b9892;
+  --rule:#2c3431; --grid:#252c29; --accent:#3987e5; --accent-2:#d95926; --muted-bar:#4b5652;
+  --ok:#7fd3a4; --ok-bg:#1c3326; --warn:#f0c46a; --warn-bg:#3a2f14; --code-bg:#222826;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:960px;margin:0 auto;padding-inline:20px;padding-block:40px 72px}
+h1,h2,h3{font-family:"Newsreader",Georgia,"Times New Roman",serif;font-weight:600;text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:2.3rem;letter-spacing:-.01em}
+h2{font-size:1.55rem;margin-top:8px}
+h3{font-size:1.15rem;font-weight:500}
+p{margin:0;max-width:68ch}
+.eyebrow{font:500 .74rem/1 "Public Sans",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.lede{color:var(--ink-2);font-size:1.06rem}
+section{display:grid;gap:16px;padding-block:32px;border-top:1px solid var(--rule)}
+header{display:grid;gap:14px;padding-bottom:28px}
+.mono,code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.86em}
+code{background:var(--code-bg);padding:1px 5px;border-radius:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:6px}
+.kpi{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;display:grid;gap:4px}
+.kpi b{font:600 1.7rem/1.1 "Newsreader",Georgia,serif;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--ink-2);font-size:.88rem;line-height:1.4}
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--rule);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{font-weight:600;color:var(--ink-2);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:.74rem;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.same{background:var(--ok-bg);color:var(--ok)}
+.pill.round{background:var(--code-bg);color:var(--ink-2)}
+.pill.noise{background:var(--warn-bg);color:var(--warn)}
+.chart{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px 16px 10px;display:grid;gap:8px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .cap{color:var(--ink-3);font-size:.82rem}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.84rem;color:var(--ink-2)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:720px){.two{grid-template-columns:1fr}h1{font-size:1.85rem}}
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:720px){.flow{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px;display:grid;gap:10px;align-content:start}
+.card ol{margin:0;padding-left:20px;display:grid;gap:4px;color:var(--ink-2);font-size:.92rem}
+.note{font-size:.9rem;color:var(--ink-2)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:.8rem;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:10;max-width:260px}
+@media (prefers-reduced-motion:reduce){#tip{transition:none}}
+ul.plain{margin:0;padding-left:20px;display:grid;gap:6px;max-width:72ch}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">condition_sa · step 04_condition.py · Eastern Cape abandoned-ag pilot</div>
+  <h1>Condition scoring: 123 minutes to 5.3</h1>
+  <p class="lede">Speed changes to the per-pixel condition scoring (DoR against good and transformed reference pools), made on 26–27 September 2026. They were tested on the full SA pilot of 2,821 stands, 25,389 stand-years and 18.3&nbsp;M pixel-years, against the run of 26&nbsp;September.</p>
+  <div class="kpis">
+    <div class="kpi"><b>×23</b><span>whole step, 123.1 → 5.3 min, with the fast flags</span></div>
+    <div class="kpi"><b>0 / 25,389</b><span>stand-years differ with the default flags: bit-identical to 26 Sep</span></div>
+    <div class="kpi"><b>0.55%</b><span>of stand-years change class with the fast flags (local scope). None flip good↔poor</span></div>
+    <div class="kpi"><b>0.917</b><span>stand AUC (local), unchanged; global 0.903, unchanged</span></div>
+  </div>
+</header>
+
+<section>
+  <div class="eyebrow">1 · Method</div>
+  <h2>What the loop does, before and after</h2>
+  <p>The scoring maths is unchanged. Each pixel still gets a cosine kNN (k = 25) distance to its stand's good pool and to the pooled transformed pool, in the whitened metric. Each stand-year still gets a donor-clustered bootstrap CI from 2,000 resamples. What changed is how the work is scheduled, and, only under opt-in flags, which random numbers the bootstrap draws.</p>
+  <div class="flow">
+    <div class="card">
+      <h3>26 September run</h3>
+      <ol>
+        <li>One Python loop over 2,821 stands, one thread</li>
+        <li>Per stand-year: whiten and normalise the shared transformed pool again</li>
+        <li>Per stand-year and scope: NumPy distance matrix, partition, mean</li>
+        <li>Bootstrap: 2,000 × ~1,300 cluster indices drawn per call from one shared generator, consumed in stand order</li>
+        <li>No checkpoint until the end of the loop</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>27 September, fastest flags</h3>
+      <ol>
+        <li>10 worker processes, biggest stands first. Each worker memory-maps the 4.7&nbsp;GB embedding matrix instead of holding a copy</li>
+        <li>The 2,467 small stands (≤ 200 px) are scored 64 at a time per year, with one transformed-pool matmul for all their pixels</li>
+        <li>Transformed pool whitened once per year, not once per stand-year</li>
+        <li>Numba top-k and bootstrap kernels</li>
+        <li>Thinned bootstrap: draws only the clusters that can move the kNN mean, from a per-stand generator</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3 style="margin-top:8px">Every change since 26 September, and what it does to the numbers</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Change</th><th>Flag</th><th>Effect on output</th><th class="num">Speed</th></tr></thead>
+    <tbody>
+      <tr><td>Numba bootstrap prefix walk, cheaper int32 draw, partition-based prefix</td><td>always</td><td><span class="pill same">bit-identical</span></td><td class="num">bootstrap ×6</td></tr>
+      <tr><td>Fused cosine top-k (numba, float64 sum)</td><td>always</td><td><span class="pill round">pixel DoR ≤ 1.8e-7</span></td><td class="num">kNN ×3 on large stands</td></tr>
+      <tr><td>Sorted per-year index instead of an 18&nbsp;M-key dict; pools normalised and transposed once per stand</td><td>always</td><td><span class="pill same">bit-identical</span></td><td class="num">setup 19 → 10 s</td></tr>
+      <tr><td>Transformed pool cached per (type, year)</td><td>always</td><td><span class="pill same">bit-identical</span></td><td class="num">×1.08</td></tr>
+      <tr><td>Per-stand generator seeded from (seed, crc32(stand))</td><td><code>--boot-rng per-stand</code></td><td><span class="pill noise">CI: new random stream</span></td><td class="num">enables parallel</td></tr>
+      <tr><td>Thinned draw: Binomial count onto the ~200 clusters that matter, then uniform picks</td><td><code>--boot-draw thinned</code></td><td><span class="pill noise">CI: same law, new stream</span></td><td class="num">bootstrap ×3.5</td></tr>
+      <tr><td>Small stands batched per forest type and year</td><td><code>--batch-small 200</code></td><td><span class="pill round">stand identical, pixel ≤ 3.6e-7</span></td><td class="num">×1.58 serial</td></tr>
+      <tr><td>Worker processes on memory-mapped embeddings</td><td><code>--parallel process --workers 10</code></td><td><span class="pill round">= threaded run exactly</span></td><td class="num">×1.4 over threads</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">"Same law, new stream": the thinned draw produces exactly the joint distribution of the full draw's cluster multiplicities, so each interval is estimated from an equivalent bootstrap with different random numbers. Serial and any parallel run differ in 1 of 5,400 stand-years in the bench (a near-tie in the bootstrap prefix caused by multi-threaded BLAS rounding). All parallel modes agree with each other exactly.</p>
+</section>
+
+<section>
+  <div class="eyebrow">2 · Speed</div>
+  <h2>Full dataset, whole step</h2>
+  <div class="chart" id="c-full"><svg role="img" aria-label="Full-run minutes by configuration"></svg>
+    <div class="cap">Minutes for all of 04_condition.py on 2,821 stands. 26 Sep and fast runs include setup, calibration and writing; the other two are the scoring loop plus setup.</div></div>
+  <h2 style="margin-top:12px">Which change bought what</h2>
+  <p>A 600-stand bench of small (81-pixel) stands, all with <code>--boot-rng per-stand --boot-draw thinned</code>, so only the batching and parallel settings vary. The sampling stride picked no large stands, so this measures the small-stand path, which is 2,446 of the 2,821 stands.</p>
+  <div class="chart" id="c-bench"><svg role="img" aria-label="600-stand bench seconds by configuration"></svg>
+    <div class="cap">Scoring-loop seconds, 600 small stands. Twelve processes oversubscribe this laptop (2 performance + 8 efficiency cores), so ten is the setting used.</div></div>
+</section>
+
+<section>
+  <div class="eyebrow">3 · Results</div>
+  <h2>Fast run against the 26 September results</h2>
+  <p>Point estimates are the same to floating-point rounding, and so are the thresholds, AUCs and the per-pixel frac-poor shares. Only the bootstrap interval bounds move, and with them the classes of stand-years whose interval sits on the threshold.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Quantity</th><th class="num">Default flags vs 26 Sep</th><th class="num">Fast flags vs 26 Sep</th></tr></thead>
+    <tbody>
+      <tr><td>Stand DoR (local / global)</td><td class="num">identical</td><td class="num">≤ 9.4e-9</td></tr>
+      <tr><td>Pixel DoR, 18.3 M pixel-years</td><td class="num">≤ 1.8e-7</td><td class="num">≤ 3.0e-7</td></tr>
+      <tr><td>Thresholds (local 0.5832, global 0.5443)</td><td class="num">identical</td><td class="num">≤ 1.5e-9</td></tr>
+      <tr><td>Stand AUC local / global</td><td class="num">0.917 / 0.903</td><td class="num">0.917 / 0.903</td></tr>
+      <tr><td>CI bound shift, mean (local lo / hi)</td><td class="num">0</td><td class="num">0.0014 / 0.0006</td></tr>
+      <tr><td>CI bound shift, 99th percentile</td><td class="num">0</td><td class="num">≤ 0.007</td></tr>
+      <tr><td>CI bound shift, max (one wide, skewed interval)</td><td class="num">0</td><td class="num">0.084</td></tr>
+      <tr><td>Mean CI width local / global</td><td class="num">0.0702 / 0.0379</td><td class="num">0.0702 / 0.0379</td></tr>
+      <tr><td>Pixel-years whose below-threshold flag changes</td><td class="num">—</td><td class="num">1 local, 2 global</td></tr>
+      <tr><td>Stand-year class changes, local / global</td><td class="num">0 / 0</td><td class="num">139 / 108</td></tr>
+      <tr><td>…of which good ↔ poor</td><td class="num">0</td><td class="num">0</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="two">
+    <div class="chart" id="c-changes"><svg role="img" aria-label="Class changes fast vs re-seed"></svg>
+      <div class="legend"><span><i style="background:var(--accent)"></i>fast flags</span><span><i style="background:var(--accent-2)"></i>re-seed only (per-stand, full draw)</span></div>
+      <div class="cap">Stand-year class changes against 26 Sep, out of 25,389. Re-seeding the old method changes about as many, so the fast flags add no change of their own beyond bootstrap noise.</div></div>
+    <div class="card">
+      <h3>Where the local-scope changes fall</h3>
+      <div class="tbl" style="border:0"><table>
+        <thead><tr><th>26 Sep → fast</th><th class="num">stand-years</th></tr></thead>
+        <tbody>
+          <tr><td>good → indistinguishable</td><td class="num">46</td></tr>
+          <tr><td>indistinguishable → good</td><td class="num">50</td></tr>
+          <tr><td>poor → indistinguishable</td><td class="num">17</td></tr>
+          <tr><td>indistinguishable → poor</td><td class="num">26</td></tr>
+          <tr><td>good ↔ poor</td><td class="num">0</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">The moves are balanced in both directions. By stand role: 132 natural-reference (good), 2 cultivated (bad), 5 abandoned fields. The abandoned fields are 5 of their 3,375 stand-years.</p>
+    </div>
+  </div>
+
+  <h3>Validation (05_validate.py), labelled stands in their survey year</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Operating point</th><th class="num">26 Sep</th><th class="num">fast</th></tr></thead>
+    <tbody>
+      <tr><td>local, classified only: TP / FP / FN / TN</td><td class="num">311 / 265 / 8 / 1158</td><td class="num">310 / 264 / 8 / 1159</td></tr>
+      <tr><td>local, classified only: recall · spec · MCC</td><td class="num">0.975 · 0.814 · 0.648</td><td class="num">0.975 · 0.814 · 0.649</td></tr>
+      <tr><td>global, classified only: TP / FP / FN / TN</td><td class="num">300 / 268 / 40 / 1487</td><td class="num">299 / 264 / 40 / 1487</td></tr>
+      <tr><td>global, classified only: recall · spec · MCC</td><td class="num">0.882 · 0.847 · 0.605</td><td class="num">0.882 · 0.849 · 0.608</td></tr>
+      <tr><td>stand / pixel AUC, local</td><td class="num">0.917 / 0.905</td><td class="num">0.917 / 0.905</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="eyebrow">4 · Against the GPP/SVH method</div>
+  <h2>Comparison with the previous recovery approach</h2>
+  <p>The previous SA method scores recovery per 30&nbsp;m pixel from GPP and canopy height (SVH): a <code>recovery_score</code>, <code>composite_gpp</code> / <code>composite_svh</code>, and trend slopes <code>gpp_slope</code> / <code>svh_slope</code>. It covers 55,551 points inside 327 of the 375 abandoned fields. The analyses in <code>compare/</code> were re-run on the fast outputs. Every correlation matches the 26 Sep run to six decimals. Only class-based agreement moves, by one or two stands.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Condition (DoR, 2022) vs GPP/SVH method</th><th class="num">local</th><th class="num">global</th><th class="num">26 Sep → fast</th></tr></thead>
+    <tbody>
+      <tr><td>Stand Spearman r vs <code>recovery_score</code> (n = 327)</td><td class="num">0.52</td><td class="num">0.54</td><td class="num">unchanged</td></tr>
+      <tr><td>Stand r vs <code>composite_gpp</code> / <code>composite_svh</code></td><td class="num">0.49 / 0.51</td><td class="num">0.51 / 0.55</td><td class="num">unchanged</td></tr>
+      <tr><td>Stand r vs <code>svh_slope</code> / <code>gpp_slope</code></td><td class="num">0.40 / 0.01</td><td class="num">0.44 / 0.01</td><td class="num">unchanged</td></tr>
+      <tr><td>Pixel Spearman r vs <code>recovery_score</code></td><td class="num">0.26</td><td class="num">0.31</td><td class="num">unchanged</td></tr>
+      <tr><td>Class kappa vs <code>recovery_score</code> terciles</td><td class="num">0.295 → 0.290</td><td class="num">0.406 → 0.399</td><td class="num">1–2 stands</td></tr>
+      <tr><td>Abandoned fields in good condition, 2022</td><td class="num">16.8% → 16.3%</td><td class="num">34.9% → 35.2%</td><td class="num">1–2 stands</td></tr>
+      <tr><td>Abandoned fields in good condition, 2025</td><td class="num">0.8% → 0.8%</td><td class="num">4.8% → 5.1%</td><td class="num">1 stand</td></tr>
+      <tr><td>Spatial clustering of disagreement (Moran's I)</td><td class="num" colspan="2">0.222 (z ≈ 11.5)</td><td class="num">unchanged</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Trajectory (03_trajectory.py, not re-run) vs GPP/SVH method</th><th class="num">value</th></tr></thead>
+    <tbody>
+      <tr><td>Stand kappa, new "improving" vs old "≥ 50% recovering": raw / anchored / anchored + calibrated gate</td><td class="num">−0.02 / +0.01 / +0.001</td></tr>
+      <tr><td>Spearman r, new axis <code>sen_slope</code> vs <code>gpp_slope</code></td><td class="num">0.15 to 0.21</td></tr>
+      <tr><td>Spearman r, new axis <code>sen_slope</code> vs <code>svh_slope</code></td><td class="num">−0.17 to −0.20</td></tr>
+      <tr><td>Cultivated stands called "improving": raw → anchored + calibrated</td><td class="num">26.0% → 5.2%</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="plain">
+    <li>The condition score agrees moderately with the GPP/SVH method at stand level (r ≈ 0.5), mostly through level (<code>recovery_score</code>, the composites and <code>svh_slope</code>). It is essentially unrelated to <code>gpp_slope</code>.</li>
+    <li>The trajectory class carries almost no information about the old method's recovery class. Its slope runs slightly against <code>svh_slope</code>.</li>
+    <li>Condition classes swing with the 2019 drought trough and 2022 wet peak because the threshold is fixed in 2022. The share of abandoned fields in good condition falls from 16% (2022) to 1% (2025) under the local scope. That swing is a calibration artefact and was already present on 26 Sep.</li>
+  </ul>
+  <p class="note">Full write-up: <code>compare/COMPARISON.md</code> (sections 3–7). Re-run logs: <code>compare/_rerun_20260927_logs/</code>; 26 Sep results: <code>compare/_run_20260926/</code>.</p>
+</section>
+
+<section>
+  <div class="eyebrow">5 · Caveats</div>
+  <h2>What to keep in mind</h2>
+  <ul class="plain">
+    <li>The default flags remain the reproducible reference. They give stand results bit-identical to 26 September in 22.5 minutes.</li>
+    <li>The fast flags change the random stream, so the CI of a stand-year whose interval straddles its threshold can land either side on a rerun. That was already true of any change of seed. Re-seeding alone moves 125 local stand-years.</li>
+    <li>The largest bound shifts (up to 0.084) are in a few natural-reference stands with wide, lower-skewed intervals (for example 0.36–0.75). There a 2.5th percentile from 2,000 resamples is itself noisy. More resamples, not a different draw, would steady them.</li>
+    <li>Bench timings on this laptop swing 2–4× between runs. The full-run figures are single runs.</li>
+  </ul>
+  <p class="note">Files: <code>CHANGES_SA.md</code> §2c–2e; old outputs in <code>_archive/outputs_old_20260926/</code>; comparisons in <code>compare/speed/</code>; comparison script <code>bench/compare_full_runs.py</code>.</p>
+</section>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(function(){
+  const tip=document.getElementById('tip');
+  function show(e,t){tip.textContent=t;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+12,window.innerWidth-270)+'px';tip.style.top=(e.clientY+12)+'px';}
+  function hide(){tip.style.opacity=0;}
+  const NS='http://www.w3.org/2000/svg';
+  function el(n,a,p){const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);if(p)p.appendChild(x);return x;}
+  function hbar(id,rows,unit,ticks,max){
+    const svg=document.querySelector('#'+id+' svg');
+    const W=640,L=210,R=56,rowH=30,top=8,H=top+rows.length*rowH+24;
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    const x=v=>L+(W-L-R)*v/max;
+    ticks.forEach(t=>{el('line',{x1:x(t),x2:x(t),y1:top,y2:H-22,stroke:'var(--grid)','stroke-width':1},svg);
+      const tx=el('text',{x:x(t),y:H-6,'text-anchor':'middle','font-size':11,fill:'var(--ink-3)','font-family':'JetBrains Mono, monospace'},svg);tx.textContent=t;});
+    rows.forEach((r,i)=>{
+      const y=top+i*rowH;
+      const lb=el('text',{x:L-10,y:y+rowH/2+4,'text-anchor':'end','font-size':12.5,fill:'var(--ink-2)'},svg);lb.textContent=r[0];
+      const w=Math.max(2,x(r[1])-L);
+      const b=el('rect',{x:L,y:y+6,width:w,height:rowH-12,rx:4,fill:r[2]?'var(--accent)':'var(--muted-bar)'},svg);
+      const v=el('text',{x:L+w+6,y:y+rowH/2+4,'font-size':12,fill:'var(--ink)','font-family':'JetBrains Mono, monospace'},svg);v.textContent=r[1]+' '+unit;
+      const hit=el('rect',{x:0,y:y,width:W,height:rowH,fill:'transparent'},svg);
+      hit.addEventListener('mousemove',e=>show(e,`${r[0]}: ${r[1]} ${unit}${r[3]?' · '+r[3]:''}`));hit.addEventListener('mouseleave',hide);
+    });
+  }
+  hbar('c-full',[
+    ['26 Sep run (serial)',123.1,false,'original code'],
+    ['default flags, today',22.5,false,'bit-identical stands'],
+    ['per-stand full draw, 10 proc',9.3,false,'batch + processes'],
+    ['fast flags, 10 proc',5.3,true,'thinned + batch + processes'],
+  ],'min',[0,30,60,90,120],130);
+  hbar('c-bench',[
+    ['serial',132.1,false],
+    ['batch',83.7,false],
+    ['6 threads',60.6,false],
+    ['6 threads + batch',54.8,false],
+    ['6 processes',42.7,false],
+    ['6 processes + batch',35.6,false],
+    ['10 processes + batch',27.7,true,'fastest; used for the full run'],
+    ['12 processes + batch',62.1,false,'oversubscribed'],
+  ],'s',[0,30,60,90,120],140);
+  // grouped vertical bars: class changes
+  (function(){
+    const svg=document.querySelector('#c-changes svg');
+    const W=360,H=230,L=40,B=30,T=14,max=160;
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    const y=v=>H-B-(H-B-T)*v/max;
+    [0,40,80,120,160].forEach(t=>{el('line',{x1:L,x2:W-8,y1:y(t),y2:y(t),stroke:'var(--grid)'},svg);
+      const tx=el('text',{x:L-6,y:y(t)+4,'text-anchor':'end','font-size':11,fill:'var(--ink-3)','font-family':'JetBrains Mono, monospace'},svg);tx.textContent=t;});
+    const groups=[['local',139,125],['global',108,113]];
+    const gw=(W-L-8)/2,bw=44;
+    groups.forEach((g,i)=>{
+      const cx=L+gw*i+gw/2;
+      [[g[1],'var(--accent)','fast flags'],[g[2],'var(--accent-2)','re-seed only']].forEach((s,j)=>{
+        const xx=cx-bw-1+j*(bw+2);
+        el('rect',{x:xx,y:y(s[0]),width:bw,height:y(0)-y(s[0]),rx:4,fill:s[1]},svg);
+        const v=el('text',{x:xx+bw/2,y:y(s[0])-5,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'JetBrains Mono, monospace'},svg);v.textContent=s[0];
+        const hit=el('rect',{x:xx,y:T,width:bw,height:H-B-T,fill:'transparent'},svg);
+        hit.addEventListener('mousemove',e=>show(e,`${g[0]} scope, ${s[2]}: ${s[0]} of 25,389 stand-years`));hit.addEventListener('mouseleave',hide);
+      });
+      const lb=el('text',{x:cx,y:H-10,'text-anchor':'middle','font-size':12.5,fill:'var(--ink-2)'},svg);lb.textContent=g[0]+' scope';
+    });
+  })();
+})();
+</script>

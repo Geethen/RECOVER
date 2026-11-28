@@ -1,0 +1,27 @@
+{
+ "label": "fast",
+ "local": {
+  "n_changes": 139,
+  "frac": 0.00547481192642483,
+  "good_poor_flips": 0,
+  "by_role": {
+   "good": 132,
+   "unlabelled": 5,
+   "bad": 2
+  },
+  "ci_lo_max_abs_diff": 0.08410558689434933,
+  "ci_hi_max_abs_diff": 0.011260334890494494
+ },
+ "global": {
+  "n_changes": 108,
+  "frac": 0.004253810705423609,
+  "good_poor_flips": 0,
+  "by_role": {
+   "good": 95,
+   "bad": 7,
+   "unlabelled": 6
+  },
+  "ci_lo_max_abs_diff": 0.011281202779251598,
+  "ci_hi_max_abs_diff": 0.009594967991322645
+ }
+}

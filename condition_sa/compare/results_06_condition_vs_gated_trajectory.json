@@ -1,0 +1,166 @@
+{
+  "survey_year_2022": {
+    "local": {
+      "n": {
+        "poor_condition": 202,
+        "indistinguishable": 113,
+        "good_condition": 60
+      },
+      "frac": {
+        "poor_condition": 0.539,
+        "indistinguishable": 0.301,
+        "good_condition": 0.16
+      },
+      "crosstab_vs_gated_trajectory": {
+        "good_condition": {
+          "improving": 0,
+          "stable": 60
+        },
+        "indistinguishable": {
+          "improving": 0,
+          "stable": 113
+        },
+        "poor_condition": {
+          "improving": 1,
+          "stable": 201
+        }
+      },
+      "dor_by_gated_trajectory": [
+        {
+          "trajectory_gated": "improving",
+          "count": 1,
+          "median": 0.5680500502632699,
+          "std": NaN
+        },
+        {
+          "trajectory_gated": "stable",
+          "count": 374,
+          "median": 0.560641074911545,
+          "std": 0.08456735765695843
+        }
+      ]
+    },
+    "global": {
+      "n": {
+        "poor_condition": 162,
+        "good_condition": 123,
+        "indistinguishable": 90
+      },
+      "frac": {
+        "poor_condition": 0.432,
+        "good_condition": 0.328,
+        "indistinguishable": 0.24
+      },
+      "crosstab_vs_gated_trajectory": {
+        "good_condition": {
+          "improving": 0,
+          "stable": 123
+        },
+        "indistinguishable": {
+          "improving": 0,
+          "stable": 90
+        },
+        "poor_condition": {
+          "improving": 1,
+          "stable": 161
+        }
+      },
+      "dor_by_gated_trajectory": [
+        {
+          "trajectory_gated": "improving",
+          "count": 1,
+          "median": 0.5022723259203026,
+          "std": NaN
+        },
+        {
+          "trajectory_gated": "stable",
+          "count": 374,
+          "median": 0.5410008153943011,
+          "std": 0.06463871014262255
+        }
+      ]
+    }
+  },
+  "latest_2025": {
+    "local": {
+      "n": {
+        "poor_condition": 184,
+        "indistinguishable": 136,
+        "good_condition": 55
+      },
+      "frac": {
+        "poor_condition": 0.491,
+        "indistinguishable": 0.363,
+        "good_condition": 0.147
+      },
+      "crosstab_vs_gated_trajectory": {
+        "good_condition": {
+          "improving": 0,
+          "stable": 55
+        },
+        "indistinguishable": {
+          "improving": 1,
+          "stable": 135
+        },
+        "poor_condition": {
+          "improving": 0,
+          "stable": 184
+        }
+      },
+      "dor_by_gated_trajectory": [
+        {
+          "trajectory_gated": "improving",
+          "count": 1,
+          "median": 0.5798791383432824,
+          "std": NaN
+        },
+        {
+          "trajectory_gated": "stable",
+          "count": 374,
+          "median": 0.5708599930802487,
+          "std": 0.07741275569827365
+        }
+      ]
+    },
+    "global": {
+      "n": {
+        "poor_condition": 168,
+        "good_condition": 112,
+        "indistinguishable": 95
+      },
+      "frac": {
+        "poor_condition": 0.448,
+        "good_condition": 0.299,
+        "indistinguishable": 0.253
+      },
+      "crosstab_vs_gated_trajectory": {
+        "good_condition": {
+          "improving": 0,
+          "stable": 112
+        },
+        "indistinguishable": {
+          "improving": 0,
+          "stable": 95
+        },
+        "poor_condition": {
+          "improving": 1,
+          "stable": 167
+        }
+      },
+      "dor_by_gated_trajectory": [
+        {
+          "trajectory_gated": "improving",
+          "count": 1,
+          "median": 0.5213721835603827,
+          "std": NaN
+        },
+        {
+          "trajectory_gated": "stable",
+          "count": 374,
+          "median": 0.5389181605324019,
+          "std": 0.06713886578556486
+        }
+      ]
+    }
+  }
+}

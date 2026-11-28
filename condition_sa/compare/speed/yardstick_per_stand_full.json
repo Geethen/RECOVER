@@ -1,0 +1,27 @@
+{
+ "label": "per_stand_full_draw",
+ "local": {
+  "n_changes": 125,
+  "frac": 0.004923392020166214,
+  "good_poor_flips": 0,
+  "by_role": {
+   "good": 118,
+   "unlabelled": 6,
+   "bad": 1
+  },
+  "ci_lo_max_abs_diff": 0.053607792743151916,
+  "ci_hi_max_abs_diff": 0.013107064182397876
+ },
+ "global": {
+  "n_changes": 113,
+  "frac": 0.004450746386230257,
+  "good_poor_flips": 0,
+  "by_role": {
+   "good": 97,
+   "unlabelled": 10,
+   "bad": 6
+  },
+  "ci_lo_max_abs_diff": 0.009316215640391756,
+  "ci_hi_max_abs_diff": 0.007186698741359798
+ }
+}

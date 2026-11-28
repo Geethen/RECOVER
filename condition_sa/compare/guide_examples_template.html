@@ -1,0 +1,270 @@
+<title>Worked Examples Revisited</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f5f6f1; --surface:#ffffff; --ink:#18201b; --ink-2:#4b5850; --ink-3:#78857d;
+  --rule:#dde2d9; --grid:#e8ece4; --code-bg:#eef1ea;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --band:#dfeee4; --bandline:#5b8f6e; --thr:#9a6b00;
+  --ok:#1f7a4d; --ok-bg:#e3f2e9; --bad:#a3361f; --bad-bg:#f8e3dc; --mid:#5b6360; --mid-bg:#ebeeea;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#121614; --surface:#1a1f1c; --ink:#edf2ee; --ink-2:#b7c2bb; --ink-3:#8a978f;
+    --rule:#2c3530; --grid:#242b27; --code-bg:#222925;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --band:#1f3327; --bandline:#7fbf97; --thr:#e3b34f;
+    --ok:#7fd3a4; --ok-bg:#1c3326; --bad:#f09a82; --bad-bg:#3a211a; --mid:#b7c2bb; --mid-bg:#2a302d;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121614; --surface:#1a1f1c; --ink:#edf2ee; --ink-2:#b7c2bb; --ink-3:#8a978f;
+  --rule:#2c3530; --grid:#242b27; --code-bg:#222925;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --band:#1f3327; --bandline:#7fbf97; --thr:#e3b34f;
+  --ok:#7fd3a4; --ok-bg:#1c3326; --bad:#f09a82; --bad-bg:#3a211a; --mid:#b7c2bb; --mid-bg:#2a302d;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding-inline:20px;padding-block:40px 72px}
+h1,h2,h3{font-family:"Newsreader",Georgia,serif;font-weight:600;text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:2.3rem;letter-spacing:-.01em} h2{font-size:1.55rem} h3{font-size:1.15rem;font-weight:500}
+p{margin:0;max-width:70ch}
+.eyebrow{font:500 .74rem/1 "Public Sans",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.lede{color:var(--ink-2);font-size:1.06rem}
+header{display:grid;gap:14px;padding-bottom:28px}
+section{display:grid;gap:16px;padding-block:32px;border-top:1px solid var(--rule)}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.85em}
+code{background:var(--code-bg);padding:1px 5px;border-radius:4px}
+.note{font-size:.9rem;color:var(--ink-2)}
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--rule);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:8px 11px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{font-weight:600;color:var(--ink-2);font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;background:var(--bg);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.guide td{background:var(--code-bg);font-weight:600}
+.pill{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.good_condition{background:var(--ok-bg);color:var(--ok)}
+.pill.poor_condition{background:var(--bad-bg);color:var(--bad)}
+.pill.indistinguishable{background:var(--mid-bg);color:var(--mid)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.two{grid-template-columns:1fr}h1{font-size:1.85rem}}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px;display:grid;gap:10px;align-content:start}
+.card ul{margin:0;padding-left:18px;display:grid;gap:4px;color:var(--ink-2);font-size:.92rem}
+.chart{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:14px 14px 10px;display:grid;gap:8px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.cap{color:var(--ink-3);font-size:.82rem}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--ink-2)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.ex-head{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.ex-letter{font:600 2.4rem/1 "Newsreader",Georgia,serif;color:var(--ink-3)}
+.verdict{border-left:3px solid var(--ink-3);padding-left:12px;color:var(--ink-2);max-width:78ch}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:.8rem;padding:6px 9px;border-radius:6px;opacity:0;z-index:10;max-width:280px}
+a{color:var(--s1)}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">recovery_assessment_guide_ZV · worked examples · Eastern Cape pilot, bioregion 30</div>
+  <h1>Worked examples, scored by the new condition method</h1>
+  <p class="lede">The guide illustrates the GPP/SVH/embedding recovery score with three pixels: A (moderate, 53.6), B (advanced, 82.2) and C (limited, 24.1). This page puts the new AlphaEarth condition method (DoR, 10&nbsp;m, 2017–2025) next to them.</p>
+  <div class="two">
+    <div class="card">
+      <h3>The guide's pixels are outside the pilot</h3>
+      <p class="note">The new pipeline was run only on the Eastern Cape pilot box (lat −32.5 to −32.0, lon 28.5 to 29.0). Pixel A is about 190&nbsp;km west of it, and B, C and the single-pixel example are 400–700&nbsp;km north. So none of them has a new score. Instead, every old-method point inside the pilot's 327 scored abandoned fields (55,551 points) was matched to the guide pixel whose six percentile metrics it most resembles. The three closest analogues from different fields are shown for each.</p>
+    </div>
+    <div class="chart" id="map"><svg role="img" aria-label="Guide pixels and the pilot area"></svg>
+      <div class="cap">Guide pixels (dots) and the pilot area (box). The graticule is in degrees.</div></div>
+  </div>
+</header>
+
+<section>
+  <div class="eyebrow">1 · Two ways of measuring recovery</div>
+  <h2>What each method asks</h2>
+  <div class="two">
+    <div class="card">
+      <h3>Guide: recovery score (GPP, SVH, embeddings)</h3>
+      <ul>
+        <li>30&nbsp;m pixels, late period 2018–2022 (embeddings: 2022 only)</li>
+        <li>A: percentile of GPP / SVH among the ecoregion's natural pixels</li>
+        <li>B: ratio to the 10 nearest natural pixels, percentile-ranked</li>
+        <li>C: cosine similarity of the 2022 AlphaEarth embedding to natural pixels, ecoregion-wide and local</li>
+        <li>Compared with natural land only. The score is the mean of the percentiles; 50 is the natural median</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>New: degree of recovery (DoR) and condition class</h3>
+      <ul>
+        <li>10&nbsp;m pixels, every year 2017–2025, AlphaEarth embeddings in a whitened metric</li>
+        <li>DoR = distance to the 25 nearest transformed pixels ÷ (that + distance to the 25 nearest natural pixels). 1 = like natural, 0 = like cropland</li>
+        <li>Two natural pools: <b>local</b> (32 nearest reference stands) and <b>global</b> (all of bioregion 30)</li>
+        <li>Stand class from a bootstrap CI against a threshold calibrated on labels in 2022 (local 0.583, global 0.544)</li>
+        <li>Trajectory: Theil–Sen trend on a naturalness axis, 2017–2025</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">To read DoR the way the guide reads its metrics, each pixel's 2022 DoR is also shown as a percentile among the 165,726 natural-reference pixel-years of 2022. There, 50 means as natural-looking as the median reference pixel. Reference pixels have median DoR <span id="natmed"></span>; cultivated fields have <span id="badmed"></span>.</p>
+</section>
+
+<section id="examples">
+  <div class="eyebrow">2 · The three examples</div>
+  <h2>Guide pixel against its closest analogues in the pilot</h2>
+  <p class="note">Percentile columns are the old method's metrics (guide row in grey, then the three analogues). The gap is the RMS difference across the six percentiles. The new-method columns give pixel DoR in 2022, its percentile among natural reference pixels, the pixel trajectory, and the class of the whole field the pixel sits in.</p>
+</section>
+
+<section>
+  <div class="eyebrow">3 · Across all 55,551 points</div>
+  <h2>Does a higher old score mean a higher new score?</h2>
+  <p>Yes, but weakly. Across quintiles of the old recovery score, the median new DoR rises steadily. Even the top quintile (old score 64–89) sits at only the <span id="q5p"></span>th percentile of natural reference pixels, and a third of its pixels fall below the local threshold.</p>
+  <div class="two">
+    <div class="chart" id="quint"><svg role="img" aria-label="New DoR natural percentile by old score quintile"></svg>
+      <div class="cap">Median 2022 DoR (local scope) as a percentile of natural reference pixels, by quintile of the old recovery score.</div></div>
+    <div class="card">
+      <h3>Grouping every point by its nearest guide profile</h3>
+      <div class="tbl" style="border:0"><table id="arch"></table></div>
+      <p class="note">The profiles are only loosely matched here: the median RMS gap is 25–33 percentile points. The old method ranks B-like above A-like above C-like. The new method agrees that C-like points are the least natural. It puts A-like slightly above B-like, because B's lead in the old score comes mostly from embedding similarity to natural land (metric C), which the new method does not reward on its own.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">4 · Batch context</div>
+  <h2>The guide's Highveld story does not carry over to this pilot</h2>
+  <p>The guide's batch result for the Highveld Grasslands is that productivity has recovered (A and B near 75–90) while the landscape signal lags (C near 18–28). With the same old method, the pilot's abandoned fields show the opposite pattern: GPP and SVH sit near or below the natural median, while embedding similarity to the bioregion's natural land is high. The composite lands near 52 in both places for different reasons. The new method places the median abandoned-field pixel at about the 22nd percentile of natural (local) and half of them below the local threshold in 2022.</p>
+  <div class="tbl"><table id="batch"></table></div>
+</section>
+
+<section>
+  <div class="eyebrow">5 · Reading this</div>
+  <h2>Conclusions and limits</h2>
+  <div class="two">
+    <div class="card">
+      <h3>What the comparison shows</h3>
+      <ul>
+        <li>Pixels that look like the guide's advanced example (B) score highest in the new method at global scope (69th–75th natural percentile). A-like and C-like analogues score lower and overlap.</li>
+        <li>The new method separates "limited" from "moderate" poorly. The old method's gap between them comes largely from SVH relative to neighbours (B-SVH 1.9 vs 79 in the guide), a structural signal the embedding-only DoR does not see directly.</li>
+        <li>Every analogue field is classed poor in 2025 at both scopes. That comes from the drought-to-wet drift against a threshold fixed in 2022 (see <code>COMPARISON.md</code> §6), not from these fields degrading.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Limits</h3>
+      <ul>
+        <li>Analogues match the guide pixels' old-method profile, not their place, land cover or ecoregion. Guide B is a SANLC plantation with 39&nbsp;m SVH; its analogues are secondary natural land.</li>
+        <li>The old and new grids differ (30&nbsp;m vs 10&nbsp;m). Each old point uses its nearest new pixel, a median 4&nbsp;m away.</li>
+        <li>Stand classes describe the whole field (up to 465&nbsp;ha), not the one pixel.</li>
+        <li>The single-pixel example (pixel 98483) is shown in the guide only as figures, so it is not compared.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">Data: <code>compare/07_guide_worked_examples.py</code> → <code>compare/results_07_guide_examples.json</code>. New results from the 27 Sep fast run (<code>outputs/</code>); old-method values from <code>compare/baseline_existing.parquet</code>. Scoring the guide's actual pixels would need a small separate pipeline run around each location (AlphaEarth extraction plus reference and cropland pools).</p>
+</section>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const D = __DATA__;
+(function(){
+const NS='http://www.w3.org/2000/svg';
+function el(n,a,p){const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);if(p)p.appendChild(x);return x;}
+function txt(p,s,a){const t=el('text',a,p);t.textContent=s;return t;}
+const tip=document.getElementById('tip');
+function show(e,t){tip.textContent=t;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+12,innerWidth-290)+'px';tip.style.top=(e.clientY+12)+'px';}
+function hide(){tip.style.opacity=0;}
+const f=(v,d=0)=>v==null?'–':Number(v).toFixed(d);
+const PCT=['a_gpp_pctl','a_svh_pctl','b_gpp_pctl','b_svh_pctl','c_eco_pctl','c_local_pctl'];
+const LAB={good_condition:'good',poor_condition:'poor',indistinguishable:'indist.'};
+const pill=c=>c?`<span class="pill ${c}">${LAB[c]||c}</span>`:'–';
+document.getElementById('natmed').textContent=f(D.nat.local[50],3)+' (local)';
+document.getElementById('badmed').textContent=f(D.bad.local[50],3);
+
+// map
+(function(){
+  const svg=document.querySelector('#map svg');const W=360,H=300,pad=30;
+  const lon0=25.8,lon1=29.8,lat0=-33.2,lat1=-25.2;
+  const x=v=>pad+(W-2*pad)*(v-lon0)/(lon1-lon0), y=v=>pad+(H-2*pad)*(lat1-v)/(lat1-lat0);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  for(let lo=26;lo<=29;lo++){el('line',{x1:x(lo),x2:x(lo),y1:y(lat0),y2:y(lat1),stroke:'var(--grid)'},svg);txt(svg,lo+'°E',{x:x(lo),y:H-8,'text-anchor':'middle','font-size':10,fill:'var(--ink-3)'});}
+  for(let la=-33;la<=-26;la++){el('line',{x1:x(lon0),x2:x(lon1),y1:y(la),y2:y(la),stroke:'var(--grid)'},svg);txt(svg,-la+'°S',{x:pad-4,y:y(la)+3,'text-anchor':'end','font-size':10,fill:'var(--ink-3)'});}
+  el('rect',{x:x(28.5),y:y(-32.0),width:x(29)-x(28.5),height:y(-32.5)-y(-32.0),fill:'none',stroke:'var(--ink)','stroke-width':1.5},svg);
+  txt(svg,'pilot',{x:x(29)+4,y:y(-32.25)+4,'font-size':11,fill:'var(--ink)'});
+  const pts=[['A',-32.163,26.624],['B',-27.485,28.202],['C',-30.672,26.698],['single',-25.899,28.968]];
+  pts.forEach(p=>{const c=el('circle',{cx:x(p[2]),cy:y(p[1]),r:5,fill:'var(--ink-2)',stroke:'var(--surface)','stroke-width':2},svg);
+    txt(svg,p[0],{x:x(p[2])+8,y:y(p[1])+4,'font-size':11.5,fill:'var(--ink)'});
+    c.addEventListener('mousemove',e=>show(e,`Guide pixel ${p[0]}: ${p[1]}, ${p[2]}`));c.addEventListener('mouseleave',hide);});
+})();
+
+// examples
+const sec=document.getElementById('examples');
+const COL=['var(--s1)','var(--s2)','var(--s3)'];
+const VERD={
+ A:'The guide calls A moderate recovery: GPP and SVH above natural, embedding similarity lagging. Its three pilot analogues match that profile closely. The new method scores them in the lower part of the natural range: 13th–39th percentile locally, with pixel DoR near the local threshold (0.583). Their fields are classed poor in 2022 at local scope (indistinguishable or poor at global scope) and poor in 2025. All three pixel trends are stable. The new method reads A-type land as productive but not yet natural-looking, the same caveat the guide draws from metric C.',
+ B:'The guide calls B advanced recovery. Its analogues are the highest-scoring of the three groups in the new method, at the 41st–71st natural percentile locally and 69th–75th globally, all above the local threshold at pixel level. The new method agrees these are the most natural-looking abandoned pixels. Their fields still range from good to poor in 2022, because a field's class reflects all of its pixels.',
+ C:'The guide calls C early or limited recovery: productivity near natural, structure and embedding similarity very low. Its closest pilot analogues are looser matches. The new method puts them at the 13th–31st natural percentile locally, close to the A analogues. It agrees C-type land is not natural-looking, but it does not separate it clearly from A-type land. The trajectory classes (fluctuating, improving) hint at land still changing.'};
+['A','B','C'].forEach(e=>{
+  const ex=D.examples[e], g=ex.guide;
+  const wrap=document.createElement('div');wrap.style.display='grid';wrap.style.gap='12px';wrap.style.marginTop='14px';
+  wrap.innerHTML=`<div class="ex-head"><span class="ex-letter">${e}</span><h3>${g.label}: guide score ${g.score}</h3>
+   <span class="note">guide pixel at ${g.lat}, ${g.lon} · <a href="https://www.google.com/maps/place/${g.lat},${g.lon}/@${g.lat},${g.lon},1500m/data=!3m1!1e3" target="_blank" rel="noopener">map</a></span></div>`;
+  let rows=`<tr class="guide"><td>guide ${e}</td>${g.pctl.map(v=>`<td class="num">${f(v)}</td>`).join('')}<td class="num">${f(g.score,1)}</td><td class="num">–</td><td class="num" colspan="6">outside the pilot, no new score</td></tr>`;
+  ex.analogues.forEach((r,i)=>{rows+=`<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${COL[i]};margin-right:6px"></span><a href="https://www.google.com/maps/place/${r.latitude},${r.longitude}/@${r.latitude},${r.longitude},1500m/data=!3m1!1e3" target="_blank" rel="noopener">${r.stand_id}</a></td>${PCT.map(c=>`<td class="num">${f(r[c])}</td>`).join('')}<td class="num">${f(r.recovery_score,1)}</td><td class="num">${f(r.profile_gap_rms,1)}</td>
+     <td class="num">${f(r.dor_local_2022,3)} / ${f(r.dor_global_2022,3)}</td><td class="num">${f(r.dor_local_2022_nat_pctl)} / ${f(r.dor_global_2022_nat_pctl)}</td><td>${r.new_pixel_trajectory||'–'}</td><td>${pill(r.stand_local_2022)}</td><td>${pill(r.stand_global_2022)}</td><td>${pill(r.stand_local_2025)}</td></tr>`;});
+  wrap.innerHTML+=`<div class="tbl"><table><thead><tr><th>pixel / field</th><th class="num">A GPP</th><th class="num">A SVH</th><th class="num">B GPP</th><th class="num">B SVH</th><th class="num">C eco</th><th class="num">C local</th><th class="num">old score</th><th class="num">gap</th><th class="num">DoR 2022 loc / glob</th><th class="num">natural pctl loc / glob</th><th>pixel trend</th><th>field 2022 local</th><th>field 2022 global</th><th>field 2025 local</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const ch=document.createElement('div');ch.className='two';
+  ch.innerHTML=`<div class="chart"><svg role="img" aria-label="DoR 2017-2025 for analogues of ${e}"></svg>
+    <div class="legend">${ex.analogues.map((r,i)=>`<span><i style="background:${COL[i]}"></i>${r.stand_id}</span>`).join('')}<span><i style="background:var(--thr)"></i>local threshold</span><span><i style="background:var(--band);height:10px;vertical-align:-1px"></i>natural pixels, 25th–75th pct (2022)</span></div>
+    <div class="cap">Pixel DoR, local scope, 2017–2025.</div></div><p class="verdict">${VERD[e]}</p>`;
+  wrap.appendChild(ch);sec.appendChild(wrap);
+  // sparkline chart
+  const svg=ch.querySelector('svg');const W=460,H=210,L=44,R=12,T=12,B=26;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const yrs=[2017,2018,2019,2020,2021,2022,2023,2024,2025];const y0=0.40,y1=0.80;
+  const x=v=>L+(W-L-R)*(v-2017)/8, y=v=>T+(H-T-B)*(y1-v)/(y1-y0);
+  el('rect',{x:L,y:y(D.nat.local[75]),width:W-L-R,height:y(D.nat.local[25])-y(D.nat.local[75]),fill:'var(--band)'},svg);
+  [0.4,0.5,0.6,0.7,0.8].forEach(t=>{el('line',{x1:L,x2:W-R,y1:y(t),y2:y(t),stroke:'var(--grid)'},svg);txt(svg,t.toFixed(1),{x:L-6,y:y(t)+4,'text-anchor':'end','font-size':10.5,fill:'var(--ink-3)','font-family':'JetBrains Mono, monospace'});});
+  yrs.forEach(v=>{if(v%2===1)txt(svg,v,{x:x(v),y:H-8,'text-anchor':'middle','font-size':10.5,fill:'var(--ink-3)','font-family':'JetBrains Mono, monospace'});});
+  el('line',{x1:L,x2:W-R,y1:y(D.thr.local),y2:y(D.thr.local),stroke:'var(--thr)','stroke-width':1.5,'stroke-dasharray':'5 4'},svg);
+  ex.analogues.forEach((r,i)=>{
+    const pts=yrs.map(v=>[v,r['dor_local_'+v]]).filter(p=>p[1]!=null);
+    el('path',{d:pts.map((p,j)=>(j?'L':'M')+x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join(''),fill:'none',stroke:COL[i],'stroke-width':2,'stroke-linejoin':'round'},svg);
+    pts.forEach(p=>{const c=el('circle',{cx:x(p[0]),cy:y(p[1]),r:4,fill:COL[i],stroke:'var(--surface)','stroke-width':2},svg);
+      c.addEventListener('mousemove',ev=>show(ev,`${r.stand_id} ${p[0]}: DoR ${p[1].toFixed(3)}`));c.addEventListener('mouseleave',hide);});
+  });
+});
+
+// quintiles
+(function(){
+  const q=D.quint, keys=Object.keys(q);
+  document.getElementById('q5p').textContent=f(q.Q5.dor_local_2022_nat_pctl_median);
+  const svg=document.querySelector('#quint svg');const W=420,H=240,L=40,B=40,T=16,max=40;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const y=v=>H-B-(H-B-T)*v/max, bw=(W-L-10)/keys.length;
+  [0,10,20,30,40].forEach(t=>{el('line',{x1:L,x2:W-6,y1:y(t),y2:y(t),stroke:'var(--grid)'},svg);txt(svg,t,{x:L-6,y:y(t)+4,'text-anchor':'end','font-size':10.5,fill:'var(--ink-3)','font-family':'JetBrains Mono, monospace'});});
+  keys.forEach((k,i)=>{const v=q[k].dor_local_2022_nat_pctl_median, xx=L+i*bw+bw*0.2, w=bw*0.6;
+    el('rect',{x:xx,y:y(v),width:w,height:y(0)-y(v),rx:4,fill:'var(--s1)'},svg);
+    txt(svg,f(v),{x:xx+w/2,y:y(v)-5,'text-anchor':'middle','font-size':11.5,fill:'var(--ink)','font-family':'JetBrains Mono, monospace'});
+    const r=q[k].recovery_score_range;
+    txt(svg,k,{x:xx+w/2,y:H-B+15,'text-anchor':'middle','font-size':11.5,fill:'var(--ink-2)'});
+    txt(svg,`${f(r[0])}–${f(r[1])}`,{x:xx+w/2,y:H-B+29,'text-anchor':'middle','font-size':10,fill:'var(--ink-3)','font-family':'JetBrains Mono, monospace'});
+    const hit=el('rect',{x:L+i*bw,y:T,width:bw,height:H-B-T,fill:'transparent'},svg);
+    hit.addEventListener('mousemove',ev=>show(ev,`${k} (old score ${f(r[0],1)}–${f(r[1],1)}): natural pctl ${f(v,1)}, DoR ${f(q[k].dor_local_2022_median,3)}, ${f(100*q[k].below_thr_local_2022)}% below threshold`));hit.addEventListener('mouseleave',hide);});
+})();
+
+// archetypes
+(function(){
+  const a=D.arch;let h='<thead><tr><th>nearest to</th><th class="num">points</th><th class="num">old score</th><th class="num">new natural pctl loc / glob</th><th class="num">below local thr.</th></tr></thead><tbody>';
+  ['A','B','C'].forEach(e=>{const r=a[e];h+=`<tr><td>${e}</td><td class="num">${(r.n_points).toLocaleString()} (${f(100*r.share)}%)</td><td class="num">${f(r.old.recovery_score,1)}</td><td class="num">${f(r.dor_local_2022_nat_pctl_median)} / ${f(r.dor_global_2022_nat_pctl_median)}</td><td class="num">${f(100*r.below_thr_local_2022)}%</td></tr>`;});
+  document.getElementById('arch').innerHTML=h+'</tbody>';
+})();
+
+// batch
+(function(){
+  const b=D.batch;const names={a_gpp_pctl:'A · GPP percentile',a_svh_pctl:'A · SVH percentile',b_gpp_pctl:'B · GPP vs neighbours',b_svh_pctl:'B · SVH vs neighbours',c_eco_pctl:'C · embedding, ecoregion',c_local_pctl:'C · embedding, local',recovery_score:'Recovery score'};
+  let h='<thead><tr><th>Old-method metric</th><th class="num">Highveld (guide) mean · median</th><th class="num">Pilot, abandoned fields mean · median</th></tr></thead><tbody>';
+  Object.keys(names).forEach(k=>{const r=b[k];h+=`<tr><td>${names[k]}</td><td class="num">${f(r.highveld_guide.mean,1)} · ${f(r.highveld_guide.median,1)}</td><td class="num">${f(r.aoi_existing.mean,1)} · ${f(r.aoi_existing.median,1)}</td></tr>`;});
+  const n=b.new;
+  h+=`<tr><td><b>New method</b>, 2022: median DoR · natural percentile · share below threshold</td><td class="num">not run</td><td class="num">local ${f(n.local.dor_2022_median,3)} · ${f(n.local.dor_2022_nat_pctl_median)} · ${f(100*n.local.below_thr_2022)}%<br>global ${f(n.global.dor_2022_median,3)} · ${f(n.global.dor_2022_nat_pctl_median)} · ${f(100*n.global.below_thr_2022)}%</td></tr>`;
+  document.getElementById('batch').innerHTML=h+'</tbody>';
+})();
+})();
+</script>
