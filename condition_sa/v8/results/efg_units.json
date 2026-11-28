@@ -1,0 +1,358 @@
+{
+ "2022": {
+  "pool_sizes": {
+   "AridThicket": {
+    "stable_ref": 311,
+    "converted": 4,
+    "cropland": 2,
+    "niaps_core": 7
+   },
+   "MesicThicket": {
+    "stable_ref": 57,
+    "converted": 78,
+    "cropland": 53,
+    "niaps_core": 13
+   },
+   "ValleyThicket": {
+    "stable_ref": 313,
+    "converted": 189,
+    "cropland": 132,
+    "niaps_core": 16
+   }
+  },
+  "swapped": {
+   "E_ref": [
+    "AridThicket",
+    "MesicThicket",
+    "ValleyThicket"
+   ],
+   "E_all_conv": [
+    "MesicThicket",
+    "ValleyThicket"
+   ],
+   "E_all_niaps": []
+  },
+  "test": {
+   "B": {
+    "M": 0.697,
+    "AridThicket": 0.7165,
+    "MesicThicket": 0.7279,
+    "ValleyThicket": 0.6466
+   },
+   "E_ref": {
+    "M": 0.663,
+    "AridThicket": 0.6572,
+    "MesicThicket": 0.7441,
+    "ValleyThicket": 0.5876
+   },
+   "E_all": {
+    "M": 0.6391,
+    "AridThicket": 0.6572,
+    "MesicThicket": 0.6888,
+    "ValleyThicket": 0.5712
+   },
+   "B_size": {
+    "M": 0.6402,
+    "AridThicket": 0.678,
+    "MesicThicket": 0.6137,
+    "ValleyThicket": 0.6289
+   }
+  },
+  "train": {
+   "B": {
+    "M": 0.7757,
+    "AridThicket": 0.7921,
+    "MesicThicket": 0.7395,
+    "ValleyThicket": 0.7955
+   },
+   "E_ref": {
+    "M": 0.7371,
+    "AridThicket": 0.7341,
+    "MesicThicket": 0.794,
+    "ValleyThicket": 0.6832
+   },
+   "E_all": {
+    "M": 0.7144,
+    "AridThicket": 0.7341,
+    "MesicThicket": 0.7525,
+    "ValleyThicket": 0.6568
+   },
+   "B_size": {
+    "M": 0.6835,
+    "AridThicket": 0.7468,
+    "MesicThicket": 0.5431,
+    "ValleyThicket": 0.7606
+   }
+  },
+  "test_diff_vs_B": {
+   "E_ref": {
+    "all": {
+     "diff": -0.034008145332336426,
+     "ci": [
+      -0.049286754429340364,
+      -0.019638712704181674
+     ]
+    },
+    "AridThicket": {
+     "diff": -0.05924689769744873,
+     "ci": [
+      -0.08172281781832381,
+      -0.03339842756589261
+     ]
+    },
+    "MesicThicket": {
+     "diff": 0.016212284564971924,
+     "ci": [
+      -0.011525596181551582,
+      0.045466852684815796
+     ]
+    },
+    "ValleyThicket": {
+     "diff": -0.05898974339167273,
+     "ci": [
+      -0.08418159186840064,
+      -0.036248649656772616
+     ]
+    }
+   },
+   "E_all": {
+    "all": {
+     "diff": -0.05789560079574585,
+     "ci": [
+      -0.07604286223649978,
+      -0.0411981999874115
+     ]
+    },
+    "AridThicket": {
+     "diff": -0.05924689769744873,
+     "ci": [
+      -0.08172281781832381,
+      -0.03339842756589261
+     ]
+    },
+    "MesicThicket": {
+     "diff": -0.0390704870223999,
+     "ci": [
+      -0.0765087828040123,
+      -0.003908666968345649
+     ]
+    },
+    "ValleyThicket": {
+     "diff": -0.07536955674489332,
+     "ci": [
+      -0.10438013647993413,
+      -0.04912734727064769
+     ]
+    }
+   },
+   "B_size": {
+    "all": {
+     "diff": -0.05677145719528198,
+     "ci": [
+      -0.07166296690702438,
+      -0.04126435369253159
+     ]
+    },
+    "AridThicket": {
+     "diff": -0.03850861390431726,
+     "ci": [
+      -0.05739539364973707,
+      -0.01732049087683356
+     ]
+    },
+    "MesicThicket": {
+     "diff": -0.11417629321416223,
+     "ci": [
+      -0.14897165919343633,
+      -0.07774009307225548
+     ]
+    },
+    "ValleyThicket": {
+     "diff": -0.017629484335581425,
+     "ci": [
+      -0.03134361356496815,
+      -0.004957142968972455
+     ]
+    }
+   }
+  }
+ },
+ "2025": {
+  "pool_sizes": {
+   "AridThicket": {
+    "stable_ref": 311,
+    "converted": 4,
+    "cropland": 2,
+    "niaps_core": 7
+   },
+   "MesicThicket": {
+    "stable_ref": 57,
+    "converted": 78,
+    "cropland": 53,
+    "niaps_core": 13
+   },
+   "ValleyThicket": {
+    "stable_ref": 313,
+    "converted": 189,
+    "cropland": 132,
+    "niaps_core": 16
+   }
+  },
+  "swapped": {
+   "E_ref": [
+    "AridThicket",
+    "MesicThicket",
+    "ValleyThicket"
+   ],
+   "E_all_conv": [
+    "MesicThicket",
+    "ValleyThicket"
+   ],
+   "E_all_niaps": []
+  },
+  "test": {
+   "B": {
+    "M": 0.674,
+    "AridThicket": 0.6824,
+    "MesicThicket": 0.7091,
+    "ValleyThicket": 0.6306
+   },
+   "E_ref": {
+    "M": 0.6581,
+    "AridThicket": 0.6549,
+    "MesicThicket": 0.7261,
+    "ValleyThicket": 0.5934
+   },
+   "E_all": {
+    "M": 0.6359,
+    "AridThicket": 0.6549,
+    "MesicThicket": 0.6777,
+    "ValleyThicket": 0.5751
+   },
+   "B_size": {
+    "M": 0.635,
+    "AridThicket": 0.6991,
+    "MesicThicket": 0.5877,
+    "ValleyThicket": 0.6181
+   }
+  },
+  "train": {
+   "B": {
+    "M": 0.7569,
+    "AridThicket": 0.7603,
+    "MesicThicket": 0.744,
+    "ValleyThicket": 0.7663
+   },
+   "E_ref": {
+    "M": 0.7502,
+    "AridThicket": 0.7463,
+    "MesicThicket": 0.8185,
+    "ValleyThicket": 0.686
+   },
+   "E_all": {
+    "M": 0.7262,
+    "AridThicket": 0.7463,
+    "MesicThicket": 0.7766,
+    "ValleyThicket": 0.6557
+   },
+   "B_size": {
+    "M": 0.7074,
+    "AridThicket": 0.7761,
+    "MesicThicket": 0.6198,
+    "ValleyThicket": 0.7261
+   }
+  },
+  "test_diff_vs_B": {
+   "E_ref": {
+    "all": {
+     "diff": -0.015943408012390137,
+     "ci": [
+      -0.029882994294166566,
+      -0.0032597482204437278
+     ]
+    },
+    "AridThicket": {
+     "diff": -0.027553876241048214,
+     "ci": [
+      -0.044651693602403,
+      -0.011276223758856457
+     ]
+    },
+    "MesicThicket": {
+     "diff": 0.01701452334721887,
+     "ci": [
+      -0.014732236663500431,
+      0.04410104652245835
+     ]
+    },
+    "ValleyThicket": {
+     "diff": -0.0372909506162008,
+     "ci": [
+      -0.060606510192155766,
+      -0.0165282383561134
+     ]
+    }
+   },
+   "E_all": {
+    "all": {
+     "diff": -0.038150012493133545,
+     "ci": [
+      -0.05641220808029175,
+      -0.0219423845410347
+     ]
+    },
+    "AridThicket": {
+     "diff": -0.027553876241048214,
+     "ci": [
+      -0.044651693602403,
+      -0.011276223758856457
+     ]
+    },
+    "MesicThicket": {
+     "diff": -0.03133996327718103,
+     "ci": [
+      -0.07303382009267807,
+      0.005497270822525058
+     ]
+    },
+    "ValleyThicket": {
+     "diff": -0.05555617809295654,
+     "ci": [
+      -0.08349826857447631,
+      -0.03003956824541089
+     ]
+    }
+   },
+   "B_size": {
+    "all": {
+     "diff": -0.03907829523086548,
+     "ci": [
+      -0.05174270421266556,
+      -0.027717137336730962
+     ]
+    },
+    "AridThicket": {
+     "diff": 0.01664813359578443,
+     "ci": [
+      0.0035050541162491566,
+      0.02903232177098599
+     ]
+    },
+    "MesicThicket": {
+     "diff": -0.1213631431261698,
+     "ci": [
+      -0.15292062958081556,
+      -0.09031425515810645
+     ]
+    },
+    "ValleyThicket": {
+     "diff": -0.012520114580790165,
+     "ci": [
+      -0.026571671168009476,
+      0.0011786905427773758
+     ]
+    }
+   }
+  }
+ }
+}

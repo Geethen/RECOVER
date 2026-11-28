@@ -1,0 +1,94 @@
+{
+ "bioregion_id": 29,
+ "bioregion": "Sub-Escarpment Grassland Bioregion",
+ "test": {
+  "candidates_kha": 114.1,
+  "centre": {
+   "invaded_kha": 32.9,
+   "invaded_share": 0.2886,
+   "invaded": {
+    "good": 0.0518,
+    "indistinguishable": 0.2677,
+    "poor": 0.6806
+   },
+   "not_flagged": {
+    "good": 0.0921,
+    "indistinguishable": 0.2784,
+    "poor": 0.6295
+   }
+  },
+  "any3": {
+   "invaded_kha": 43.3,
+   "invaded_share": 0.3792,
+   "invaded": {
+    "good": 0.0664,
+    "indistinguishable": 0.2928,
+    "poor": 0.6409
+   },
+   "not_flagged": {
+    "good": 0.089,
+    "indistinguishable": 0.2647,
+    "poor": 0.6463
+   }
+  },
+  "maj3": {
+   "invaded_kha": 31.5,
+   "invaded_share": 0.2759,
+   "invaded": {
+    "good": 0.0501,
+    "indistinguishable": 0.2642,
+    "poor": 0.6858
+   },
+   "not_flagged": {
+    "good": 0.092,
+    "indistinguishable": 0.2796,
+    "poor": 0.6284
+   }
+  }
+ },
+ "national": {
+  "candidates_kha": 590.9,
+  "centre": {
+   "invaded_kha": 112.9,
+   "invaded_share": 0.1911,
+   "invaded": {
+    "good": 0.1452,
+    "indistinguishable": 0.2915,
+    "poor": 0.5633
+   },
+   "not_flagged": {
+    "good": 0.2524,
+    "indistinguishable": 0.2664,
+    "poor": 0.4812
+   }
+  },
+  "any3": {
+   "invaded_kha": 151.1,
+   "invaded_share": 0.2556,
+   "invaded": {
+    "good": 0.1662,
+    "indistinguishable": 0.3005,
+    "poor": 0.5333
+   },
+   "not_flagged": {
+    "good": 0.2544,
+    "indistinguishable": 0.2612,
+    "poor": 0.4844
+   }
+  },
+  "maj3": {
+   "invaded_kha": 107.7,
+   "invaded_share": 0.1823,
+   "invaded": {
+    "good": 0.143,
+    "indistinguishable": 0.2905,
+    "poor": 0.5665
+   },
+   "not_flagged": {
+    "good": 0.2517,
+    "indistinguishable": 0.2669,
+    "poor": 0.4814
+   }
+  }
+ }
+}

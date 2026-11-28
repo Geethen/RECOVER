@@ -1,0 +1,849 @@
+{
+ "n_plots": 2353,
+ "curves": {
+  "NAT": {
+   "all": [
+    0.2745061442255974,
+    0.4160918891429901,
+    0.6351186037063599,
+    0.8655678212642651
+   ]
+  },
+  "B20": {
+   "all": [
+    0.33699617454409597,
+    0.42227935791015625,
+    0.6153600811958313,
+    0.739815989434719
+   ]
+  },
+  "EFG": {
+   "AridThicket": [
+    0.37300285771489144,
+    0.44025126099586487,
+    0.6317271590232849,
+    0.74389768242836
+   ],
+   "MesicThicket": [
+    0.3352906551361084,
+    0.40285176038742065,
+    0.5769504904747009,
+    0.6848375246524804
+   ],
+   "ValleyThicket": [
+    0.36617483550310137,
+    0.43698054552078247,
+    0.6190052032470703,
+    0.7303097200393672
+   ]
+  },
+  "EFG_nat": {
+   "AridThicket": [
+    0.2745061442255974,
+    0.4160918891429901,
+    0.6317271590232849,
+    0.8655678212642651
+   ],
+   "MesicThicket": [
+    0.2745061442255974,
+    0.4160918891429901,
+    0.5769504904747009,
+    0.8655678212642651
+   ],
+   "ValleyThicket": [
+    0.2745061442255974,
+    0.4160918891429901,
+    0.6190052032470703,
+    0.8655678212642651
+   ]
+  },
+  "VT": {
+   "AT17": null,
+   "AT18": null,
+   "AT19": null,
+   "AT21": null,
+   "AT27": null,
+   "AT28": null,
+   "AT29": null,
+   "AT30": null,
+   "AT32": null,
+   "AT33": null,
+   "AT38": null,
+   "AT47": null,
+   "AT49": null,
+   "AT50": null,
+   "AT51": null,
+   "NKl4": null
+  },
+  "VT_fallback": "EFG",
+  "VT_nat": {
+   "AT17": null,
+   "AT18": null,
+   "AT19": [
+    0.2745061442255974,
+    0.4160918891429901,
+    0.6342403292655945,
+    0.8655678212642651
+   ],
+   "AT21": null,
+   "AT27": null,
+   "AT28": null,
+   "AT29": null,
+   "AT30": null,
+   "AT32": null,
+   "AT33": [
+    0.2745061442255974,
+    0.4160918891429901,
+    0.6327069997787476,
+    0.8655678212642651
+   ],
+   "AT38": null,
+   "AT47": null,
+   "AT49": [
+    0.2745061442255974,
+    0.4160918891429901,
+    0.6284747123718262,
+    0.8655678212642651
+   ],
+   "AT50": [
+    0.2745061442255974,
+    0.4160918891429901,
+    0.6013879179954529,
+    0.8655678212642651
+   ],
+   "AT51": null,
+   "NKl4": null
+  },
+  "VT_nat_fallback": "EFG_nat"
+ },
+ "pooled": {
+  "NAT": {
+   "auc_is": 0.8896810589907603,
+   "auc_im": 0.7901483415082555,
+   "auc_ms": 0.6784757203304452,
+   "rho3": 0.596873287765798,
+   "bacc3": 0.5458558340007933,
+   "sd_med_intact": 0.15509921145739747,
+   "sd_med_moderate": 0.17944702682764688,
+   "sd_med_severe": 0.16868224886466499
+  },
+  "B20": {
+   "auc_is": 0.8896810589907603,
+   "auc_im": 0.7901483415082555,
+   "auc_ms": 0.6784757203304452,
+   "rho3": 0.596873287765798,
+   "bacc3": 0.5458558340007933,
+   "sd_med_intact": 0.16288666854231199,
+   "sd_med_moderate": 0.1931954458469441,
+   "sd_med_severe": 0.18479163824091432
+  },
+  "EFG": {
+   "auc_is": 0.8982216891731816,
+   "auc_im": 0.7859749208821898,
+   "auc_ms": 0.695971858418967,
+   "rho3": 0.6116408377359966,
+   "bacc3": 0.5755807736787885,
+   "sd_med_intact": 0.10891137268886963,
+   "sd_med_moderate": 0.1966038829932665,
+   "sd_med_severe": 0.17378865991421794
+  },
+  "EFG_nat": {
+   "auc_is": 0.8956615730869463,
+   "auc_im": 0.7863801584461332,
+   "auc_ms": 0.6892470951709315,
+   "rho3": 0.6061898426195524,
+   "bacc3": 0.5659548152180197,
+   "sd_med_intact": 0.1199924868466488,
+   "sd_med_moderate": 0.1870288605693461,
+   "sd_med_severe": 0.1835862598370121
+  },
+  "VT": {
+   "auc_is": 0.8982216891731816,
+   "auc_im": 0.7859749208821898,
+   "auc_ms": 0.695971858418967,
+   "rho3": 0.6116408377359966,
+   "bacc3": 0.5755807736787885,
+   "sd_med_intact": 0.10891137268886963,
+   "sd_med_moderate": 0.1966038829932665,
+   "sd_med_severe": 0.17378865991421794
+  },
+  "VT_nat": {
+   "auc_is": 0.8965485074626866,
+   "auc_im": 0.7918008687170635,
+   "auc_ms": 0.6890976559876418,
+   "rho3": 0.6093051417033202,
+   "bacc3": 0.5717231894125985,
+   "sd_med_intact": 0.11364058047296335,
+   "sd_med_moderate": 0.16916759553856203,
+   "sd_med_severe": 0.16684243610105234
+  }
+ },
+ "boot_delta_vs_NAT": {
+  "B20": {
+   "auc_is": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "auc_im": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "auc_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rho3": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "EFG": {
+   "auc_is": [
+    -0.003197565736410013,
+    0.008444423280145497,
+    0.021276972068448006
+   ],
+   "auc_im": [
+    -0.026115137456285457,
+    -0.004111812198908438,
+    0.014148966831278934
+   ],
+   "auc_ms": [
+    -0.0021766388463064696,
+    0.016543200573826855,
+    0.04117571563536752
+   ],
+   "rho3": [
+    -0.008948803322107698,
+    0.014783355352143257,
+    0.038336950250453194
+   ]
+  },
+  "EFG_nat": {
+   "auc_is": [
+    -0.0027316170933687736,
+    0.006131084973540868,
+    0.014352643572818877
+   ],
+   "auc_im": [
+    -0.021382626183587192,
+    -0.003565493246643625,
+    0.009603449971922284
+   ],
+   "auc_ms": [
+    0.0007674326208824745,
+    0.010343918353919512,
+    0.022603594273175456
+   ],
+   "rho3": [
+    -0.008007555347339657,
+    0.009487504479598563,
+    0.025022315604453615
+   ]
+  },
+  "VT": {
+   "auc_is": [
+    -0.003197565736410013,
+    0.008444423280145497,
+    0.021276972068448006
+   ],
+   "auc_im": [
+    -0.026115137456285457,
+    -0.004111812198908438,
+    0.014148966831278934
+   ],
+   "auc_ms": [
+    -0.0021766388463064696,
+    0.016543200573826855,
+    0.04117571563536752
+   ],
+   "rho3": [
+    -0.008948803322107698,
+    0.014783355352143257,
+    0.038336950250453194
+   ]
+  },
+  "VT_nat": {
+   "auc_is": [
+    -0.0013871395017033522,
+    0.006976714444090537,
+    0.015365515019562676
+   ],
+   "auc_im": [
+    -0.014476894584556338,
+    0.0014987316847502874,
+    0.013112740825893423
+   ],
+   "auc_ms": [
+    0.0017732151532449947,
+    0.01032109518090435,
+    0.02083259311862305
+   ],
+   "rho3": [
+    -0.0044030789414580595,
+    0.01265097079716826,
+    0.027874980492487347
+   ]
+  }
+ },
+ "within_efg": {
+  "NAT": {
+   "AridThicket": {
+    "auc_is": 0.9141167169336183,
+    "auc_im": 0.8397095151256484,
+    "auc_ms": 0.6569245660154751,
+    "rho3": 0.6326590068237875
+   },
+   "MesicThicket": {
+    "auc_is": 0.8708974358974358,
+    "auc_im": 0.7538875103391233,
+    "auc_ms": 0.7039569892473119,
+    "rho3": 0.5652735652551907
+   },
+   "ValleyThicket": {
+    "auc_is": 0.8966550282339756,
+    "auc_im": 0.736639781142399,
+    "auc_ms": 0.7479896791001778,
+    "rho3": 0.610435495960546
+   }
+  },
+  "B20": {
+   "AridThicket": {
+    "auc_is": 0.9141167169336183,
+    "auc_im": 0.8397095151256484,
+    "auc_ms": 0.6569245660154751,
+    "rho3": 0.6326590068237875
+   },
+   "MesicThicket": {
+    "auc_is": 0.8708974358974358,
+    "auc_im": 0.7538875103391233,
+    "auc_ms": 0.7039569892473119,
+    "rho3": 0.5652735652551907
+   },
+   "ValleyThicket": {
+    "auc_is": 0.8966550282339756,
+    "auc_im": 0.736639781142399,
+    "auc_ms": 0.7479896791001778,
+    "rho3": 0.610435495960546
+   }
+  },
+  "EFG": {
+   "AridThicket": {
+    "auc_is": 0.9141167169336183,
+    "auc_im": 0.8397095151256484,
+    "auc_ms": 0.6569245660154751,
+    "rho3": 0.6326590068237875
+   },
+   "MesicThicket": {
+    "auc_is": 0.8708974358974358,
+    "auc_im": 0.7538875103391233,
+    "auc_ms": 0.7039569892473119,
+    "rho3": 0.5652735652551907
+   },
+   "ValleyThicket": {
+    "auc_is": 0.8966550282339756,
+    "auc_im": 0.736639781142399,
+    "auc_ms": 0.7479896791001778,
+    "rho3": 0.610435495960546
+   }
+  },
+  "EFG_nat": {
+   "AridThicket": {
+    "auc_is": 0.9141167169336183,
+    "auc_im": 0.8397095151256484,
+    "auc_ms": 0.6569245660154751,
+    "rho3": 0.6326590068237875
+   },
+   "MesicThicket": {
+    "auc_is": 0.8708974358974358,
+    "auc_im": 0.7538875103391233,
+    "auc_ms": 0.7039569892473119,
+    "rho3": 0.5652735652551907
+   },
+   "ValleyThicket": {
+    "auc_is": 0.8966550282339756,
+    "auc_im": 0.736639781142399,
+    "auc_ms": 0.7479896791001778,
+    "rho3": 0.610435495960546
+   }
+  },
+  "VT": {
+   "AridThicket": {
+    "auc_is": 0.9141167169336183,
+    "auc_im": 0.8397095151256484,
+    "auc_ms": 0.6569245660154751,
+    "rho3": 0.6326590068237875
+   },
+   "MesicThicket": {
+    "auc_is": 0.8708974358974358,
+    "auc_im": 0.7538875103391233,
+    "auc_ms": 0.7039569892473119,
+    "rho3": 0.5652735652551907
+   },
+   "ValleyThicket": {
+    "auc_is": 0.8966550282339756,
+    "auc_im": 0.736639781142399,
+    "auc_ms": 0.7479896791001778,
+    "rho3": 0.610435495960546
+   }
+  },
+  "VT_nat": {
+   "AridThicket": {
+    "auc_is": 0.9135896459840122,
+    "auc_im": 0.8379958354350159,
+    "auc_ms": 0.6568959296232023,
+    "rho3": 0.6314454289078792
+   },
+   "MesicThicket": {
+    "auc_is": 0.875042735042735,
+    "auc_im": 0.7605045492142266,
+    "auc_ms": 0.7065806451612904,
+    "rho3": 0.5735961109804617
+   },
+   "ValleyThicket": {
+    "auc_is": 0.8998879262037157,
+    "auc_im": 0.7464978067072308,
+    "auc_ms": 0.7501189909566873,
+    "rho3": 0.6191312647289088
+   }
+  }
+ },
+ "by_type": [
+  {
+   "vt": "AT17",
+   "name": "Albany Mesic Thicket",
+   "efg": "MesicThicket",
+   "n_plots": 170,
+   "n_intact": 64,
+   "n_moderate": 61,
+   "n_severe": 45,
+   "n_sample": 39,
+   "n_stable": 6,
+   "n_conv": 15,
+   "med_raw_stable": 0.5989984273910522,
+   "med_raw_conv": 0.4356060028076172,
+   "med_dor_intact": 0.5815931558609009,
+   "med_dor_moderate": 0.4945310354232788,
+   "med_dor_severe": 0.4491407871246338,
+   "med_NAT_intact": 0.8179684807525223,
+   "med_NAT_moderate": 0.4085803730487236,
+   "med_NAT_severe": 0.20407584974006637,
+   "med_VT_intact": 0.9507251709735609,
+   "med_VT_moderate": 0.5862575562633375,
+   "med_VT_severe": 0.3133206756491991,
+   "auc_is_within": 0.9045138888888888,
+   "auc_im_within": 0.8522028688524591,
+   "auc_ms_within": 0.692896174863388,
+   "rho3_within": 0.6464905511178618
+  },
+  {
+   "vt": "AT18",
+   "name": "Albany Valley Thicket",
+   "efg": "ValleyThicket",
+   "n_plots": 37,
+   "n_intact": 18,
+   "n_moderate": 14,
+   "n_severe": 5,
+   "n_sample": 8,
+   "n_stable": 0,
+   "n_conv": 1,
+   "med_raw_stable": null,
+   "med_raw_conv": 0.4265107214450836,
+   "med_dor_intact": 0.5549789071083069,
+   "med_dor_moderate": 0.5173556804656982,
+   "med_dor_severe": 0.48270463943481445,
+   "med_NAT_intact": 0.7064026645288268,
+   "med_NAT_moderate": 0.5235153915878882,
+   "med_NAT_severe": 0.3508665673851345,
+   "med_VT_intact": 0.7079295080551331,
+   "med_VT_moderate": 0.49550380392850946,
+   "med_VT_severe": 0.29876952272827123,
+   "auc_is_within": NaN,
+   "auc_im_within": 0.8492063492063492,
+   "auc_ms_within": NaN,
+   "rho3_within": 0.6883991335893815
+  },
+  {
+   "vt": "AT19",
+   "name": "Baviaans Valley Thicket",
+   "efg": "ValleyThicket",
+   "n_plots": 77,
+   "n_intact": 25,
+   "n_moderate": 33,
+   "n_severe": 19,
+   "n_sample": 357,
+   "n_stable": 157,
+   "n_conv": 9,
+   "med_raw_stable": 0.6342403292655945,
+   "med_raw_conv": 0.4907332956790924,
+   "med_dor_intact": 0.5977728366851807,
+   "med_dor_moderate": 0.5883823037147522,
+   "med_dor_severe": 0.5543538928031921,
+   "med_NAT_intact": 0.8722791781513703,
+   "med_NAT_moderate": 0.8421901689428866,
+   "med_NAT_severe": 0.7042467644922333,
+   "med_VT_intact": 0.8943518730001014,
+   "med_VT_moderate": 0.8620481755093505,
+   "med_VT_severe": 0.7055360711810225,
+   "auc_is_within": 0.8821052631578948,
+   "auc_im_within": 0.6751515151515152,
+   "auc_ms_within": 0.7033492822966507,
+   "rho3_within": 0.49228805308260065
+  },
+  {
+   "vt": "AT21",
+   "name": "Buffels Mesic Thicket",
+   "efg": "MesicThicket",
+   "n_plots": 129,
+   "n_intact": 39,
+   "n_moderate": 44,
+   "n_severe": 46,
+   "n_sample": 11,
+   "n_stable": 0,
+   "n_conv": 7,
+   "med_raw_stable": null,
+   "med_raw_conv": 0.4413681924343109,
+   "med_dor_intact": 0.5068501830101013,
+   "med_dor_moderate": 0.48999038338661194,
+   "med_dor_severe": 0.4500312805175781,
+   "med_NAT_intact": 0.47033960856989976,
+   "med_NAT_moderate": 0.38618685102373324,
+   "med_NAT_severe": 0.2075235215733458,
+   "med_VT_intact": 0.6592297202478111,
+   "med_VT_moderate": 0.5587261181153989,
+   "med_VT_severe": 0.3183700172901445,
+   "auc_is_within": 0.9136008918617614,
+   "auc_im_within": 0.6928904428904429,
+   "auc_ms_within": 0.7544466403162055,
+   "rho3_within": 0.5999386858265073
+  },
+  {
+   "vt": "AT27",
+   "name": "Escarpment Arid Thicket",
+   "efg": "AridThicket",
+   "n_plots": 51,
+   "n_intact": 23,
+   "n_moderate": 13,
+   "n_severe": 15,
+   "n_sample": 54,
+   "n_stable": 3,
+   "n_conv": 0,
+   "med_raw_stable": 0.6567535400390625,
+   "med_raw_conv": null,
+   "med_dor_intact": 0.5750715136528015,
+   "med_dor_moderate": 0.49439096450805664,
+   "med_dor_severe": 0.49709460139274597,
+   "med_NAT_intact": 0.7930148858871382,
+   "med_NAT_moderate": 0.4078857909311095,
+   "med_NAT_severe": 0.4213294782627508,
+   "med_VT_intact": 0.7598866244102854,
+   "med_VT_moderate": 0.33118776612878476,
+   "med_VT_severe": 0.34532671423301525,
+   "auc_is_within": 0.8985507246376812,
+   "auc_im_within": 0.9264214046822743,
+   "auc_ms_within": 0.4358974358974359,
+   "rho3_within": 0.6338323306800072
+  },
+  {
+   "vt": "AT28",
+   "name": "Escarpment Mesic Thicket",
+   "efg": "MesicThicket",
+   "n_plots": 71,
+   "n_intact": 24,
+   "n_moderate": 19,
+   "n_severe": 28,
+   "n_sample": 81,
+   "n_stable": 3,
+   "n_conv": 42,
+   "med_raw_stable": 0.6527173519134521,
+   "med_raw_conv": 0.4094492793083191,
+   "med_dor_intact": 0.5103085041046143,
+   "med_dor_moderate": 0.4739229381084442,
+   "med_dor_severe": 0.4346606731414795,
+   "med_NAT_intact": 0.48783581135123366,
+   "med_NAT_moderate": 0.30959229369309743,
+   "med_NAT_severe": 0.15260045163979624,
+   "med_VT_intact": 0.6790036758034457,
+   "med_VT_moderate": 0.4603652207856211,
+   "med_VT_severe": 0.23521386812001543,
+   "auc_is_within": 0.7901785714285715,
+   "auc_im_within": 0.7127192982456142,
+   "auc_ms_within": 0.6240601503759399,
+   "rho3_within": 0.44342034869962776
+  },
+  {
+   "vt": "AT29",
+   "name": "Escarpment Valley Thicket",
+   "efg": "ValleyThicket",
+   "n_plots": 32,
+   "n_intact": 0,
+   "n_moderate": 12,
+   "n_severe": 20,
+   "n_sample": 142,
+   "n_stable": 7,
+   "n_conv": 0,
+   "med_raw_stable": 0.666968047618866,
+   "med_raw_conv": null,
+   "med_dor_intact": null,
+   "med_dor_moderate": 0.5429508686065674,
+   "med_dor_severe": 0.48194992542266846,
+   "med_NAT_intact": null,
+   "med_NAT_moderate": 0.6481244459183509,
+   "med_NAT_severe": 0.34730386183444506,
+   "med_VT_intact": null,
+   "med_VT_moderate": 0.6401901995205231,
+   "med_VT_severe": 0.29483721052525835,
+   "auc_is_within": NaN,
+   "auc_im_within": NaN,
+   "auc_ms_within": 0.8,
+   "rho3_within": 0.5033611367771604
+  },
+  {
+   "vt": "AT30",
+   "name": "Fish Arid Thicket",
+   "efg": "AridThicket",
+   "n_plots": 116,
+   "n_intact": 44,
+   "n_moderate": 27,
+   "n_severe": 45,
+   "n_sample": 0,
+   "n_stable": 0,
+   "n_conv": 0,
+   "med_raw_stable": null,
+   "med_raw_conv": null,
+   "med_dor_intact": 0.5684810876846313,
+   "med_dor_moderate": 0.46170732378959656,
+   "med_dor_severe": 0.4680919349193573,
+   "med_NAT_intact": 0.7661822703841041,
+   "med_NAT_moderate": 0.2552430665734333,
+   "med_NAT_severe": 0.2831512103326079,
+   "med_VT_intact": 0.7284844285960645,
+   "med_VT_moderate": 0.1771935049967652,
+   "med_VT_severe": 0.20423555268445023,
+   "auc_is_within": 0.9949494949494949,
+   "auc_im_within": 0.9915824915824916,
+   "auc_ms_within": 0.4839506172839506,
+   "rho3_within": 0.7407712832017044
+  },
+  {
+   "vt": "AT32",
+   "name": "Fish Valley Thicket",
+   "efg": "ValleyThicket",
+   "n_plots": 213,
+   "n_intact": 75,
+   "n_moderate": 85,
+   "n_severe": 53,
+   "n_sample": 46,
+   "n_stable": 3,
+   "n_conv": 3,
+   "med_raw_stable": 0.5686042308807373,
+   "med_raw_conv": 0.4123813807964325,
+   "med_dor_intact": 0.5843788981437683,
+   "med_dor_moderate": 0.5052530765533447,
+   "med_dor_severe": 0.45674416422843933,
+   "med_NAT_intact": 0.8281558084736369,
+   "med_NAT_moderate": 0.4622761923162588,
+   "med_NAT_severe": 0.23439636854311494,
+   "med_VT_intact": 0.8466135558286847,
+   "med_VT_moderate": 0.424871123460518,
+   "med_VT_severe": 0.17339021071559355,
+   "auc_is_within": 0.8810062893081761,
+   "auc_im_within": 0.775843137254902,
+   "auc_ms_within": 0.681465038845727,
+   "rho3_within": 0.5604450556944717
+  },
+  {
+   "vt": "AT33",
+   "name": "Gamka Arid Thicket",
+   "efg": "AridThicket",
+   "n_plots": 6,
+   "n_intact": 3,
+   "n_moderate": 0,
+   "n_severe": 3,
+   "n_sample": 451,
+   "n_stable": 236,
+   "n_conv": 3,
+   "med_raw_stable": 0.6327069997787476,
+   "med_raw_conv": 0.45343315601348877,
+   "med_dor_intact": 0.6331992745399475,
+   "med_dor_moderate": null,
+   "med_dor_severe": 0.6306980848312378,
+   "med_NAT_intact": 0.9424797614422221,
+   "med_NAT_moderate": null,
+   "med_NAT_severe": 0.9401108715099876,
+   "med_VT_intact": 0.9461271002978402,
+   "med_VT_moderate": null,
+   "med_VT_severe": 0.9424493907528112,
+   "auc_is_within": NaN,
+   "auc_im_within": NaN,
+   "auc_ms_within": NaN,
+   "rho3_within": 0.09759000729485333
+  },
+  {
+   "vt": "AT38",
+   "name": "Grahamstown Grassland Thicket",
+   "efg": "MesicThicket",
+   "n_plots": 3,
+   "n_intact": 0,
+   "n_moderate": 2,
+   "n_severe": 1,
+   "n_sample": 153,
+   "n_stable": 1,
+   "n_conv": 113,
+   "med_raw_stable": 0.5871934294700623,
+   "med_raw_conv": 0.41352081298828125,
+   "med_dor_intact": null,
+   "med_dor_moderate": 0.40148696303367615,
+   "med_dor_severe": 0.4803380072116852,
+   "med_NAT_intact": null,
+   "med_NAT_moderate": 0.09981487091849203,
+   "med_NAT_severe": 0.3395895973015145,
+   "med_VT_intact": null,
+   "med_VT_moderate": 0.14548345356610715,
+   "med_VT_severe": 0.49966960428509066,
+   "auc_is_within": NaN,
+   "auc_im_within": NaN,
+   "auc_ms_within": NaN,
+   "rho3_within": -0.8660254037844387
+  },
+  {
+   "vt": "AT47",
+   "name": "Saltaire Karroid Thicket",
+   "efg": "AridThicket",
+   "n_plots": 1,
+   "n_intact": 0,
+   "n_moderate": 1,
+   "n_severe": 0,
+   "n_sample": 22,
+   "n_stable": 2,
+   "n_conv": 1,
+   "med_raw_stable": 0.651522159576416,
+   "med_raw_conv": 0.48656418919563293,
+   "med_dor_intact": null,
+   "med_dor_moderate": 0.539186954498291,
+   "med_dor_severe": null,
+   "med_NAT_intact": null,
+   "med_NAT_moderate": 0.6324395853109864,
+   "med_NAT_severe": null,
+   "med_VT_intact": null,
+   "med_VT_moderate": 0.5755760251861403,
+   "med_VT_severe": null,
+   "auc_is_within": NaN,
+   "auc_im_within": NaN,
+   "auc_ms_within": NaN,
+   "rho3_within": NaN
+  },
+  {
+   "vt": "AT49",
+   "name": "Sundays Arid Thicket",
+   "efg": "AridThicket",
+   "n_plots": 1090,
+   "n_intact": 354,
+   "n_moderate": 320,
+   "n_severe": 416,
+   "n_sample": 214,
+   "n_stable": 41,
+   "n_conv": 0,
+   "med_raw_stable": 0.6284747123718262,
+   "med_raw_conv": null,
+   "med_dor_intact": 0.5895276069641113,
+   "med_dor_moderate": 0.5311287641525269,
+   "med_dor_severe": 0.5005743503570557,
+   "med_NAT_intact": 0.8460744763815822,
+   "med_NAT_moderate": 0.5927469819227186,
+   "med_NAT_severe": 0.4387341280542595,
+   "med_VT_intact": 0.8229712543084878,
+   "med_VT_moderate": 0.5312296790883986,
+   "med_VT_severe": 0.3637392333965466,
+   "auc_is_within": 0.9135633963494134,
+   "auc_im_within": 0.8315677966101696,
+   "auc_ms_within": 0.6789438100961538,
+   "rho3_within": 0.633995238507734
+  },
+  {
+   "vt": "AT50",
+   "name": "Sundays Mesic Thicket",
+   "efg": "MesicThicket",
+   "n_plots": 88,
+   "n_intact": 29,
+   "n_moderate": 29,
+   "n_severe": 30,
+   "n_sample": 121,
+   "n_stable": 41,
+   "n_conv": 18,
+   "med_raw_stable": 0.6013879179954529,
+   "med_raw_conv": 0.4295996427536011,
+   "med_dor_intact": 0.5804107785224915,
+   "med_dor_moderate": 0.5263638496398926,
+   "med_dor_severe": 0.4879727065563202,
+   "med_NAT_intact": 0.8135870163651617,
+   "med_NAT_moderate": 0.5689404821255246,
+   "med_NAT_severe": 0.37632829996380407,
+   "med_VT_intact": 0.9490934704726419,
+   "med_VT_moderate": 0.7659613635340026,
+   "med_VT_severe": 0.5464224117742089,
+   "auc_is_within": 0.9160919540229886,
+   "auc_im_within": 0.7764565992865636,
+   "auc_ms_within": 0.7701149425287357,
+   "rho3_within": 0.651008036623316
+  },
+  {
+   "vt": "AT51",
+   "name": "Sundays Valley Thicket",
+   "efg": "ValleyThicket",
+   "n_plots": 268,
+   "n_intact": 106,
+   "n_moderate": 49,
+   "n_severe": 113,
+   "n_sample": 82,
+   "n_stable": 1,
+   "n_conv": 61,
+   "med_raw_stable": 0.5324296355247498,
+   "med_raw_conv": 0.4331742227077484,
+   "med_dor_intact": 0.5847651958465576,
+   "med_dor_moderate": 0.5315223336219788,
+   "med_dor_severe": 0.47470757365226746,
+   "med_NAT_intact": 0.8295396507767291,
+   "med_NAT_moderate": 0.594703822361165,
+   "med_NAT_severe": 0.31321311536061874,
+   "med_VT_intact": 0.8481435278659695,
+   "med_VT_moderate": 0.578193592379497,
+   "med_VT_severe": 0.2572581956389812,
+   "auc_is_within": 0.933127400233762,
+   "auc_im_within": 0.7757027339237582,
+   "auc_ms_within": 0.8965143579555717,
+   "rho3_within": 0.7482288705283372
+  },
+  {
+   "vt": "NKl4",
+   "name": "Albany Broken Veld",
+   "efg": "AridThicket",
+   "n_plots": 1,
+   "n_intact": 0,
+   "n_moderate": 0,
+   "n_severe": 1,
+   "n_sample": 0,
+   "n_stable": 0,
+   "n_conv": 0,
+   "med_raw_stable": null,
+   "med_raw_conv": null,
+   "med_dor_intact": null,
+   "med_dor_moderate": null,
+   "med_dor_severe": 0.5079695582389832,
+   "med_NAT_intact": null,
+   "med_NAT_moderate": null,
+   "med_NAT_severe": 0.4759971405882913,
+   "med_VT_intact": null,
+   "med_VT_moderate": null,
+   "med_VT_severe": 0.40354259320238983,
+   "auc_is_within": NaN,
+   "auc_im_within": NaN,
+   "auc_ms_within": NaN,
+   "rho3_within": NaN
+  }
+ ]
+}

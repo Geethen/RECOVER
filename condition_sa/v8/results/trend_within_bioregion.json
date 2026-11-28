@@ -1,0 +1,367 @@
+{
+ "n_bioregions_compared": 27,
+ "pos_higher_nn": 15,
+ "pos_lower_sd": 21,
+ "pooled": {
+  "pos_nn": 0.2522,
+  "notrend_nn": 0.2019,
+  "pos_sd": 0.4814,
+  "notrend_sd": 0.5924
+ },
+ "notrend_standardised_to_pos_mix": {
+  "nn": 0.204,
+  "sd": 0.58,
+  "pos_nn_same_bioregions": 0.2525,
+  "pos_sd_same_bioregions": 0.4802
+ },
+ "median_diff_pp": {
+  "nn": 1.9,
+  "sd": -5.9
+ },
+ "weighted_mean_diff_pp": {
+  "nn": 4.9,
+  "sd": -10.0
+ },
+ "by_bioregion": [
+  {
+   "bioregion_id": 1,
+   "biome": "Succulent Karoo",
+   "pos_kha": 7.9387,
+   "notrend_kha": 33.595,
+   "pos_nn": 0.3662,
+   "pos_sd": 0.4299,
+   "nt_nn": 0.2751,
+   "nt_sd": 0.5144
+  },
+  {
+   "bioregion_id": 6,
+   "biome": "Savanna",
+   "pos_kha": 78.4678,
+   "notrend_kha": 401.7758,
+   "pos_nn": 0.3602,
+   "pos_sd": 0.4052,
+   "nt_nn": 0.2006,
+   "nt_sd": 0.6168
+  },
+  {
+   "bioregion_id": 7,
+   "biome": "Savanna",
+   "pos_kha": 49.54,
+   "notrend_kha": 128.9548,
+   "pos_nn": 0.3295,
+   "pos_sd": 0.3452,
+   "nt_nn": 0.3393,
+   "nt_sd": 0.3889
+  },
+  {
+   "bioregion_id": 8,
+   "biome": "Savanna",
+   "pos_kha": 9.8912,
+   "notrend_kha": 124.5124,
+   "pos_nn": 0.4164,
+   "pos_sd": 0.3846,
+   "nt_nn": 0.4227,
+   "nt_sd": 0.3871
+  },
+  {
+   "bioregion_id": 10,
+   "biome": "Grassland",
+   "pos_kha": 18.1154,
+   "notrend_kha": 220.8477,
+   "pos_nn": 0.09,
+   "pos_sd": 0.7632,
+   "nt_nn": 0.1027,
+   "nt_sd": 0.7163
+  },
+  {
+   "bioregion_id": 11,
+   "biome": "Grassland",
+   "pos_kha": 3.0071,
+   "notrend_kha": 21.7324,
+   "pos_nn": 0.05,
+   "pos_sd": 0.8649,
+   "nt_nn": 0.0522,
+   "nt_sd": 0.8824
+  },
+  {
+   "bioregion_id": 13,
+   "biome": "Forest",
+   "pos_kha": 2.3889,
+   "notrend_kha": 4.8841,
+   "pos_nn": 0.7048,
+   "pos_sd": 0.1021,
+   "nt_nn": 0.8363,
+   "nt_sd": 0.0681
+  },
+  {
+   "bioregion_id": 15,
+   "biome": "Indian Ocean Coastal Belt",
+   "pos_kha": 16.0055,
+   "notrend_kha": 34.1778,
+   "pos_nn": 0.1327,
+   "pos_sd": 0.5784,
+   "nt_nn": 0.1243,
+   "nt_sd": 0.6128
+  },
+  {
+   "bioregion_id": 20,
+   "biome": "Albany Thicket",
+   "pos_kha": 17.3386,
+   "notrend_kha": 32.8222,
+   "pos_nn": 0.0998,
+   "pos_sd": 0.6862,
+   "nt_nn": 0.1093,
+   "nt_sd": 0.7452
+  },
+  {
+   "bioregion_id": 23,
+   "biome": "Azonal",
+   "pos_kha": 1.6978,
+   "notrend_kha": 8.1033,
+   "pos_nn": 0.0556,
+   "pos_sd": 0.7741,
+   "nt_nn": 0.0592,
+   "nt_sd": 0.8686
+  },
+  {
+   "bioregion_id": 28,
+   "biome": "Azonal",
+   "pos_kha": 3.8648,
+   "notrend_kha": 12.9111,
+   "pos_nn": 0.4399,
+   "pos_sd": 0.4123,
+   "nt_nn": 0.3708,
+   "nt_sd": 0.4361
+  },
+  {
+   "bioregion_id": 29,
+   "biome": "Grassland",
+   "pos_kha": 81.1401,
+   "notrend_kha": 330.1582,
+   "pos_nn": 0.0921,
+   "pos_sd": 0.6295,
+   "nt_nn": 0.0717,
+   "nt_sd": 0.7266
+  },
+  {
+   "bioregion_id": 30,
+   "biome": "Savanna",
+   "pos_kha": 62.6618,
+   "notrend_kha": 145.8638,
+   "pos_nn": 0.2699,
+   "pos_sd": 0.3342,
+   "nt_nn": 0.2277,
+   "nt_sd": 0.495
+  },
+  {
+   "bioregion_id": 31,
+   "biome": "Succulent Karoo",
+   "pos_kha": 0.8809,
+   "notrend_kha": 8.9383,
+   "pos_nn": 0.1244,
+   "pos_sd": 0.6555,
+   "nt_nn": 0.2661,
+   "nt_sd": 0.509
+  },
+  {
+   "bioregion_id": 39,
+   "biome": "Succulent Karoo",
+   "pos_kha": 1.9463,
+   "notrend_kha": 12.1001,
+   "pos_nn": 0.1409,
+   "pos_sd": 0.7044,
+   "nt_nn": 0.1223,
+   "nt_sd": 0.7636
+  },
+  {
+   "bioregion_id": 40,
+   "biome": "Succulent Karoo",
+   "pos_kha": 0.2854,
+   "notrend_kha": 0.9405,
+   "pos_nn": 0.0974,
+   "pos_sd": 0.6209,
+   "nt_nn": 0.3382,
+   "nt_sd": 0.4664
+  },
+  {
+   "bioregion_id": 63,
+   "biome": "Nama-Karoo",
+   "pos_kha": 0.9427,
+   "notrend_kha": 6.548,
+   "pos_nn": 0.0326,
+   "pos_sd": 0.9332,
+   "nt_nn": 0.0452,
+   "nt_sd": 0.8946
+  },
+  {
+   "bioregion_id": 64,
+   "biome": "Nama-Karoo",
+   "pos_kha": 3.0669,
+   "notrend_kha": 60.5778,
+   "pos_nn": 0.3296,
+   "pos_sd": 0.5017,
+   "nt_nn": 0.3724,
+   "nt_sd": 0.4822
+  },
+  {
+   "bioregion_id": 67,
+   "biome": "Succulent Karoo",
+   "pos_kha": 2.3038,
+   "notrend_kha": 7.0547,
+   "pos_nn": 0.2455,
+   "pos_sd": 0.5156,
+   "nt_nn": 0.2592,
+   "nt_sd": 0.52
+  },
+  {
+   "bioregion_id": 68,
+   "biome": "Fynbos",
+   "pos_kha": 0.2684,
+   "notrend_kha": 0.7825,
+   "pos_nn": 0.0476,
+   "pos_sd": 0.883,
+   "nt_nn": 0.0978,
+   "nt_sd": 0.7711
+  },
+  {
+   "bioregion_id": 69,
+   "biome": "Fynbos",
+   "pos_kha": 9.0993,
+   "notrend_kha": 21.8497,
+   "pos_nn": 0.4103,
+   "pos_sd": 0.369,
+   "nt_nn": 0.3527,
+   "nt_sd": 0.4207
+  },
+  {
+   "bioregion_id": 70,
+   "biome": "Fynbos",
+   "pos_kha": 5.9267,
+   "notrend_kha": 13.9048,
+   "pos_nn": 0.4674,
+   "pos_sd": 0.3609,
+   "nt_nn": 0.311,
+   "nt_sd": 0.5423
+  },
+  {
+   "bioregion_id": 71,
+   "biome": "Fynbos",
+   "pos_kha": 7.1956,
+   "notrend_kha": 13.9932,
+   "pos_nn": 0.1778,
+   "pos_sd": 0.5801,
+   "nt_nn": 0.2206,
+   "nt_sd": 0.5506
+  },
+  {
+   "bioregion_id": 72,
+   "biome": "Fynbos",
+   "pos_kha": 1.9525,
+   "notrend_kha": 3.348,
+   "pos_nn": 0.1962,
+   "pos_sd": 0.6228,
+   "nt_nn": 0.22,
+   "nt_sd": 0.6172
+  },
+  {
+   "bioregion_id": 73,
+   "biome": "Fynbos",
+   "pos_kha": 2.186,
+   "notrend_kha": 3.1847,
+   "pos_nn": 0.439,
+   "pos_sd": 0.3393,
+   "nt_nn": 0.3793,
+   "nt_sd": 0.3982
+  },
+  {
+   "bioregion_id": 74,
+   "biome": "Fynbos",
+   "pos_kha": 7.4318,
+   "notrend_kha": 12.2525,
+   "pos_nn": 0.4334,
+   "pos_sd": 0.3646,
+   "nt_nn": 0.2909,
+   "nt_sd": 0.5384
+  },
+  {
+   "bioregion_id": 76,
+   "biome": "Fynbos",
+   "pos_kha": 2.742,
+   "notrend_kha": 9.2316,
+   "pos_nn": 0.7839,
+   "pos_sd": 0.0917,
+   "nt_nn": 0.6849,
+   "nt_sd": 0.1551
+  },
+  {
+   "bioregion_id": 77,
+   "biome": "Fynbos",
+   "pos_kha": 8.579,
+   "notrend_kha": 10.6373,
+   "pos_nn": 0.5822,
+   "pos_sd": 0.223,
+   "nt_nn": 0.4606,
+   "nt_sd": 0.3492
+  },
+  {
+   "bioregion_id": 80,
+   "biome": "Fynbos",
+   "pos_kha": 0.7515,
+   "notrend_kha": 6.092,
+   "pos_nn": 0.6152,
+   "pos_sd": 0.2339,
+   "nt_nn": 0.4403,
+   "nt_sd": 0.3508
+  },
+  {
+   "bioregion_id": 81,
+   "biome": "Fynbos",
+   "pos_kha": 2.592,
+   "notrend_kha": 8.7175,
+   "pos_nn": 0.5565,
+   "pos_sd": 0.2634,
+   "nt_nn": 0.3906,
+   "nt_sd": 0.4194
+  },
+  {
+   "bioregion_id": 82,
+   "biome": "Fynbos",
+   "pos_kha": 0.0674,
+   "notrend_kha": 0.1561,
+   "pos_nn": 0.2523,
+   "pos_sd": 0.3525,
+   "nt_nn": 0.2935,
+   "nt_sd": 0.4106
+  },
+  {
+   "bioregion_id": 86,
+   "biome": "Grassland",
+   "pos_kha": 65.3627,
+   "notrend_kha": 357.2586,
+   "pos_nn": 0.1731,
+   "pos_sd": 0.5653,
+   "nt_nn": 0.1288,
+   "nt_sd": 0.6372
+  },
+  {
+   "bioregion_id": 87,
+   "biome": "Savanna",
+   "pos_kha": 1.6093,
+   "notrend_kha": 46.0259,
+   "pos_nn": 0.3031,
+   "pos_sd": 0.3489,
+   "nt_nn": 0.6027,
+   "nt_sd": 0.1833
+  },
+  {
+   "bioregion_id": 88,
+   "biome": "Savanna",
+   "pos_kha": 0.0023,
+   "notrend_kha": 0.1577,
+   "pos_nn": 0.1538,
+   "pos_sd": 0.7692,
+   "nt_nn": 0.2626,
+   "nt_sd": 0.6119
+  }
+ ]
+}

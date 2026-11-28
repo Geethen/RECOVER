@@ -1,0 +1,277 @@
+{
+ "population_kha": 3216.6,
+ "runs": {
+  "deployed": {
+   "all": {
+    "good": 0.2039,
+    "indistinguishable": 0.2176,
+    "poor": 0.5785,
+    "area_kha": 3216.0
+   },
+   "positive-trend land": {
+    "good": 0.2522,
+    "indistinguishable": 0.2664,
+    "poor": 0.4814,
+    "area_kha": 477.3
+   },
+   "without caveat bioregions": {
+    "good": 0.2127,
+    "indistinguishable": 0.2052,
+    "poor": 0.5821,
+    "area_kha": 2363.8
+   }
+  },
+  "local references where available (hybrid)": {
+   "all": {
+    "good": 0.2283,
+    "indistinguishable": 0.2342,
+    "poor": 0.5375,
+    "area_kha": 3216.0
+   },
+   "positive-trend land": {
+    "good": 0.2741,
+    "indistinguishable": 0.2737,
+    "poor": 0.4522,
+    "area_kha": 477.3
+   },
+   "without caveat bioregions": {
+    "good": 0.2411,
+    "indistinguishable": 0.2243,
+    "poor": 0.5345,
+    "area_kha": 2363.8
+   }
+  },
+  "all untransformed reference": {
+   "all": {
+    "good": 0.3073,
+    "indistinguishable": 0.2694,
+    "poor": 0.4233,
+    "area_kha": 3216.0
+   },
+   "positive-trend land": {
+    "good": 0.3323,
+    "indistinguishable": 0.288,
+    "poor": 0.3797,
+    "area_kha": 477.3
+   },
+   "without caveat bioregions": {
+    "good": 0.325,
+    "indistinguishable": 0.2571,
+    "poor": 0.4179,
+    "area_kha": 2363.8
+   }
+  },
+  "no invaded contrast pool": {
+   "all": {
+    "good": 0.2311,
+    "indistinguishable": 0.2183,
+    "poor": 0.5506,
+    "area_kha": 3216.0
+   },
+   "positive-trend land": {
+    "good": 0.2991,
+    "indistinguishable": 0.2596,
+    "poor": 0.4413,
+    "area_kha": 477.3
+   },
+   "without caveat bioregions": {
+    "good": 0.2346,
+    "indistinguishable": 0.2145,
+    "poor": 0.5509,
+    "area_kha": 2363.8
+   }
+  },
+  "no 3 km old-field rule": {
+   "all": {
+    "good": 0.2238,
+    "indistinguishable": 0.2094,
+    "poor": 0.5668,
+    "area_kha": 3216.0
+   },
+   "positive-trend land": {
+    "good": 0.2541,
+    "indistinguishable": 0.2596,
+    "poor": 0.4863,
+    "area_kha": 477.3
+   },
+   "without caveat bioregions": {
+    "good": 0.2404,
+    "indistinguishable": 0.2034,
+    "poor": 0.5562,
+    "area_kha": 2363.8
+   }
+  },
+  "out-of-fold threshold, lowest": {
+   "all": {
+    "good": 0.2323,
+    "indistinguishable": 0.2313,
+    "poor": 0.5364,
+    "area_kha": 3216.0
+   },
+   "positive-trend land": {
+    "good": 0.2878,
+    "indistinguishable": 0.2803,
+    "poor": 0.4319,
+    "area_kha": 477.3
+   },
+   "without caveat bioregions": {
+    "good": 0.2511,
+    "indistinguishable": 0.2236,
+    "poor": 0.5254,
+    "area_kha": 2363.8
+   }
+  },
+  "out-of-fold threshold, highest": {
+   "all": {
+    "good": 0.1728,
+    "indistinguishable": 0.2036,
+    "poor": 0.6236,
+    "area_kha": 3216.0
+   },
+   "positive-trend land": {
+    "good": 0.2101,
+    "indistinguishable": 0.2469,
+    "poor": 0.543,
+    "area_kha": 477.3
+   },
+   "without caveat bioregions": {
+    "good": 0.1947,
+    "indistinguishable": 0.2035,
+    "poor": 0.6018,
+    "area_kha": 2363.8
+   }
+  },
+  "threshold -0.02": {
+   "all": {
+    "good": 0.2899,
+    "indistinguishable": 0.2395,
+    "poor": 0.4706,
+    "area_kha": 3216.0
+   },
+   "positive-trend land": {
+    "good": 0.3605,
+    "indistinguishable": 0.279,
+    "poor": 0.3605,
+    "area_kha": 477.3
+   },
+   "without caveat bioregions": {
+    "good": 0.295,
+    "indistinguishable": 0.2253,
+    "poor": 0.4797,
+    "area_kha": 2363.8
+   }
+  },
+  "threshold -0.01": {
+   "all": {
+    "good": 0.2445,
+    "indistinguishable": 0.2309,
+    "poor": 0.5246,
+    "area_kha": 3216.0
+   },
+   "positive-trend land": {
+    "good": 0.3033,
+    "indistinguishable": 0.2771,
+    "poor": 0.4196,
+    "area_kha": 477.3
+   },
+   "without caveat bioregions": {
+    "good": 0.2518,
+    "indistinguishable": 0.2171,
+    "poor": 0.5311,
+    "area_kha": 2363.8
+   }
+  },
+  "threshold +0.01": {
+   "all": {
+    "good": 0.1683,
+    "indistinguishable": 0.2008,
+    "poor": 0.6309,
+    "area_kha": 3216.0
+   },
+   "positive-trend land": {
+    "good": 0.2077,
+    "indistinguishable": 0.2486,
+    "poor": 0.5437,
+    "area_kha": 477.3
+   },
+   "without caveat bioregions": {
+    "good": 0.1778,
+    "indistinguishable": 0.1906,
+    "poor": 0.6316,
+    "area_kha": 2363.8
+   }
+  },
+  "threshold +0.02": {
+   "all": {
+    "good": 0.1373,
+    "indistinguishable": 0.1822,
+    "poor": 0.6805,
+    "area_kha": 3216.0
+   },
+   "positive-trend land": {
+    "good": 0.169,
+    "indistinguishable": 0.2266,
+    "poor": 0.6045,
+    "area_kha": 477.3
+   },
+   "without caveat bioregions": {
+    "good": 0.147,
+    "indistinguishable": 0.1744,
+    "poor": 0.6786,
+    "area_kha": 2363.8
+   }
+  }
+ },
+ "setter_share": {
+  "all": {
+   "converted": 0.7677,
+   "adjacent bioregion": 0.1786,
+   "invaded": 0.0537
+  },
+  "by_biome": {
+   "Albany Thicket": {
+    "converted": 0.85,
+    "invaded": 0.1146,
+    "adjacent bioregion": 0.0354
+   },
+   "Azonal": {
+    "converted": 0.5785,
+    "adjacent bioregion": 0.2233,
+    "invaded": 0.1983
+   },
+   "Forest": {
+    "adjacent bioregion": 0.7925,
+    "converted": 0.2075
+   },
+   "Fynbos": {
+    "converted": 0.8461,
+    "adjacent bioregion": 0.0788,
+    "invaded": 0.0751
+   },
+   "Grassland": {
+    "converted": 0.8441,
+    "adjacent bioregion": 0.1332,
+    "invaded": 0.0227
+   },
+   "Indian Ocean Coastal Belt": {
+    "converted": 0.7665,
+    "invaded": 0.2257,
+    "adjacent bioregion": 0.0078
+   },
+   "Nama-Karoo": {
+    "adjacent bioregion": 0.5082,
+    "converted": 0.3577,
+    "invaded": 0.1341
+   },
+   "Savanna": {
+    "converted": 0.7043,
+    "adjacent bioregion": 0.2309,
+    "invaded": 0.0648
+   },
+   "Succulent Karoo": {
+    "converted": 0.7632,
+    "adjacent bioregion": 0.2368
+   }
+  }
+ }
+}

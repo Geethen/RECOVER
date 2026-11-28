@@ -1,0 +1,142 @@
+{
+ "by_source": {
+  "fold0": {
+   "n": 66,
+   "M_plot": 0.8,
+   "auc_tr": 0.06,
+   "auc_inv_w": -0.25,
+   "auc_adj": 0.06,
+   "dec": 0.14
+  },
+  "fold1": {
+   "n": 65,
+   "M_plot": 0.65,
+   "auc_tr": -0.15,
+   "auc_inv_w": -0.53,
+   "auc_adj": 0.21,
+   "dec": 0.54
+  },
+  "fold2": {
+   "n": 66,
+   "M_plot": 0.66,
+   "auc_tr": -0.3,
+   "auc_inv_w": -0.16,
+   "auc_adj": 0.32,
+   "dec": 0.15
+  },
+  "fold3": {
+   "n": 66,
+   "M_plot": 0.75,
+   "auc_tr": 0.02,
+   "auc_inv_w": -0.51,
+   "auc_adj": -0.0,
+   "dec": 0.57
+  },
+  "fold4": {
+   "n": 65,
+   "M_plot": 0.77,
+   "auc_tr": 0.04,
+   "auc_inv_w": -0.51,
+   "auc_adj": 0.29,
+   "dec": 0.4
+  },
+  "shared": {
+   "n": 17,
+   "M_plot": 0.92,
+   "auc_tr": 0.56,
+   "auc_inv_w": -0.51,
+   "auc_adj": -0.1,
+   "dec": 0.31
+  }
+ },
+ "by_k": {
+  "k<=20": {
+   "n": 37,
+   "M_plot": 0.87,
+   "auc_tr": 0.49,
+   "auc_inv_w": -0.02,
+   "auc_adj": -0.15,
+   "dec": 0.36
+  },
+  "k21-35": {
+   "n": 89,
+   "M_plot": 0.77,
+   "auc_tr": 0.45,
+   "auc_inv_w": -0.18,
+   "auc_adj": 0.15,
+   "dec": 0.05
+  },
+  "k>35": {
+   "n": 219,
+   "M_plot": 0.75,
+   "auc_tr": 0.17,
+   "auc_inv_w": -0.17,
+   "auc_adj": 0.14,
+   "dec": 0.1
+  }
+ },
+ "leave_one_fold_out": {
+  "fold0": {
+   "n": 279,
+   "M_plot": 0.77,
+   "auc_tr": 0.04,
+   "auc_inv_w": -0.36,
+   "auc_adj": 0.11,
+   "dec": 0.45
+  },
+  "fold1": {
+   "n": 280,
+   "M_plot": 0.79,
+   "auc_tr": 0.06,
+   "auc_inv_w": -0.29,
+   "auc_adj": 0.08,
+   "dec": 0.36
+  },
+  "fold2": {
+   "n": 279,
+   "M_plot": 0.79,
+   "auc_tr": 0.11,
+   "auc_inv_w": -0.39,
+   "auc_adj": 0.07,
+   "dec": 0.45
+  },
+  "fold3": {
+   "n": 279,
+   "M_plot": 0.78,
+   "auc_tr": 0.05,
+   "auc_inv_w": -0.3,
+   "auc_adj": 0.12,
+   "dec": 0.35
+  },
+  "fold4": {
+   "n": 280,
+   "M_plot": 0.76,
+   "auc_tr": 0.03,
+   "auc_inv_w": -0.3,
+   "auc_adj": 0.08,
+   "dec": 0.39
+  }
+ },
+ "loo_range": {
+  "M_plot": [
+   0.76,
+   0.79
+  ],
+  "auc_tr": [
+   0.03,
+   0.11
+  ],
+  "auc_inv_w": [
+   -0.39,
+   -0.29
+  ],
+  "auc_adj": [
+   0.07,
+   0.12
+  ],
+  "dec": [
+   0.35,
+   0.45
+  ]
+ }
+}

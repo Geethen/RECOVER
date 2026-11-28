@@ -1,0 +1,76 @@
+{
+ "columns": [
+  "bioregion_id",
+  "n_untransformed",
+  "n_cropland",
+  "n_converted",
+  "n_stable",
+  "n_reference",
+  "n_invaded_core",
+  "invaded_pool_used",
+  "pct_stable",
+  "pct_reference",
+  "bioregion",
+  "biome",
+  "abandoned",
+  "still_natural",
+  "with_trajectory",
+  "scored",
+  "local",
+  "not_reported_because",
+  "scored_kha",
+  "pct_local_refs",
+  "pct_near_natural",
+  "pct_indeterminate",
+  "pct_severely_degraded",
+  "thr_bio_2022",
+  "thr_loc_2022",
+  "auc_twcv",
+  "ci_lo",
+  "ci_hi",
+  "ess_frac",
+  "n_aband",
+  "status"
+ ],
+ "reported_n": 34,
+ "stability_pass_pct_reported": 41.7,
+ "stability_and_3km_pass_pct_reported": 28.5,
+ "stable_pct_range": [
+  14.3,
+  47.45,
+  84.9
+ ],
+ "reference_pct_range": [
+  2.9,
+  24.549999999999997,
+  53.0
+ ],
+ "untransformed_reported": 180161,
+ "stable_reported": 75150,
+ "reference_reported": 51275,
+ "invaded_pool_used_reported": 22,
+ "ess_13": 0.297,
+ "reported_ess_below_0.3": [
+  [
+   11.0,
+   0.217
+  ],
+  [
+   13.0,
+   0.297
+  ],
+  [
+   86.0,
+   0.145
+  ]
+ ],
+ "trajectory_columns": [
+  "lon5",
+  "lat5",
+  "traj_class",
+  "gpp_slope",
+  "svh_slope",
+  "gpp_p",
+  "svh_p"
+ ]
+}

@@ -1,0 +1,472 @@
+{
+ "nested": [
+  {
+   "fold": 0,
+   "picked": 1001,
+   "J_held": 0.7361512631177902,
+   "J_F1_held": 0.7407860507567724,
+   "J_F2_held": 0.7656195362408956
+  },
+  {
+   "fold": 1,
+   "picked": 1289,
+   "J_held": 0.9021792496953692,
+   "J_F1_held": 0.859668893473489,
+   "J_F2_held": 0.8746698072978428
+  },
+  {
+   "fold": 2,
+   "picked": 1289,
+   "J_held": 0.8704251646995544,
+   "J_F1_held": 0.8323109064783368,
+   "J_F2_held": 0.8795780113765171
+  },
+  {
+   "fold": 3,
+   "picked": 943,
+   "J_held": 0.8161591589450836,
+   "J_F1_held": 0.8500533103942871,
+   "J_F2_held": 0.8156056106090546
+  },
+  {
+   "fold": 4,
+   "picked": 4268,
+   "J_held": 0.891122043132782,
+   "J_F1_held": 0.6949510872364044,
+   "J_F2_held": 0.881457045674324
+  },
+  {
+   "fold": 5,
+   "picked": 1001,
+   "J_held": 0.855556478103002,
+   "J_F1_held": 0.8401983877023061,
+   "J_F2_held": 0.8605800767739614
+  },
+  {
+   "fold": 6,
+   "picked": 4974,
+   "J_held": 0.8719981908798218,
+   "J_F1_held": 0.7430222928524017,
+   "J_F2_held": 0.8735110859076182
+  },
+  {
+   "fold": 7,
+   "picked": 1001,
+   "J_held": 0.8833409888403756,
+   "J_F1_held": 0.8340463468006679,
+   "J_F2_held": 0.8707876886640277
+  },
+  {
+   "fold": 8,
+   "picked": 1001,
+   "J_held": 0.8550938765207926,
+   "J_F1_held": 0.6947737733523051,
+   "J_F2_held": 0.9018405675888062
+  },
+  {
+   "fold": 9,
+   "picked": 1289,
+   "J_held": 0.8931679368019104,
+   "J_F1_held": 0.8288648962974549,
+   "J_F2_held": 0.9151012182235718
+  }
+ ],
+ "picks": [
+  {
+   "pick": "best overall",
+   "idx": 1001,
+   "design": "good=iav top35% | bad=conv+oth_adj10 | k=50 wmean w=conv:0.25,oth_adj10:0.5",
+   "J_train": 0.8617648482322693,
+   "J_test": 0.7599325776100159,
+   "train_min_type": 0.8431983590126038,
+   "test_min_type": 0.7157942652702332,
+   "test_int_sev": 0.8563154339790344,
+   "test_int_mod": 0.7235794067382812,
+   "test_mod_sev": 0.6999027729034424
+  },
+  {
+   "pick": "best with a non-converted bad end",
+   "idx": 1001,
+   "design": "good=iav top35% | bad=conv+oth_adj10 | k=50 wmean w=conv:0.25,oth_adj10:0.5",
+   "J_train": 0.8617648482322693,
+   "J_test": 0.7599325776100159,
+   "train_min_type": 0.8431983590126038,
+   "test_min_type": 0.7157942652702332,
+   "test_int_sev": 0.8563154339790344,
+   "test_int_mod": 0.7235794067382812,
+   "test_mod_sev": 0.6999027729034424
+  },
+  {
+   "pick": "best with core NIAPS",
+   "idx": 4241,
+   "design": "good=iav_detr top35% | bad=conv+niaps_core+oth_adj10+crop+built+unst10% | k=50 wmean w=conv:0.5,niaps_core:0.25,oth_adj10:2,crop:0.25,built:0.5,unst:0.25",
+   "J_train": 0.8565623164176941,
+   "J_test": 0.7566846013069153,
+   "train_min_type": 0.8420246243476868,
+   "test_min_type": 0.713170051574707,
+   "test_int_sev": 0.8528476357460022,
+   "test_int_mod": 0.7260246872901917,
+   "test_mod_sev": 0.691181480884552
+  },
+  {
+   "pick": "best with other-bioregion",
+   "idx": 1001,
+   "design": "good=iav top35% | bad=conv+oth_adj10 | k=50 wmean w=conv:0.25,oth_adj10:0.5",
+   "J_train": 0.8617648482322693,
+   "J_test": 0.7599325776100159,
+   "train_min_type": 0.8431983590126038,
+   "test_min_type": 0.7157942652702332,
+   "test_int_sev": 0.8563154339790344,
+   "test_int_mod": 0.7235794067382812,
+   "test_mod_sev": 0.6999027729034424
+  },
+  {
+   "pick": "best with abandoned",
+   "idx": 456,
+   "design": "good=iav top35% | bad=conv+abandoned+oth_adj10+unst20% | k=50 wmean w=conv:0.5,abandoned:0.5,oth_adj10:2,unst:0.25",
+   "J_train": 0.8534614443778992,
+   "J_test": 0.7553999423980713,
+   "train_min_type": 0.8358905911445618,
+   "test_min_type": 0.7157813906669617,
+   "test_int_sev": 0.8529093861579895,
+   "test_int_mod": 0.7238169312477112,
+   "test_mod_sev": 0.6894733309745789
+  },
+  {
+   "pick": "best, all-natural good",
+   "idx": 2445,
+   "design": "good=all | bad=conv+oth_adj10 | k=50 pooled",
+   "J_train": 0.8186445236206055,
+   "J_test": 0.7035097479820251,
+   "train_min_type": 0.794867217540741,
+   "test_min_type": 0.614162027835846,
+   "test_int_sev": 0.7800844311714172,
+   "test_int_mod": 0.6747896075248718,
+   "test_mod_sev": 0.6556551456451416
+  },
+  {
+   "pick": "best, k=25 pooled",
+   "idx": 4544,
+   "design": "good=iav_detr top35% | bad=conv+oth_adj10+unst5% | k=25 pooled",
+   "J_train": 0.860952615737915,
+   "J_test": 0.7600231170654297,
+   "train_min_type": 0.8509111404418945,
+   "test_min_type": 0.717959463596344,
+   "test_int_sev": 0.8583515286445618,
+   "test_int_mod": 0.7227756381034851,
+   "test_mod_sev": 0.6989421844482422
+  },
+  {
+   "pick": "F1",
+   "idx": 0,
+   "design": "good=all | bad=conv | k=25 pooled",
+   "J_train": 0.7914721965789795,
+   "J_test": 0.66562819480896,
+   "train_min_type": 0.7450027465820312,
+   "test_min_type": 0.5917219519615173,
+   "test_int_sev": 0.727592945098877,
+   "test_int_mod": 0.6708257794380188,
+   "test_mod_sev": 0.5984658598899841
+  },
+  {
+   "pick": "F2",
+   "idx": 1,
+   "design": "good=iav top25% | bad=conv+unst10% | k=25 pooled",
+   "J_train": 0.8477838039398193,
+   "J_test": 0.7647129893302917,
+   "train_min_type": 0.8161020874977112,
+   "test_min_type": 0.7526771426200867,
+   "test_int_sev": 0.8654689788818359,
+   "test_int_mod": 0.7406149506568909,
+   "test_mod_sev": 0.6880550384521484
+  }
+ ],
+ "per_type_test": {
+  "best overall": {
+   "AridThicket|intact-severe": 0.8542401790618896,
+   "AridThicket|intact-moderate": 0.724812924861908,
+   "AridThicket|moderate-severe": 0.7056090235710144,
+   "MesicThicket|intact-severe": 0.9098814725875854,
+   "MesicThicket|intact-moderate": 0.8097724318504333,
+   "MesicThicket|moderate-severe": 0.6876941323280334,
+   "ValleyThicket|intact-severe": 0.8048247694969177,
+   "ValleyThicket|intact-moderate": 0.6361528038978577,
+   "ValleyThicket|moderate-severe": 0.7064052224159241
+  },
+  "best with core NIAPS": {
+   "AridThicket|intact-severe": 0.846061110496521,
+   "AridThicket|intact-moderate": 0.7294989228248596,
+   "AridThicket|moderate-severe": 0.685606837272644,
+   "MesicThicket|intact-severe": 0.9097357392311096,
+   "MesicThicket|intact-moderate": 0.8141454458236694,
+   "MesicThicket|moderate-severe": 0.6856033205986023,
+   "ValleyThicket|intact-severe": 0.802746057510376,
+   "ValleyThicket|intact-moderate": 0.6344297528266907,
+   "ValleyThicket|moderate-severe": 0.7023344039916992
+  },
+  "F1": {
+   "AridThicket|intact-severe": 0.6610704660415649,
+   "AridThicket|intact-moderate": 0.6522560715675354,
+   "AridThicket|moderate-severe": 0.5262529253959656,
+   "MesicThicket|intact-severe": 0.8882141709327698,
+   "MesicThicket|intact-moderate": 0.8037037253379822,
+   "MesicThicket|moderate-severe": 0.6839904189109802,
+   "ValleyThicket|intact-severe": 0.6334940195083618,
+   "ValleyThicket|intact-moderate": 0.5565177202224731,
+   "ValleyThicket|moderate-severe": 0.585154116153717
+  },
+  "F2": {
+   "AridThicket|intact-severe": 0.847811758518219,
+   "AridThicket|intact-moderate": 0.7369813323020935,
+   "AridThicket|moderate-severe": 0.673238217830658,
+   "MesicThicket|intact-severe": 0.8805868625640869,
+   "MesicThicket|intact-moderate": 0.7801650762557983,
+   "MesicThicket|moderate-severe": 0.6605734825134277,
+   "ValleyThicket|intact-severe": 0.8680082559585571,
+   "ValleyThicket|intact-moderate": 0.7046985626220703,
+   "ValleyThicket|moderate-severe": 0.7303533554077148
+  }
+ },
+ "paired_bootstrap_test": {
+  "best overall - F1": {
+   "all": {
+    "diff": 0.09430438280105591,
+    "ci": [
+     0.07584016174077987,
+     0.11381248533725738
+    ]
+   },
+   "AridThicket": {
+    "diff": 0.14836088816324866,
+    "ci": [
+     0.11895900219678886,
+     0.17776742229859033
+    ]
+   },
+   "MesicThicket": {
+    "diff": 0.010479907194773319,
+    "ci": [
+     -0.02698278129100803,
+     0.05185537338256834
+    ]
+   },
+   "ValleyThicket": {
+    "diff": 0.12407231330871582,
+    "ci": [
+     0.09676860074202212,
+     0.15004512916008625
+    ]
+   }
+  },
+  "best overall - F2": {
+   "all": {
+    "diff": -0.004780411720275879,
+    "ci": [
+     -0.018679118156433104,
+     0.008846223354339594
+    ]
+   },
+   "AridThicket": {
+    "diff": 0.008876939614613777,
+    "ci": [
+     -0.009871481359004975,
+     0.028447414437929742
+    ]
+   },
+   "MesicThicket": {
+    "diff": 0.028674205144246456,
+    "ci": [
+     0.010566010077794393,
+     0.0464537476499875
+    ]
+   },
+   "ValleyThicket": {
+    "diff": -0.05189245939254761,
+    "ci": [
+     -0.08152659634749095,
+     -0.023632055024306053
+    ]
+   }
+  },
+  "best with a non-converted bad end - F1": {
+   "all": {
+    "diff": 0.09430438280105591,
+    "ci": [
+     0.07584016174077987,
+     0.11381248533725738
+    ]
+   },
+   "AridThicket": {
+    "diff": 0.14836088816324866,
+    "ci": [
+     0.11895900219678886,
+     0.17776742229859033
+    ]
+   },
+   "MesicThicket": {
+    "diff": 0.010479907194773319,
+    "ci": [
+     -0.02698278129100803,
+     0.05185537338256834
+    ]
+   },
+   "ValleyThicket": {
+    "diff": 0.12407231330871582,
+    "ci": [
+     0.09676860074202212,
+     0.15004512916008625
+    ]
+   }
+  },
+  "best with a non-converted bad end - F2": {
+   "all": {
+    "diff": -0.004780411720275879,
+    "ci": [
+     -0.018679118156433104,
+     0.008846223354339594
+    ]
+   },
+   "AridThicket": {
+    "diff": 0.008876939614613777,
+    "ci": [
+     -0.009871481359004975,
+     0.028447414437929742
+    ]
+   },
+   "MesicThicket": {
+    "diff": 0.028674205144246456,
+    "ci": [
+     0.010566010077794393,
+     0.0464537476499875
+    ]
+   },
+   "ValleyThicket": {
+    "diff": -0.05189245939254761,
+    "ci": [
+     -0.08152659634749095,
+     -0.023632055024306053
+    ]
+   }
+  },
+  "best with core NIAPS - F1": {
+   "all": {
+    "diff": 0.09105640649795532,
+    "ci": [
+     0.07234764099121094,
+     0.11026387512683868
+    ]
+   },
+   "AridThicket": {
+    "diff": 0.1405291358629862,
+    "ci": [
+     0.11087966114282612,
+     0.16841594477494554
+    ]
+   },
+   "MesicThicket": {
+    "diff": 0.011192063490549686,
+    "ci": [
+     -0.025889278451601702,
+     0.05148424655199042
+    ]
+   },
+   "ValleyThicket": {
+    "diff": 0.12144811948140466,
+    "ci": [
+     0.09419568429390586,
+     0.14855111936728163
+    ]
+   }
+  },
+  "best with core NIAPS - F2": {
+   "all": {
+    "diff": -0.008028388023376465,
+    "ci": [
+     -0.02140761911869049,
+     0.005673049390316006
+    ]
+   },
+   "AridThicket": {
+    "diff": 0.0010451873143513257,
+    "ci": [
+     -0.014319837590058646,
+     0.01557331780592597
+    ]
+   },
+   "MesicThicket": {
+    "diff": 0.029386361440022823,
+    "ci": [
+     0.012446146210034726,
+     0.04570263425509138
+    ]
+   },
+   "ValleyThicket": {
+    "diff": -0.05451665321985877,
+    "ci": [
+     -0.08819318811098735,
+     -0.020645154019196903
+    ]
+   }
+  },
+  "best, k=25 pooled - F1": {
+   "all": {
+    "diff": 0.09439492225646973,
+    "ci": [
+     0.07767321169376373,
+     0.11191145926713944
+    ]
+   },
+   "AridThicket": {
+    "diff": 0.15182604392369592,
+    "ci": [
+     0.12237238138914101,
+     0.18101548949877425
+    ]
+   },
+   "MesicThicket": {
+    "diff": 0.005121191342671638,
+    "ci": [
+     -0.029590356349944995,
+     0.042226905127366376
+    ]
+   },
+   "ValleyThicket": {
+    "diff": 0.12623755137125647,
+    "ci": [
+     0.10019154051939654,
+     0.15250699718793234
+    ]
+   }
+  },
+  "best, k=25 pooled - F2": {
+   "all": {
+    "diff": -0.0046898722648620605,
+    "ci": [
+     -0.017056971788406372,
+     0.00712361931800842
+    ]
+   },
+   "AridThicket": {
+    "diff": 0.012342095375061035,
+    "ci": [
+     -0.0029674828052520387,
+     0.027542599538962046
+    ]
+   },
+   "MesicThicket": {
+    "diff": 0.023315489292144775,
+    "ci": [
+     0.01033704529205958,
+     0.03589600324630737
+    ]
+   },
+   "ValleyThicket": {
+    "diff": -0.049727221330006954,
+    "ci": [
+     -0.07910040120283762,
+     -0.02278338124354688
+    ]
+   }
+  }
+ }
+}

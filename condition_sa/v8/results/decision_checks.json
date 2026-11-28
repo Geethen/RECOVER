@@ -1,0 +1,957 @@
+{
+ "bins_km": [
+  "0-0.1",
+  "0.1-0.25",
+  "0.25-0.5",
+  "0.5-0.75",
+  "0.75-1",
+  "1-1.5",
+  "1.5-2",
+  "2-2.5",
+  "2.5-3",
+  "3-4",
+  "4-5",
+  "5-7.5",
+  "7.5-10",
+  "10-15",
+  "15-25",
+  "25-50"
+ ],
+ "bioregions": {
+  "10": {
+   "n_reference": 1596,
+   "n_cropland": 6560,
+   "n_oldfield_points": 480,
+   "dor_corr_references": {
+    "0-0.1": {
+     "mean": 0.5277,
+     "n": 87
+    },
+    "0.1-0.25": {
+     "mean": 0.6348,
+     "n": 565
+    },
+    "0.25-0.5": {
+     "mean": 0.6022,
+     "n": 1584
+    },
+    "0.5-0.75": {
+     "mean": 0.5092,
+     "n": 2055
+    },
+    "0.75-1": {
+     "mean": 0.4181,
+     "n": 2285
+    },
+    "1-1.5": {
+     "mean": 0.3682,
+     "n": 4438
+    },
+    "1.5-2": {
+     "mean": 0.3471,
+     "n": 4365
+    },
+    "2-2.5": {
+     "mean": 0.3158,
+     "n": 4165
+    },
+    "2.5-3": {
+     "mean": 0.2331,
+     "n": 3820
+    },
+    "3-4": {
+     "mean": 0.2607,
+     "n": 7188
+    },
+    "4-5": {
+     "mean": 0.2732,
+     "n": 7054
+    },
+    "5-7.5": {
+     "mean": 0.23,
+     "n": 4515
+    },
+    "7.5-10": {
+     "mean": 0.166,
+     "n": 4582
+    },
+    "10-15": {
+     "mean": 0.1313,
+     "n": 6611
+    },
+    "15-25": {
+     "mean": 0.2165,
+     "n": 14419
+    },
+    "25-50": {
+     "mean": 0.0587,
+     "n": 16288
+    }
+   },
+   "dor_corr_oldfield_points": {
+    "0-0.1": {
+     "mean": null,
+     "n": 15
+    },
+    "0.1-0.25": {
+     "mean": 0.4764,
+     "n": 102
+    },
+    "0.25-0.5": {
+     "mean": 0.763,
+     "n": 166
+    },
+    "0.5-0.75": {
+     "mean": 0.6959,
+     "n": 194
+    },
+    "0.75-1": {
+     "mean": 0.4749,
+     "n": 237
+    },
+    "1-1.5": {
+     "mean": 0.7194,
+     "n": 291
+    },
+    "1.5-2": {
+     "mean": 0.361,
+     "n": 368
+    },
+    "2-2.5": {
+     "mean": 0.1407,
+     "n": 288
+    },
+    "2.5-3": {
+     "mean": 0.2192,
+     "n": 373
+    },
+    "3-4": {
+     "mean": 0.3587,
+     "n": 926
+    },
+    "4-5": {
+     "mean": 0.3511,
+     "n": 915
+    },
+    "5-7.5": {
+     "mean": 0.1606,
+     "n": 1564
+    },
+    "7.5-10": {
+     "mean": 0.354,
+     "n": 1425
+    },
+    "10-15": {
+     "mean": 0.2136,
+     "n": 3414
+    },
+    "15-25": {
+     "mean": 0.2122,
+     "n": 6634
+    },
+    "25-50": {
+     "mean": 0.2129,
+     "n": 21091
+    }
+   },
+   "neighbours": {
+    "emb_conv": {
+     "auc_ref_vs_cropland": 0.9993,
+     "threshold": 0.4514,
+     "oldfield_share_above_threshold": 0.1521,
+     "oldfield_median_dor": 0.3486,
+     "ref_median_dor": 0.6837,
+     "crop_median_dor": 0.146
+    },
+    "emb_full": {
+     "auc_ref_vs_cropland": 0.9984,
+     "threshold": 0.4707,
+     "oldfield_share_above_threshold": 0.1917,
+     "oldfield_median_dor": 0.3756,
+     "ref_median_dor": 0.6669,
+     "crop_median_dor": 0.1629
+    },
+    "geo_conv": {
+     "auc_ref_vs_cropland": 0.9938,
+     "threshold": 0.4824,
+     "oldfield_share_above_threshold": 0.2896,
+     "oldfield_median_dor": 0.449,
+     "ref_median_dor": 0.5734,
+     "crop_median_dor": 0.3113
+    },
+    "geo_full": {
+     "auc_ref_vs_cropland": 0.9884,
+     "threshold": 0.4851,
+     "oldfield_share_above_threshold": 0.3125,
+     "oldfield_median_dor": 0.4587,
+     "ref_median_dor": 0.5558,
+     "crop_median_dor": 0.3464
+    },
+    "geo500_emb35_conv": {
+     "auc_ref_vs_cropland": 0.9993,
+     "threshold": 0.4747,
+     "oldfield_share_above_threshold": 0.1771,
+     "oldfield_median_dor": 0.3891,
+     "ref_median_dor": 0.6838,
+     "crop_median_dor": 0.173
+    },
+    "geo500_emb35_full": {
+     "auc_ref_vs_cropland": 0.9973,
+     "threshold": 0.4811,
+     "oldfield_share_above_threshold": 0.2104,
+     "oldfield_median_dor": 0.4129,
+     "ref_median_dor": 0.6679,
+     "crop_median_dor": 0.1929
+    }
+   }
+  },
+  "6": {
+   "n_reference": 951,
+   "n_cropland": 856,
+   "n_oldfield_points": 362,
+   "dor_corr_references": {
+    "0-0.1": {
+     "mean": 0.9722,
+     "n": 88
+    },
+    "0.1-0.25": {
+     "mean": 0.5017,
+     "n": 481
+    },
+    "0.25-0.5": {
+     "mean": 0.4628,
+     "n": 1599
+    },
+    "0.5-0.75": {
+     "mean": 0.4034,
+     "n": 2273
+    },
+    "0.75-1": {
+     "mean": 0.4133,
+     "n": 2457
+    },
+    "1-1.5": {
+     "mean": 0.3925,
+     "n": 4871
+    },
+    "1.5-2": {
+     "mean": 0.3696,
+     "n": 4187
+    },
+    "2-2.5": {
+     "mean": 0.428,
+     "n": 3261
+    },
+    "2.5-3": {
+     "mean": 0.5107,
+     "n": 3051
+    },
+    "3-4": {
+     "mean": 0.4026,
+     "n": 5415
+    },
+    "4-5": {
+     "mean": 0.3645,
+     "n": 5329
+    },
+    "5-7.5": {
+     "mean": 0.4018,
+     "n": 5713
+    },
+    "7.5-10": {
+     "mean": 0.4523,
+     "n": 3350
+    },
+    "10-15": {
+     "mean": 0.2538,
+     "n": 1386
+    },
+    "15-25": {
+     "mean": -0.0208,
+     "n": 7105
+    },
+    "25-50": {
+     "mean": -0.0317,
+     "n": 22154
+    }
+   },
+   "dor_corr_oldfield_points": {
+    "0-0.1": {
+     "mean": 0.9555,
+     "n": 49
+    },
+    "0.1-0.25": {
+     "mean": 0.9748,
+     "n": 211
+    },
+    "0.25-0.5": {
+     "mean": 0.8357,
+     "n": 434
+    },
+    "0.5-0.75": {
+     "mean": 0.5155,
+     "n": 364
+    },
+    "0.75-1": {
+     "mean": 0.8313,
+     "n": 291
+    },
+    "1-1.5": {
+     "mean": 0.5526,
+     "n": 808
+    },
+    "1.5-2": {
+     "mean": 0.515,
+     "n": 723
+    },
+    "2-2.5": {
+     "mean": 0.4743,
+     "n": 873
+    },
+    "2.5-3": {
+     "mean": 0.4475,
+     "n": 603
+    },
+    "3-4": {
+     "mean": 0.4671,
+     "n": 1566
+    },
+    "4-5": {
+     "mean": 0.3964,
+     "n": 2167
+    },
+    "5-7.5": {
+     "mean": 0.215,
+     "n": 2665
+    },
+    "7.5-10": {
+     "mean": 0.2807,
+     "n": 1592
+    },
+    "10-15": {
+     "mean": 0.2313,
+     "n": 1139
+    },
+    "15-25": {
+     "mean": 0.1366,
+     "n": 3507
+    },
+    "25-50": {
+     "mean": -0.0298,
+     "n": 15305
+    }
+   },
+   "neighbours": {
+    "emb_conv": {
+     "auc_ref_vs_cropland": 0.9982,
+     "threshold": 0.4778,
+     "oldfield_share_above_threshold": 0.2541,
+     "oldfield_median_dor": 0.4041,
+     "ref_median_dor": 0.6489,
+     "crop_median_dor": 0.2729
+    },
+    "emb_full": {
+     "auc_ref_vs_cropland": 0.996,
+     "threshold": 0.492,
+     "oldfield_share_above_threshold": 0.2624,
+     "oldfield_median_dor": 0.4178,
+     "ref_median_dor": 0.6323,
+     "crop_median_dor": 0.2988
+    },
+    "geo_conv": {
+     "auc_ref_vs_cropland": 0.9965,
+     "threshold": 0.4743,
+     "oldfield_share_above_threshold": 0.2514,
+     "oldfield_median_dor": 0.4255,
+     "ref_median_dor": 0.5837,
+     "crop_median_dor": 0.3467
+    },
+    "geo_full": {
+     "auc_ref_vs_cropland": 0.9947,
+     "threshold": 0.4903,
+     "oldfield_share_above_threshold": 0.1713,
+     "oldfield_median_dor": 0.4351,
+     "ref_median_dor": 0.5746,
+     "crop_median_dor": 0.3779
+    },
+    "geo500_emb35_conv": {
+     "auc_ref_vs_cropland": 0.9986,
+     "threshold": 0.4852,
+     "oldfield_share_above_threshold": 0.2541,
+     "oldfield_median_dor": 0.4111,
+     "ref_median_dor": 0.6558,
+     "crop_median_dor": 0.2814
+    },
+    "geo500_emb35_full": {
+     "auc_ref_vs_cropland": 0.9962,
+     "threshold": 0.5047,
+     "oldfield_share_above_threshold": 0.2238,
+     "oldfield_median_dor": 0.4241,
+     "ref_median_dor": 0.6418,
+     "crop_median_dor": 0.3044
+    }
+   }
+  },
+  "70": {
+   "n_reference": 896,
+   "n_cropland": 3465,
+   "n_oldfield_points": 953,
+   "dor_corr_references": {
+    "0-0.1": {
+     "mean": 0.6094,
+     "n": 170
+    },
+    "0.1-0.25": {
+     "mean": 0.522,
+     "n": 502
+    },
+    "0.25-0.5": {
+     "mean": 0.56,
+     "n": 920
+    },
+    "0.5-0.75": {
+     "mean": 0.4154,
+     "n": 1128
+    },
+    "0.75-1": {
+     "mean": 0.3854,
+     "n": 1055
+    },
+    "1-1.5": {
+     "mean": 0.3651,
+     "n": 2545
+    },
+    "1.5-2": {
+     "mean": 0.2113,
+     "n": 2515
+    },
+    "2-2.5": {
+     "mean": 0.2416,
+     "n": 2570
+    },
+    "2.5-3": {
+     "mean": 0.1853,
+     "n": 2559
+    },
+    "3-4": {
+     "mean": 0.1105,
+     "n": 5187
+    },
+    "4-5": {
+     "mean": 0.0113,
+     "n": 5104
+    },
+    "5-7.5": {
+     "mean": 0.0714,
+     "n": 6142
+    },
+    "7.5-10": {
+     "mean": 0.0377,
+     "n": 5277
+    },
+    "10-15": {
+     "mean": 0.0145,
+     "n": 11680
+    },
+    "15-25": {
+     "mean": 0.0556,
+     "n": 34205
+    },
+    "25-50": {
+     "mean": 0.0314,
+     "n": 86411
+    }
+   },
+   "dor_corr_oldfield_points": {
+    "0-0.1": {
+     "mean": 0.5132,
+     "n": 165
+    },
+    "0.1-0.25": {
+     "mean": 0.4698,
+     "n": 571
+    },
+    "0.25-0.5": {
+     "mean": 0.5583,
+     "n": 786
+    },
+    "0.5-0.75": {
+     "mean": 0.5453,
+     "n": 570
+    },
+    "0.75-1": {
+     "mean": 0.471,
+     "n": 516
+    },
+    "1-1.5": {
+     "mean": 0.2982,
+     "n": 1005
+    },
+    "1.5-2": {
+     "mean": 0.3967,
+     "n": 1091
+    },
+    "2-2.5": {
+     "mean": 0.3587,
+     "n": 1129
+    },
+    "2.5-3": {
+     "mean": 0.4108,
+     "n": 1098
+    },
+    "3-4": {
+     "mean": 0.3026,
+     "n": 2447
+    },
+    "4-5": {
+     "mean": 0.3592,
+     "n": 2541
+    },
+    "5-7.5": {
+     "mean": 0.2113,
+     "n": 4070
+    },
+    "7.5-10": {
+     "mean": 0.1758,
+     "n": 5049
+    },
+    "10-15": {
+     "mean": 0.1841,
+     "n": 10907
+    },
+    "15-25": {
+     "mean": 0.1214,
+     "n": 26717
+    },
+    "25-50": {
+     "mean": 0.0624,
+     "n": 88626
+    }
+   },
+   "neighbours": {
+    "emb_conv": {
+     "auc_ref_vs_cropland": 0.9982,
+     "threshold": 0.4405,
+     "oldfield_share_above_threshold": 0.2361,
+     "oldfield_median_dor": 0.3422,
+     "ref_median_dor": 0.6595,
+     "crop_median_dor": 0.2357
+    },
+    "emb_full": {
+     "auc_ref_vs_cropland": 0.998,
+     "threshold": 0.4763,
+     "oldfield_share_above_threshold": 0.1973,
+     "oldfield_median_dor": 0.3727,
+     "ref_median_dor": 0.6524,
+     "crop_median_dor": 0.2629
+    },
+    "geo_conv": {
+     "auc_ref_vs_cropland": 0.9876,
+     "threshold": 0.4774,
+     "oldfield_share_above_threshold": 0.2949,
+     "oldfield_median_dor": 0.4314,
+     "ref_median_dor": 0.5667,
+     "crop_median_dor": 0.3633
+    },
+    "geo_full": {
+     "auc_ref_vs_cropland": 0.9811,
+     "threshold": 0.4768,
+     "oldfield_share_above_threshold": 0.2991,
+     "oldfield_median_dor": 0.4449,
+     "ref_median_dor": 0.5486,
+     "crop_median_dor": 0.3983
+    },
+    "geo500_emb35_conv": {
+     "auc_ref_vs_cropland": 0.9975,
+     "threshold": 0.5015,
+     "oldfield_share_above_threshold": 0.1836,
+     "oldfield_median_dor": 0.384,
+     "ref_median_dor": 0.6797,
+     "crop_median_dor": 0.2544
+    },
+    "geo500_emb35_full": {
+     "auc_ref_vs_cropland": 0.997,
+     "threshold": 0.475,
+     "oldfield_share_above_threshold": 0.2172,
+     "oldfield_median_dor": 0.3944,
+     "ref_median_dor": 0.6524,
+     "crop_median_dor": 0.2838
+    }
+   }
+  },
+  "64": {
+   "n_reference": 8592,
+   "n_cropland": 773,
+   "n_oldfield_points": 201,
+   "dor_corr_references": {
+    "0-0.1": {
+     "mean": 0.8429,
+     "n": 106
+    },
+    "0.1-0.25": {
+     "mean": 0.7794,
+     "n": 574
+    },
+    "0.25-0.5": {
+     "mean": 0.6608,
+     "n": 1598
+    },
+    "0.5-0.75": {
+     "mean": 0.6486,
+     "n": 1912
+    },
+    "0.75-1": {
+     "mean": 0.592,
+     "n": 2144
+    },
+    "1-1.5": {
+     "mean": 0.5335,
+     "n": 4484
+    },
+    "1.5-2": {
+     "mean": 0.4616,
+     "n": 4930
+    },
+    "2-2.5": {
+     "mean": 0.47,
+     "n": 5123
+    },
+    "2.5-3": {
+     "mean": 0.4662,
+     "n": 5290
+    },
+    "3-4": {
+     "mean": 0.3992,
+     "n": 11281
+    },
+    "4-5": {
+     "mean": 0.391,
+     "n": 11783
+    },
+    "5-7.5": {
+     "mean": 0.4056,
+     "n": 1543
+    },
+    "7.5-10": {
+     "mean": 0.3617,
+     "n": 1507
+    },
+    "10-15": {
+     "mean": 0.3148,
+     "n": 3070
+    },
+    "15-25": {
+     "mean": 0.2374,
+     "n": 7424
+    },
+    "25-50": {
+     "mean": 0.0738,
+     "n": 23722
+    }
+   },
+   "dor_corr_oldfield_points": {
+    "0-0.1": {
+     "mean": 0.4321,
+     "n": 129
+    },
+    "0.1-0.25": {
+     "mean": 0.6932,
+     "n": 406
+    },
+    "0.25-0.5": {
+     "mean": 0.6021,
+     "n": 680
+    },
+    "0.5-0.75": {
+     "mean": 1.2589,
+     "n": 490
+    },
+    "0.75-1": {
+     "mean": 0.1573,
+     "n": 385
+    },
+    "1-1.5": {
+     "mean": 0.1865,
+     "n": 681
+    },
+    "1.5-2": {
+     "mean": 0.5546,
+     "n": 596
+    },
+    "2-2.5": {
+     "mean": 0.2361,
+     "n": 478
+    },
+    "2.5-3": {
+     "mean": 0.5693,
+     "n": 830
+    },
+    "3-4": {
+     "mean": 0.4489,
+     "n": 1459
+    },
+    "4-5": {
+     "mean": 0.3547,
+     "n": 989
+    },
+    "5-7.5": {
+     "mean": 0.5807,
+     "n": 1829
+    },
+    "7.5-10": {
+     "mean": 0.4016,
+     "n": 1933
+    },
+    "10-15": {
+     "mean": 0.1999,
+     "n": 4068
+    },
+    "15-25": {
+     "mean": 0.1198,
+     "n": 5607
+    },
+    "25-50": {
+     "mean": 0.3239,
+     "n": 20880
+    }
+   },
+   "neighbours": {
+    "emb_conv": {
+     "auc_ref_vs_cropland": 0.9973,
+     "threshold": 0.5536,
+     "oldfield_share_above_threshold": 0.2537,
+     "oldfield_median_dor": 0.4766,
+     "ref_median_dor": 0.7345,
+     "crop_median_dor": 0.2003
+    },
+    "emb_full": {
+     "auc_ref_vs_cropland": 0.999,
+     "threshold": 0.5553,
+     "oldfield_share_above_threshold": 0.199,
+     "oldfield_median_dor": 0.487,
+     "ref_median_dor": 0.679,
+     "crop_median_dor": 0.2235
+    },
+    "geo_conv": {
+     "auc_ref_vs_cropland": 0.9986,
+     "threshold": 0.465,
+     "oldfield_share_above_threshold": 0.3483,
+     "oldfield_median_dor": 0.4415,
+     "ref_median_dor": 0.5969,
+     "crop_median_dor": 0.3069
+    },
+    "geo_full": {
+     "auc_ref_vs_cropland": 0.9957,
+     "threshold": 0.4694,
+     "oldfield_share_above_threshold": 0.3333,
+     "oldfield_median_dor": 0.445,
+     "ref_median_dor": 0.5775,
+     "crop_median_dor": 0.3366
+    },
+    "geo500_emb35_conv": {
+     "auc_ref_vs_cropland": 0.9987,
+     "threshold": 0.5452,
+     "oldfield_share_above_threshold": 0.2139,
+     "oldfield_median_dor": 0.4542,
+     "ref_median_dor": 0.7152,
+     "crop_median_dor": 0.1667
+    },
+    "geo500_emb35_full": {
+     "auc_ref_vs_cropland": 0.9985,
+     "threshold": 0.4863,
+     "oldfield_share_above_threshold": 0.3483,
+     "oldfield_median_dor": 0.4525,
+     "ref_median_dor": 0.6609,
+     "crop_median_dor": 0.186
+    }
+   }
+  },
+  "20": {
+   "n_reference": 1783,
+   "n_cropland": 797,
+   "n_oldfield_points": 347,
+   "dor_corr_references": {
+    "0-0.1": {
+     "mean": 1.0596,
+     "n": 1724
+    },
+    "0.1-0.25": {
+     "mean": 1.075,
+     "n": 3889
+    },
+    "0.25-0.5": {
+     "mean": 0.5455,
+     "n": 3229
+    },
+    "0.5-0.75": {
+     "mean": 0.404,
+     "n": 2982
+    },
+    "0.75-1": {
+     "mean": 0.4386,
+     "n": 3048
+    },
+    "1-1.5": {
+     "mean": 0.3884,
+     "n": 6071
+    },
+    "1.5-2": {
+     "mean": 0.3072,
+     "n": 6061
+    },
+    "2-2.5": {
+     "mean": 0.3221,
+     "n": 6176
+    },
+    "2.5-3": {
+     "mean": 0.2659,
+     "n": 6034
+    },
+    "3-4": {
+     "mean": 0.2504,
+     "n": 11173
+    },
+    "4-5": {
+     "mean": 0.2789,
+     "n": 9926
+    },
+    "5-7.5": {
+     "mean": 0.3006,
+     "n": 5329
+    },
+    "7.5-10": {
+     "mean": 0.3568,
+     "n": 4182
+    },
+    "10-15": {
+     "mean": 0.3723,
+     "n": 6348
+    },
+    "15-25": {
+     "mean": 0.2346,
+     "n": 16098
+    },
+    "25-50": {
+     "mean": 0.1224,
+     "n": 71235
+    }
+   },
+   "dor_corr_oldfield_points": {
+    "0-0.1": {
+     "mean": 0.7216,
+     "n": 831
+    },
+    "0.1-0.25": {
+     "mean": 0.6685,
+     "n": 2539
+    },
+    "0.25-0.5": {
+     "mean": 0.4545,
+     "n": 4539
+    },
+    "0.5-0.75": {
+     "mean": 0.2952,
+     "n": 2597
+    },
+    "0.75-1": {
+     "mean": 0.1247,
+     "n": 1419
+    },
+    "1-1.5": {
+     "mean": 0.0738,
+     "n": 1820
+    },
+    "1.5-2": {
+     "mean": -0.1209,
+     "n": 2335
+    },
+    "2-2.5": {
+     "mean": 0.0417,
+     "n": 2346
+    },
+    "2.5-3": {
+     "mean": 0.7084,
+     "n": 1537
+    },
+    "3-4": {
+     "mean": 0.0104,
+     "n": 3046
+    },
+    "4-5": {
+     "mean": -0.2137,
+     "n": 3226
+    },
+    "5-7.5": {
+     "mean": 0.0499,
+     "n": 3502
+    },
+    "7.5-10": {
+     "mean": 0.2051,
+     "n": 3004
+    },
+    "10-15": {
+     "mean": 0.139,
+     "n": 4379
+    },
+    "15-25": {
+     "mean": -0.0024,
+     "n": 16595
+    },
+    "25-50": {
+     "mean": -0.0061,
+     "n": 58771
+    }
+   },
+   "neighbours": {
+    "emb_conv": {
+     "auc_ref_vs_cropland": 0.9971,
+     "threshold": 0.4844,
+     "oldfield_share_above_threshold": 0.1873,
+     "oldfield_median_dor": 0.3659,
+     "ref_median_dor": 0.6845,
+     "crop_median_dor": 0.2572
+    },
+    "emb_full": {
+     "auc_ref_vs_cropland": 0.9959,
+     "threshold": 0.5065,
+     "oldfield_share_above_threshold": 0.1614,
+     "oldfield_median_dor": 0.4025,
+     "ref_median_dor": 0.6595,
+     "crop_median_dor": 0.2869
+    },
+    "geo_conv": {
+     "auc_ref_vs_cropland": 0.9951,
+     "threshold": 0.4592,
+     "oldfield_share_above_threshold": 0.2478,
+     "oldfield_median_dor": 0.3947,
+     "ref_median_dor": 0.5747,
+     "crop_median_dor": 0.3079
+    },
+    "geo_full": {
+     "auc_ref_vs_cropland": 0.9829,
+     "threshold": 0.4791,
+     "oldfield_share_above_threshold": 0.2363,
+     "oldfield_median_dor": 0.4201,
+     "ref_median_dor": 0.5651,
+     "crop_median_dor": 0.34
+    },
+    "geo500_emb35_conv": {
+     "auc_ref_vs_cropland": 0.9964,
+     "threshold": 0.4856,
+     "oldfield_share_above_threshold": 0.1758,
+     "oldfield_median_dor": 0.3566,
+     "ref_median_dor": 0.6687,
+     "crop_median_dor": 0.2451
+    },
+    "geo500_emb35_full": {
+     "auc_ref_vs_cropland": 0.9934,
+     "threshold": 0.4964,
+     "oldfield_share_above_threshold": 0.1729,
+     "oldfield_median_dor": 0.3877,
+     "ref_median_dor": 0.6403,
+     "crop_median_dor": 0.2735
+    }
+   }
+  }
+ }
+}

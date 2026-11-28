@@ -1,0 +1,70 @@
+{
+ "n_untransformed": 179307,
+ "share_stable_1725": 0.1733,
+ "share_stable_1721": 0.2836,
+ "overlap_stable_1721_in_1725": 0.4497,
+ "good in 2022": {
+  "old_fields_observed": 0.621,
+  "n_old_field_pixels": 1123344,
+  "nonstable_1725": {
+   "unmatched": 0.8607,
+   "n_points": 79813,
+   "matched_expected": 0.75,
+   "old_fields_on_matched": 0.6211,
+   "matched_share": 0.9993
+  },
+  "all": {
+   "unmatched": 0.8878,
+   "n_points": 108478,
+   "matched_expected": 0.7515,
+   "old_fields_on_matched": 0.621,
+   "matched_share": 1.0
+  },
+  "nonstable_1721": {
+   "unmatched": 0.8448,
+   "n_points": 63499,
+   "matched_expected": 0.7442,
+   "old_fields_on_matched": 0.6214,
+   "matched_share": 0.9976
+  },
+  "stable_1721": {
+   "unmatched": 0.9485,
+   "n_points": 44979,
+   "matched_expected": 0.8247,
+   "old_fields_on_matched": 0.6629,
+   "matched_share": 0.8177
+  }
+ },
+ "poor in 2022": {
+  "old_fields_observed": 0.8193,
+  "n_old_field_pixels": 1477296,
+  "nonstable_1725": {
+   "unmatched": 0.7598,
+   "n_points": 38092,
+   "matched_expected": 0.72,
+   "old_fields_on_matched": 0.8173,
+   "matched_share": 0.9778
+  },
+  "all": {
+   "unmatched": 0.7576,
+   "n_points": 38633,
+   "matched_expected": 0.717,
+   "old_fields_on_matched": 0.8173,
+   "matched_share": 0.9785
+  },
+  "nonstable_1721": {
+   "unmatched": 0.7626,
+   "n_points": 37023,
+   "matched_expected": 0.7211,
+   "old_fields_on_matched": 0.8174,
+   "matched_share": 0.9709
+  },
+  "stable_1721": {
+   "unmatched": 0.6435,
+   "n_points": 1610,
+   "matched_expected": 0.5987,
+   "old_fields_on_matched": 0.8232,
+   "matched_share": 0.1078
+  }
+ }
+}

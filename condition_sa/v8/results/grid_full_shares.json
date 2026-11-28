@@ -1,0 +1,169 @@
+{
+ "population_kha": 2934.4,
+ "national": {
+  "deployed": {
+   "good": 0.1933,
+   "indistinguishable": 0.2063,
+   "poor": 0.6004,
+   "area_kha": 2933.2
+  },
+  "grid_full": {
+   "good": 0.1853,
+   "indistinguishable": 0.2051,
+   "poor": 0.6096,
+   "area_kha": 2913.4
+  }
+ },
+ "positive_trend": {
+  "deployed": {
+   "good": 0.2179,
+   "indistinguishable": 0.2386,
+   "poor": 0.5435,
+   "area_kha": 414.6
+  },
+  "grid_full": {
+   "good": 0.2095,
+   "indistinguishable": 0.2397,
+   "poor": 0.5507,
+   "area_kha": 411.8
+  }
+ },
+ "outside_grid_bioregions": {
+  "deployed": {
+   "good": 0.1928,
+   "indistinguishable": 0.2067,
+   "poor": 0.6005,
+   "area_kha": 2791.3
+  },
+  "grid_full": {
+   "good": 0.1866,
+   "indistinguishable": 0.2062,
+   "poor": 0.6071,
+   "area_kha": 2791.3
+  }
+ },
+ "agreement_all": 0.9621688631505034,
+ "agreement_outside_grid": 0.9717757073324431,
+ "by_bioregion": {
+  "15": {
+   "kha": 78.7,
+   "deployed": {
+    "good": 0.0853,
+    "indistinguishable": 0.1827,
+    "poor": 0.732,
+    "area_kha": 78.7
+   },
+   "grid_full": {
+    "good": 0.0848,
+    "indistinguishable": 0.1647,
+    "poor": 0.7505,
+    "area_kha": 78.7
+   },
+   "agreement": 0.9508600351538868,
+   "thr_bio": [
+    0.45066460967063904,
+    0.44674572348594666
+   ]
+  },
+  "23": {
+   "kha": 12.1,
+   "deployed": {
+    "good": 0.0763,
+    "indistinguishable": 0.0638,
+    "poor": 0.8599,
+    "area_kha": 12.1
+   },
+   "grid_full": {
+    "good": 0.0657,
+    "indistinguishable": 0.0615,
+    "poor": 0.8728,
+    "area_kha": 12.1
+   },
+   "agreement": 0.9657497464049167,
+   "thr_bio": [
+    0.4925276041030884,
+    0.48729923367500305
+   ]
+  },
+  "68": {
+   "kha": 1.2,
+   "deployed": {
+    "good": 0.0782,
+    "indistinguishable": 0.0816,
+    "poor": 0.8402,
+    "area_kha": 1.2
+   },
+   "grid_full": {
+    "good": 0.0545,
+    "indistinguishable": 0.1141,
+    "poor": 0.8314,
+    "area_kha": 1.2
+   },
+   "agreement": 0.873041108335226,
+   "thr_bio": [
+    0.5362520813941956,
+    0.5042468905448914
+   ]
+  },
+  "73": {
+   "kha": 7.2,
+   "deployed": {
+    "good": 0.2638,
+    "indistinguishable": 0.2382,
+    "poor": 0.498,
+    "area_kha": 7.2
+   },
+   "grid_full": {
+    "good": 0.3967,
+    "indistinguishable": 0.2924,
+    "poor": 0.3109,
+    "area_kha": 7.2
+   },
+   "agreement": 0.6685198313495765,
+   "thr_bio": [
+    0.436969518661499,
+    0.4298480749130249
+   ]
+  },
+  "76": {
+   "kha": 19.9,
+   "deployed": {
+    "good": 0.4835,
+    "indistinguishable": 0.3496,
+    "poor": 0.1669,
+    "area_kha": 19.9
+   },
+   "grid_full": {
+    "good": NaN,
+    "indistinguishable": NaN,
+    "poor": NaN,
+    "area_kha": 0.0
+   },
+   "agreement": 0.0,
+   "thr_bio": [
+    0.41077086329460144,
+    NaN
+   ]
+  },
+  "77": {
+   "kha": 22.9,
+   "deployed": {
+    "good": 0.4175,
+    "indistinguishable": 0.1847,
+    "poor": 0.3978,
+    "area_kha": 22.9
+   },
+   "grid_full": {
+    "good": 0.3716,
+    "indistinguishable": 0.2546,
+    "poor": 0.3738,
+    "area_kha": 22.9
+   },
+   "agreement": 0.7599910501544633,
+   "thr_bio": [
+    0.46809807419776917,
+    0.4451863467693329
+   ]
+  }
+ }
+}

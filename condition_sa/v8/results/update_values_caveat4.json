@@ -1,0 +1,36 @@
+{
+ "report_scope": "bio",
+ "population_kha": 3216.6,
+ "positive_trend": {
+  "kha": 477.7,
+  "good": 25.2,
+  "indistinguishable": 26.6,
+  "poor": 48.1
+ },
+ "positive_trend_local": {
+  "kha": 477.7,
+  "good": 25.2,
+  "indistinguishable": 26.6,
+  "poor": 48.1
+ },
+ "positive_trend_local_share_pct": 100.0,
+ "scored_local_share_pct": 100.0,
+ "niaps_share_by_traj_class": {
+  "both up": 27.5,
+  "GPP only": 15.6,
+  "height only": 13.6
+ },
+ "niaps_share_all_candidates": 19.1,
+ "caveat4_all": {
+  "kha": 852.2,
+  "good": 18.0,
+  "indistinguishable": 25.2,
+  "poor": 56.9
+ },
+ "caveat4_positive_trend": {
+  "kha": 133.8,
+  "good": 22.8,
+  "indistinguishable": 31.8,
+  "poor": 45.4
+ }
+}

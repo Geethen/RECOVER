@@ -1,0 +1,13 @@
+# Separate environment for the Bayesian optimiser only (BoTorch). The scoring runs in the main
+# condition-sa environment (../../../pixi.toml) as a subprocess, so the locked paper environment is unchanged.
+[workspace]
+name = "v8-bo-optimiser"
+channels = ["conda-forge"]
+platforms = ["win-64"]
+
+[dependencies]
+python = "3.12.*"
+pytorch = "*"
+botorch = "*"
+numpy = "*"
+pandas = "*"

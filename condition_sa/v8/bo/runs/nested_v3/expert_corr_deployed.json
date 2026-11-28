@@ -1,0 +1,304 @@
+{
+ "key": "deployed",
+ "params": {
+  "k": 25,
+  "shrink": 0.625,
+  "cut": 0.05,
+  "old_km": 2.0,
+  "p": -10.0,
+  "adj_km": 28.5,
+  "geo_s": 1.0,
+  "excl_km": 3.0,
+  "no_inv_ref": true
+ },
+ "expert": {
+  "M": 0.6969899688563733,
+  "int_sev": 0.7887751712796444,
+  "int_mod": 0.6486641555311219,
+  "mod_sev": 0.6535305797583536,
+  "AridThicket": 0.7164949684480563,
+  "MesicThicket": 0.727913565852418,
+  "ValleyThicket": 0.6465613722686455
+ },
+ "plots_all": {
+  "M": 0.7757056603057015,
+  "int_sev": 0.8763615706869969,
+  "int_mod": 0.7515186606335086,
+  "mod_sev": 0.6992367495965993,
+  "AridThicket": 0.7920944636693678,
+  "MesicThicket": 0.7394775296388199,
+  "ValleyThicket": 0.795544987608917
+ },
+ "regions": [
+  {
+   "bioregion": 1,
+   "auc_tr": 0.9526715773709157,
+   "auc_inv": null,
+   "auc_inv_w": null,
+   "auc_adj": 0.9184323811931243,
+   "dec": 0.8466666666666667,
+   "reportable": true
+  },
+  {
+   "bioregion": 6,
+   "auc_tr": 0.9553848390470485,
+   "auc_inv": 0.40079185610117984,
+   "auc_inv_w": 0.43700418439307986,
+   "auc_adj": 0.932318724728826,
+   "dec": 0.8633333333333333,
+   "reportable": true
+  },
+  {
+   "bioregion": 7,
+   "auc_tr": 0.9498725585202161,
+   "auc_inv": 0.7316129582727093,
+   "auc_inv_w": 0.7240896874001335,
+   "auc_adj": 0.9276393198439318,
+   "dec": 0.8166666666666667,
+   "reportable": true
+  },
+  {
+   "bioregion": 8,
+   "auc_tr": 0.9448207393125846,
+   "auc_inv": null,
+   "auc_inv_w": null,
+   "auc_adj": 0.9410135869565217,
+   "dec": 0.8533333333333334,
+   "reportable": true
+  },
+  {
+   "bioregion": 10,
+   "auc_tr": 0.961341303378831,
+   "auc_inv": 0.6153690476190476,
+   "auc_inv_w": 0.6157992023987685,
+   "auc_adj": 0.877759969127862,
+   "dec": 0.94,
+   "reportable": true
+  },
+  {
+   "bioregion": 11,
+   "auc_tr": 0.8889052659385126,
+   "auc_inv": 0.7340149454397649,
+   "auc_inv_w": 0.7057743512352586,
+   "auc_adj": 0.9461519048193301,
+   "dec": 0.9366666666666666,
+   "reportable": true
+  },
+  {
+   "bioregion": 13,
+   "auc_tr": 0.9752423486255324,
+   "auc_inv": null,
+   "auc_inv_w": null,
+   "auc_adj": 0.9771316700287023,
+   "dec": 0.8166666666666667,
+   "reportable": true
+  },
+  {
+   "bioregion": 15,
+   "auc_tr": 0.8912884251938904,
+   "auc_inv": 0.720823120463562,
+   "auc_inv_w": 0.70270830482698,
+   "auc_adj": 0.8344865965127674,
+   "dec": 0.8066666666666666,
+   "reportable": true
+  },
+  {
+   "bioregion": 20,
+   "auc_tr": 0.9801572249471657,
+   "auc_inv": 0.8221108587005906,
+   "auc_inv_w": 0.8230303227284242,
+   "auc_adj": 0.9504873855292467,
+   "dec": 0.8833333333333333,
+   "reportable": true
+  },
+  {
+   "bioregion": 23,
+   "auc_tr": 0.8457193155983165,
+   "auc_inv": 0.581233761598858,
+   "auc_inv_w": 0.5673639035565939,
+   "auc_adj": 0.6700942154200609,
+   "dec": 0.91,
+   "reportable": true
+  },
+  {
+   "bioregion": 28,
+   "auc_tr": 0.806422645003321,
+   "auc_inv": 0.7372010796221322,
+   "auc_inv_w": 0.7343749126329834,
+   "auc_adj": 0.7158037916666666,
+   "dec": 0.8366666666666667,
+   "reportable": true
+  },
+  {
+   "bioregion": 29,
+   "auc_tr": 0.7926730255271828,
+   "auc_inv": 0.5297694712612087,
+   "auc_inv_w": 0.533767797051536,
+   "auc_adj": 0.8997780109984205,
+   "dec": 0.7766666666666666,
+   "reportable": true
+  },
+  {
+   "bioregion": 31,
+   "auc_tr": 0.8853804657772126,
+   "auc_inv": null,
+   "auc_inv_w": null,
+   "auc_adj": 0.8780818060088711,
+   "dec": 0.84,
+   "reportable": true
+  },
+  {
+   "bioregion": 39,
+   "auc_tr": 0.9186748629650585,
+   "auc_inv": null,
+   "auc_inv_w": null,
+   "auc_adj": 0.9221882965581076,
+   "dec": 0.86,
+   "reportable": true
+  },
+  {
+   "bioregion": 40,
+   "auc_tr": 0.956246177031831,
+   "auc_inv": null,
+   "auc_inv_w": null,
+   "auc_adj": 0.9386529737013569,
+   "dec": 0.7671957671957672,
+   "reportable": true
+  },
+  {
+   "bioregion": 63,
+   "auc_tr": 0.9132506555492703,
+   "auc_inv": 0.9095047348484849,
+   "auc_inv_w": 0.9096109292641958,
+   "auc_adj": 0.6861473324797267,
+   "dec": 0.9566666666666667,
+   "reportable": true
+  },
+  {
+   "bioregion": 64,
+   "auc_tr": 0.9185754596096922,
+   "auc_inv": 0.7597735368956743,
+   "auc_inv_w": 0.7469711361752638,
+   "auc_adj": 0.8442809852783946,
+   "dec": 0.8733333333333333,
+   "reportable": true
+  },
+  {
+   "bioregion": 67,
+   "auc_tr": 0.9659866302213058,
+   "auc_inv": null,
+   "auc_inv_w": null,
+   "auc_adj": 0.894181657631017,
+   "dec": 0.88,
+   "reportable": true
+  },
+  {
+   "bioregion": 68,
+   "auc_tr": 0.9651852036395301,
+   "auc_inv": null,
+   "auc_inv_w": null,
+   "auc_adj": null,
+   "dec": 0.9466666666666667,
+   "reportable": true
+  },
+  {
+   "bioregion": 69,
+   "auc_tr": 0.9869158496037109,
+   "auc_inv": null,
+   "auc_inv_w": null,
+   "auc_adj": 0.839564833857418,
+   "dec": 0.81,
+   "reportable": true
+  },
+  {
+   "bioregion": 70,
+   "auc_tr": 0.9936421912278977,
+   "auc_inv": 0.7129354833710442,
+   "auc_inv_w": 0.7088553753672908,
+   "auc_adj": 0.9222908304332906,
+   "dec": 0.8833333333333333,
+   "reportable": true
+  },
+  {
+   "bioregion": 71,
+   "auc_tr": 0.9951816244143776,
+   "auc_inv": null,
+   "auc_inv_w": null,
+   "auc_adj": 0.9312649700598803,
+   "dec": 0.8766666666666667,
+   "reportable": true
+  },
+  {
+   "bioregion": 72,
+   "auc_tr": 0.9870061560755705,
+   "auc_inv": 0.6969333527169348,
+   "auc_inv_w": 0.6939775925665934,
+   "auc_adj": 0.8696496712001711,
+   "dec": 0.9,
+   "reportable": true
+  },
+  {
+   "bioregion": 73,
+   "auc_tr": 0.9736199011739731,
+   "auc_inv": 0.7308050200419928,
+   "auc_inv_w": 0.7352241374238686,
+   "auc_adj": 0.5483786036836493,
+   "dec": 0.84,
+   "reportable": true
+  },
+  {
+   "bioregion": 74,
+   "auc_tr": 0.9696453381578276,
+   "auc_inv": 0.6548420630851007,
+   "auc_inv_w": 0.6698732100754423,
+   "auc_adj": 0.9237557860809003,
+   "dec": 0.8233333333333334,
+   "reportable": true
+  },
+  {
+   "bioregion": 77,
+   "auc_tr": 0.9604546710619863,
+   "auc_inv": 0.9023652365236523,
+   "auc_inv_w": 0.8974280030502952,
+   "auc_adj": 0.8650144805940375,
+   "dec": 0.8566666666666667,
+   "reportable": true
+  },
+  {
+   "bioregion": 80,
+   "auc_tr": 0.9804565085978167,
+   "auc_inv": 0.6419911762561074,
+   "auc_inv_w": 0.6766246368763148,
+   "auc_adj": 0.9282446861962348,
+   "dec": 0.8972602739726028,
+   "reportable": true
+  },
+  {
+   "bioregion": 81,
+   "auc_tr": 0.9883595263224516,
+   "auc_inv": 0.447176913425345,
+   "auc_inv_w": 0.4700014180397935,
+   "auc_adj": null,
+   "dec": 0.8466666666666667,
+   "reportable": true
+  },
+  {
+   "bioregion": 86,
+   "auc_tr": 0.9691252545752937,
+   "auc_inv": null,
+   "auc_inv_w": null,
+   "auc_adj": 0.9312348338153035,
+   "dec": 0.86,
+   "reportable": true
+  },
+  {
+   "bioregion": 87,
+   "auc_tr": 0.9471376870129994,
+   "auc_inv": null,
+   "auc_inv_w": null,
+   "auc_adj": 0.9809452969541529,
+   "dec": 0.7533333333333333,
+   "reportable": true
+  }
+ ]
+}

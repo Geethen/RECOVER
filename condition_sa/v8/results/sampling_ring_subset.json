@@ -1,0 +1,92 @@
+{
+ "plain": {
+  "n_plots": 365,
+  "n_conv": 914,
+  "classes": {
+   "intact": 132,
+   "moderate": 114,
+   "severe": 119
+  },
+  "global all (current) | dor": {
+   "auc_is": 0.9523,
+   "auc_im": 0.8699,
+   "auc_ms": 0.8022,
+   "rho3": 0.7502,
+   "bacc3": 0.6425,
+   "auc_int_vs_conv": 0.9891,
+   "auc_sev_vs_conv": 0.803
+  },
+  "global all (current) | axis": {
+   "auc_is": 0.9151,
+   "auc_im": 0.7842,
+   "auc_ms": 0.6854,
+   "rho3": 0.6236,
+   "bacc3": 0.5856,
+   "auc_int_vs_conv": 0.968,
+   "auc_sev_vs_conv": 0.7093
+  },
+  "all within 50 km, own 3-8 km ring | dor": {
+   "auc_is": 0.9489,
+   "auc_im": 0.8828,
+   "auc_ms": 0.7449,
+   "rho3": 0.7293,
+   "bacc3": 0.6036,
+   "auc_int_vs_conv": 0.9834,
+   "auc_sev_vs_conv": 0.8101
+  },
+  "all within 50 km, own 3-8 km ring | axis": {
+   "auc_is": 0.9405,
+   "auc_im": 0.811,
+   "auc_ms": 0.732,
+   "rho3": 0.6809,
+   "bacc3": 0.611,
+   "auc_int_vs_conv": 0.9847,
+   "auc_sev_vs_conv": 0.7594
+  }
+ },
+ "stable": {
+  "n_plots": 864,
+  "n_conv": 963,
+  "classes": {
+   "intact": 281,
+   "moderate": 277,
+   "severe": 306
+  },
+  "global all (current) | dor": {
+   "auc_is": 0.9346,
+   "auc_im": 0.8216,
+   "auc_ms": 0.7388,
+   "rho3": 0.6752,
+   "bacc3": 0.6088,
+   "auc_int_vs_conv": 0.9911,
+   "auc_sev_vs_conv": 0.8284
+  },
+  "global all (current) | axis": {
+   "auc_is": 0.8605,
+   "auc_im": 0.7039,
+   "auc_ms": 0.6618,
+   "rho3": 0.5155,
+   "bacc3": 0.4797,
+   "auc_int_vs_conv": 0.9848,
+   "auc_sev_vs_conv": 0.806
+  },
+  "all within 50 km, own 3-8 km ring | dor": {
+   "auc_is": 0.8991,
+   "auc_im": 0.7903,
+   "auc_ms": 0.6931,
+   "rho3": 0.6051,
+   "bacc3": 0.5813,
+   "auc_int_vs_conv": 0.9804,
+   "auc_sev_vs_conv": 0.8088
+  },
+  "all within 50 km, own 3-8 km ring | axis": {
+   "auc_is": 0.9093,
+   "auc_im": 0.7784,
+   "auc_ms": 0.7094,
+   "rho3": 0.6179,
+   "bacc3": 0.4884,
+   "auc_int_vs_conv": 0.9702,
+   "auc_sev_vs_conv": 0.6964
+  }
+ }
+}

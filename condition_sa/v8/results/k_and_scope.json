@@ -1,0 +1,128 @@
+{
+ "bio | k=1": {
+  "auc_is": 0.9266,
+  "rho3": 0.6686,
+  "bacc3": 0.6111,
+  "coverage": 1.0,
+  "rho_within_class_elev": 0.081,
+  "rho_within_class_slope": 0.277,
+  "median_km_to_25_good": 70.0
+ },
+ "bio | k=5": {
+  "auc_is": 0.9432,
+  "rho3": 0.7105,
+  "bacc3": 0.6512,
+  "coverage": 1.0,
+  "rho_within_class_elev": 0.094,
+  "rho_within_class_slope": 0.333,
+  "median_km_to_25_good": 70.0
+ },
+ "bio | k=10": {
+  "auc_is": 0.9463,
+  "rho3": 0.7177,
+  "bacc3": 0.6576,
+  "coverage": 1.0,
+  "rho_within_class_elev": 0.095,
+  "rho_within_class_slope": 0.372,
+  "median_km_to_25_good": 70.0
+ },
+ "bio | k=25": {
+  "auc_is": 0.9476,
+  "rho3": 0.7214,
+  "bacc3": 0.6578,
+  "coverage": 1.0,
+  "rho_within_class_elev": 0.108,
+  "rho_within_class_slope": 0.422,
+  "median_km_to_25_good": 70.0
+ },
+ "bio | k=50": {
+  "auc_is": 0.9471,
+  "rho3": 0.7205,
+  "bacc3": 0.6519,
+  "coverage": 1.0,
+  "rho_within_class_elev": 0.128,
+  "rho_within_class_slope": 0.462,
+  "median_km_to_25_good": 70.0
+ },
+ "bio | k=100": {
+  "auc_is": 0.9444,
+  "rho3": 0.7146,
+  "bacc3": 0.6601,
+  "coverage": 1.0,
+  "rho_within_class_elev": 0.157,
+  "rho_within_class_slope": 0.504,
+  "median_km_to_25_good": 70.0
+ },
+ "bio | k=250": {
+  "auc_is": 0.9367,
+  "rho3": 0.6974,
+  "bacc3": 0.6515,
+  "coverage": 1.0,
+  "rho_within_class_elev": 0.202,
+  "rho_within_class_slope": 0.558,
+  "median_km_to_25_good": 70.0
+ },
+ "local | k=1": {
+  "auc_is": 0.9177,
+  "rho3": 0.6482,
+  "bacc3": 0.5859,
+  "coverage": 1.0,
+  "rho_within_class_elev": 0.048,
+  "rho_within_class_slope": 0.216,
+  "median_km_to_25_good": 30.2
+ },
+ "local | k=5": {
+  "auc_is": 0.9317,
+  "rho3": 0.685,
+  "bacc3": 0.6229,
+  "coverage": 1.0,
+  "rho_within_class_elev": 0.042,
+  "rho_within_class_slope": 0.263,
+  "median_km_to_25_good": 30.2
+ },
+ "local | k=10": {
+  "auc_is": 0.9325,
+  "rho3": 0.6904,
+  "bacc3": 0.6429,
+  "coverage": 1.0,
+  "rho_within_class_elev": 0.031,
+  "rho_within_class_slope": 0.297,
+  "median_km_to_25_good": 30.2
+ },
+ "local | k=25": {
+  "auc_is": 0.934,
+  "rho3": 0.6962,
+  "bacc3": 0.6465,
+  "coverage": 0.993,
+  "rho_within_class_elev": 0.045,
+  "rho_within_class_slope": 0.357,
+  "median_km_to_25_good": 30.2
+ },
+ "local | k=50": {
+  "auc_is": 0.9314,
+  "rho3": 0.6926,
+  "bacc3": 0.6464,
+  "coverage": 0.976,
+  "rho_within_class_elev": 0.026,
+  "rho_within_class_slope": 0.395,
+  "median_km_to_25_good": 30.2
+ },
+ "local | k=100": {
+  "auc_is": 0.9407,
+  "rho3": 0.7144,
+  "bacc3": 0.6421,
+  "coverage": 0.916,
+  "rho_within_class_elev": 0.024,
+  "rho_within_class_slope": 0.479,
+  "median_km_to_25_good": 30.2
+ },
+ "local | k=250": {
+  "auc_is": 0.9552,
+  "rho3": 0.7334,
+  "bacc3": 0.6455,
+  "coverage": 0.869,
+  "rho_within_class_elev": 0.097,
+  "rho_within_class_slope": 0.504,
+  "median_km_to_25_good": 30.2
+ }
+}

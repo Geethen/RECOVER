@@ -1,0 +1,12 @@
+{
+ "W": 4694.460996575923,
+ "q": 44,
+ "method": "hierarchical",
+ "clustering": "hierarchical",
+ "k": 10,
+ "seed": 42,
+ "space": "geographical",
+ "n_train": 2353,
+ "n_pred": 10000,
+ "messages": []
+}

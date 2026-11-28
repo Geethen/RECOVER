@@ -1,0 +1,69 @@
+{
+ "n_pixels": 35733577,
+ "area_kha": 3216.0,
+ "national": {
+  "converted": 0.7677,
+  "adjacent bioregion": 0.1786,
+  "invaded": 0.0537
+ },
+ "by_biome": {
+  "Albany Thicket": {
+   "converted": 0.85,
+   "invaded": 0.1146,
+   "adjacent bioregion": 0.0354,
+   "area_kha": 62.6
+  },
+  "Azonal": {
+   "converted": 0.5785,
+   "adjacent bioregion": 0.2233,
+   "invaded": 0.1983,
+   "area_kha": 37.8
+  },
+  "Forest": {
+   "adjacent bioregion": 0.7925,
+   "converted": 0.2075,
+   "area_kha": 8.2
+  },
+  "Fynbos": {
+   "converted": 0.8461,
+   "adjacent bioregion": 0.0788,
+   "invaded": 0.0751,
+   "area_kha": 210.6
+  },
+  "Grassland": {
+   "converted": 0.8441,
+   "adjacent bioregion": 0.1332,
+   "invaded": 0.0227,
+   "area_kha": 1386.5
+  },
+  "Indian Ocean Coastal Belt": {
+   "converted": 0.7665,
+   "invaded": 0.2257,
+   "adjacent bioregion": 0.0078,
+   "area_kha": 78.7
+  },
+  "Nama-Karoo": {
+   "adjacent bioregion": 0.5082,
+   "converted": 0.3577,
+   "invaded": 0.1341,
+   "area_kha": 87.7
+  },
+  "Savanna": {
+   "converted": 0.7043,
+   "adjacent bioregion": 0.2309,
+   "invaded": 0.0648,
+   "area_kha": 1251.5
+  },
+  "Succulent Karoo": {
+   "converted": 0.7632,
+   "adjacent bioregion": 0.2368,
+   "area_kha": 92.4
+  }
+ },
+ "where_invaded_pool_used": {
+  "share_of_area": 0.7255,
+  "converted": 0.7647,
+  "adjacent bioregion": 0.1613,
+  "invaded": 0.074
+ }
+}

@@ -1,0 +1,288 @@
+{
+ "abandoned": {
+  "loc": {
+   "both up": {
+    "good": {
+     "good": 0.8309,
+     "indistinguishable": 0.1318,
+     "poor": 0.0373
+    },
+    "indistinguishable": {
+     "good": 0.237,
+     "indistinguishable": 0.4942,
+     "poor": 0.2688
+    },
+    "poor": {
+     "good": 0.0204,
+     "indistinguishable": 0.1493,
+     "poor": 0.8303
+    }
+   },
+   "GPP only": {
+    "good": {
+     "good": 0.8361,
+     "indistinguishable": 0.1323,
+     "poor": 0.0315
+    },
+    "indistinguishable": {
+     "good": 0.2484,
+     "indistinguishable": 0.4909,
+     "poor": 0.2607
+    },
+    "poor": {
+     "good": 0.0224,
+     "indistinguishable": 0.145,
+     "poor": 0.8325
+    }
+   },
+   "height only": {
+    "good": {
+     "good": 0.7689,
+     "indistinguishable": 0.1678,
+     "poor": 0.0633
+    },
+    "indistinguishable": {
+     "good": 0.2091,
+     "indistinguishable": 0.454,
+     "poor": 0.3369
+    },
+    "poor": {
+     "good": 0.0277,
+     "indistinguishable": 0.1461,
+     "poor": 0.8262
+    }
+   },
+   "invaded candidate": {
+    "good": {
+     "good": 0.7802,
+     "indistinguishable": 0.1867,
+     "poor": 0.0331
+    },
+    "indistinguishable": {
+     "good": 0.2079,
+     "indistinguishable": 0.5504,
+     "poor": 0.2417
+    },
+    "poor": {
+     "good": 0.0169,
+     "indistinguishable": 0.1739,
+     "poor": 0.8092
+    }
+   },
+   "stable": {
+    "good": {
+     "good": 0.772,
+     "indistinguishable": 0.1765,
+     "poor": 0.0515
+    },
+    "indistinguishable": {
+     "good": 0.2383,
+     "indistinguishable": 0.482,
+     "poor": 0.2797
+    },
+    "poor": {
+     "good": 0.0313,
+     "indistinguishable": 0.1731,
+     "poor": 0.7956
+    }
+   },
+   "degrading": {
+    "good": {
+     "good": 0.757,
+     "indistinguishable": 0.1947,
+     "poor": 0.0483
+    },
+    "indistinguishable": {
+     "good": 0.2225,
+     "indistinguishable": 0.5077,
+     "poor": 0.2698
+    },
+    "poor": {
+     "good": 0.026,
+     "indistinguishable": 0.1644,
+     "poor": 0.8096
+    }
+   }
+  },
+  "bio": {
+   "both up": {
+    "good": {
+     "good": 0.6378,
+     "indistinguishable": 0.2887,
+     "poor": 0.0734
+    },
+    "indistinguishable": {
+     "good": 0.1604,
+     "indistinguishable": 0.5324,
+     "poor": 0.3072
+    },
+    "poor": {
+     "good": 0.02,
+     "indistinguishable": 0.1781,
+     "poor": 0.8019
+    }
+   },
+   "GPP only": {
+    "good": {
+     "good": 0.6304,
+     "indistinguishable": 0.2663,
+     "poor": 0.1033
+    },
+    "indistinguishable": {
+     "good": 0.1526,
+     "indistinguishable": 0.4934,
+     "poor": 0.354
+    },
+    "poor": {
+     "good": 0.0208,
+     "indistinguishable": 0.1643,
+     "poor": 0.8149
+    }
+   },
+   "height only": {
+    "good": {
+     "good": 0.581,
+     "indistinguishable": 0.318,
+     "poor": 0.1011
+    },
+    "indistinguishable": {
+     "good": 0.1457,
+     "indistinguishable": 0.4794,
+     "poor": 0.3749
+    },
+    "poor": {
+     "good": 0.0177,
+     "indistinguishable": 0.1413,
+     "poor": 0.841
+    }
+   },
+   "invaded candidate": {
+    "good": {
+     "good": 0.5922,
+     "indistinguishable": 0.3503,
+     "poor": 0.0575
+    },
+    "indistinguishable": {
+     "good": 0.1316,
+     "indistinguishable": 0.5828,
+     "poor": 0.2856
+    },
+    "poor": {
+     "good": 0.0205,
+     "indistinguishable": 0.2122,
+     "poor": 0.7674
+    }
+   },
+   "stable": {
+    "good": {
+     "good": 0.6265,
+     "indistinguishable": 0.2682,
+     "poor": 0.1052
+    },
+    "indistinguishable": {
+     "good": 0.1493,
+     "indistinguishable": 0.449,
+     "poor": 0.4017
+    },
+    "poor": {
+     "good": 0.0205,
+     "indistinguishable": 0.128,
+     "poor": 0.8515
+    }
+   },
+   "degrading": {
+    "good": {
+     "good": 0.642,
+     "indistinguishable": 0.283,
+     "poor": 0.075
+    },
+    "indistinguishable": {
+     "good": 0.1449,
+     "indistinguishable": 0.5055,
+     "poor": 0.3496
+    },
+    "poor": {
+     "good": 0.0158,
+     "indistinguishable": 0.1287,
+     "poor": 0.8556
+    }
+   }
+  }
+ },
+ "national_naturals_null": {
+  "loc": {
+   "naturals_same_class": 0.7611700663628858,
+   "population": "non-stable naturals",
+   "crosstab": {
+    "good": {
+     "good": 0.8755,
+     "indistinguishable": 0.1096,
+     "poor": 0.0149
+    },
+    "indistinguishable": {
+     "good": 0.3159,
+     "indistinguishable": 0.5128,
+     "poor": 0.1713
+    },
+    "poor": {
+     "good": 0.0579,
+     "indistinguishable": 0.2292,
+     "poor": 0.7128
+    }
+   }
+  },
+  "bio": {
+   "naturals_same_class": 0.7562750631219367,
+   "population": "non-stable naturals",
+   "crosstab": {
+    "good": {
+     "good": 0.8607,
+     "indistinguishable": 0.1131,
+     "poor": 0.0261
+    },
+    "indistinguishable": {
+     "good": 0.2723,
+     "indistinguishable": 0.4759,
+     "poor": 0.2518
+    },
+    "poor": {
+     "good": 0.0494,
+     "indistinguishable": 0.1908,
+     "poor": 0.7598
+    }
+   }
+  }
+ },
+ "national_sample_class_2022": {
+  "loc stable naturals": {
+   "good": 0.865,
+   "indistinguishable": 0.1028,
+   "poor": 0.0321
+  },
+  "loc all naturals": {
+   "good": 0.6415,
+   "indistinguishable": 0.2129,
+   "poor": 0.1457
+  },
+  "loc cropland": {
+   "poor": 0.8739,
+   "indistinguishable": 0.0706,
+   "good": 0.0555
+  },
+  "bio stable naturals": {
+   "good": 0.9225,
+   "indistinguishable": 0.0601,
+   "poor": 0.0174
+  },
+  "bio all naturals": {
+   "good": 0.6053,
+   "poor": 0.2156,
+   "indistinguishable": 0.1791
+  },
+  "bio cropland": {
+   "poor": 0.9015,
+   "indistinguishable": 0.0592,
+   "good": 0.0394
+  }
+ }
+}

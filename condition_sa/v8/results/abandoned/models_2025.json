@@ -1,0 +1,547 @@
+{
+ "models": {
+  "1": {
+   "bioregion": 1,
+   "year": 2025,
+   "n_good": 11094,
+   "n_stable": 5465,
+   "n_conv": 365,
+   "n_crop": 324,
+   "n_adj": 2000,
+   "n_niaps_core": 5,
+   "terms": [
+    "conv",
+    "adj"
+   ],
+   "skip_reason": ""
+  },
+  "6": {
+   "bioregion": 6,
+   "year": 2025,
+   "n_good": 5910,
+   "n_stable": 1359,
+   "n_conv": 1468,
+   "n_crop": 892,
+   "n_adj": 2000,
+   "n_niaps_core": 45,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": ""
+  },
+  "7": {
+   "bioregion": 7,
+   "year": 2025,
+   "n_good": 3046,
+   "n_stable": 958,
+   "n_conv": 3155,
+   "n_crop": 1665,
+   "n_adj": 2000,
+   "n_niaps_core": 222,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": ""
+  },
+  "8": {
+   "bioregion": 8,
+   "year": 2025,
+   "n_good": 7749,
+   "n_stable": 2166,
+   "n_conv": 3602,
+   "n_crop": 3352,
+   "n_adj": 2000,
+   "n_niaps_core": 23,
+   "terms": [
+    "conv",
+    "adj"
+   ],
+   "skip_reason": ""
+  },
+  "10": {
+   "bioregion": 10,
+   "year": 2025,
+   "n_good": 6953,
+   "n_stable": 1978,
+   "n_conv": 7002,
+   "n_crop": 6591,
+   "n_adj": 2000,
+   "n_niaps_core": 61,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": ""
+  },
+  "11": {
+   "bioregion": 11,
+   "year": 2025,
+   "n_good": 3113,
+   "n_stable": 734,
+   "n_conv": 675,
+   "n_crop": 535,
+   "n_adj": 2000,
+   "n_niaps_core": 79,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": "TWCV effective sample size < 0.3"
+  },
+  "13": {
+   "bioregion": 13,
+   "year": 2025,
+   "n_good": 2321,
+   "n_stable": 1076,
+   "n_conv": 292,
+   "n_crop": 74,
+   "n_adj": 2000,
+   "n_niaps_core": 7,
+   "terms": [
+    "conv",
+    "adj"
+   ],
+   "skip_reason": ""
+  },
+  "15": {
+   "bioregion": 15,
+   "year": 2025,
+   "n_good": 3218,
+   "n_stable": 536,
+   "n_conv": 9001,
+   "n_crop": 2946,
+   "n_adj": 2000,
+   "n_niaps_core": 773,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": ""
+  },
+  "20": {
+   "bioregion": 20,
+   "year": 2025,
+   "n_good": 4165,
+   "n_stable": 1807,
+   "n_conv": 1356,
+   "n_crop": 819,
+   "n_adj": 2000,
+   "n_niaps_core": 323,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": ""
+  },
+  "23": {
+   "bioregion": 23,
+   "year": 2025,
+   "n_good": 12969,
+   "n_stable": 1188,
+   "n_conv": 6168,
+   "n_crop": 5693,
+   "n_adj": 2000,
+   "n_niaps_core": 648,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": ""
+  },
+  "28": {
+   "bioregion": 28,
+   "year": 2025,
+   "n_good": 7555,
+   "n_stable": 603,
+   "n_conv": 918,
+   "n_crop": 869,
+   "n_adj": 2000,
+   "n_niaps_core": 304,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": "expected stable naturals < 500"
+  },
+  "29": {
+   "bioregion": 29,
+   "year": 2025,
+   "n_good": 2356,
+   "n_stable": 282,
+   "n_conv": 10549,
+   "n_crop": 5212,
+   "n_adj": 2000,
+   "n_niaps_core": 422,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": "expected stable naturals < 500"
+  },
+  "30": {
+   "bioregion": 30,
+   "year": 2025,
+   "n_good": 2920,
+   "n_stable": 508,
+   "n_conv": 7143,
+   "n_crop": 3486,
+   "n_adj": 2000,
+   "n_niaps_core": 1105,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": "TWCV effective sample size < 0.3"
+  },
+  "31": {
+   "bioregion": 31,
+   "year": 2025,
+   "n_good": 8052,
+   "n_stable": 1365,
+   "n_conv": 260,
+   "n_crop": 215,
+   "n_adj": 2000,
+   "n_niaps_core": 28,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": ""
+  },
+  "39": {
+   "bioregion": 39,
+   "year": 2025,
+   "n_good": 4910,
+   "n_stable": 822,
+   "n_conv": 642,
+   "n_crop": 584,
+   "n_adj": 2000,
+   "n_niaps_core": 1,
+   "terms": [
+    "conv",
+    "adj"
+   ],
+   "skip_reason": ""
+  },
+  "40": {
+   "bioregion": 40,
+   "year": 2025,
+   "n_good": 2488,
+   "n_stable": 950,
+   "n_conv": 390,
+   "n_crop": 347,
+   "n_adj": 2000,
+   "n_niaps_core": 18,
+   "terms": [
+    "conv",
+    "adj"
+   ],
+   "skip_reason": ""
+  },
+  "63": {
+   "bioregion": 63,
+   "year": 2025,
+   "n_good": 28622,
+   "n_stable": 3620,
+   "n_conv": 415,
+   "n_crop": 185,
+   "n_adj": 2000,
+   "n_niaps_core": 379,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": ""
+  },
+  "64": {
+   "bioregion": 64,
+   "year": 2025,
+   "n_good": 16216,
+   "n_stable": 9216,
+   "n_conv": 876,
+   "n_crop": 784,
+   "n_adj": 2000,
+   "n_niaps_core": 142,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": ""
+  },
+  "67": {
+   "bioregion": 67,
+   "year": 2025,
+   "n_good": 10697,
+   "n_stable": 4065,
+   "n_conv": 964,
+   "n_crop": 799,
+   "n_adj": 2000,
+   "n_niaps_core": 28,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": ""
+  },
+  "68": {
+   "bioregion": 68,
+   "year": 2025,
+   "n_good": 6826,
+   "n_stable": 2557,
+   "n_conv": 660,
+   "n_crop": 641,
+   "n_adj": 2000,
+   "n_niaps_core": 20,
+   "terms": [
+    "conv",
+    "adj"
+   ],
+   "skip_reason": ""
+  },
+  "69": {
+   "bioregion": 69,
+   "year": 2025,
+   "n_good": 2819,
+   "n_stable": 1134,
+   "n_conv": 2082,
+   "n_crop": 2043,
+   "n_adj": 2000,
+   "n_niaps_core": 22,
+   "terms": [
+    "conv",
+    "adj"
+   ],
+   "skip_reason": ""
+  },
+  "70": {
+   "bioregion": 70,
+   "year": 2025,
+   "n_good": 3103,
+   "n_stable": 970,
+   "n_conv": 4735,
+   "n_crop": 3485,
+   "n_adj": 2000,
+   "n_niaps_core": 307,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": ""
+  },
+  "71": {
+   "bioregion": 71,
+   "year": 2025,
+   "n_good": 7387,
+   "n_stable": 4513,
+   "n_conv": 631,
+   "n_crop": 597,
+   "n_adj": 2000,
+   "n_niaps_core": 6,
+   "terms": [
+    "conv",
+    "adj"
+   ],
+   "skip_reason": ""
+  },
+  "72": {
+   "bioregion": 72,
+   "year": 2025,
+   "n_good": 2010,
+   "n_stable": 924,
+   "n_conv": 933,
+   "n_crop": 895,
+   "n_adj": 2000,
+   "n_niaps_core": 145,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": ""
+  },
+  "73": {
+   "bioregion": 73,
+   "year": 2025,
+   "n_good": 2581,
+   "n_stable": 1259,
+   "n_conv": 1538,
+   "n_crop": 1457,
+   "n_adj": 909,
+   "n_niaps_core": 658,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": ""
+  },
+  "74": {
+   "bioregion": 74,
+   "year": 2025,
+   "n_good": 2376,
+   "n_stable": 446,
+   "n_conv": 2501,
+   "n_crop": 1855,
+   "n_adj": 2000,
+   "n_niaps_core": 421,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": "expected stable naturals < 500"
+  },
+  "76": {
+   "bioregion": 76,
+   "year": 2025,
+   "n_good": 2095,
+   "n_stable": 542,
+   "n_conv": 23218,
+   "n_crop": 21780,
+   "n_adj": 2000,
+   "n_niaps_core": 175,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": ""
+  },
+  "77": {
+   "bioregion": 77,
+   "year": 2025,
+   "n_good": 1498,
+   "n_stable": 565,
+   "n_conv": 13614,
+   "n_crop": 13280,
+   "n_adj": 2000,
+   "n_niaps_core": 86,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": ""
+  },
+  "80": {
+   "bioregion": 80,
+   "year": 2025,
+   "n_good": 4020,
+   "n_stable": 1905,
+   "n_conv": 456,
+   "n_crop": 450,
+   "n_adj": 2000,
+   "n_niaps_core": 36,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": ""
+  },
+  "81": {
+   "bioregion": 81,
+   "year": 2025,
+   "n_good": 861,
+   "n_stable": 641,
+   "n_conv": 1366,
+   "n_crop": 1024,
+   "n_adj": 1892,
+   "n_niaps_core": 69,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": ""
+  },
+  "82": {
+   "bioregion": 82,
+   "year": 2025,
+   "n_good": 1465,
+   "n_stable": 645,
+   "n_conv": 515,
+   "n_crop": 57,
+   "n_adj": 2000,
+   "n_niaps_core": 634,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": "gate: too few cropland and/or abandoned points"
+  },
+  "86": {
+   "bioregion": 86,
+   "year": 2025,
+   "n_good": 1004,
+   "n_stable": 402,
+   "n_conv": 2129,
+   "n_crop": 1752,
+   "n_adj": 2000,
+   "n_niaps_core": 23,
+   "terms": [
+    "conv",
+    "adj"
+   ],
+   "skip_reason": "TWCV effective sample size < 0.3"
+  },
+  "87": {
+   "bioregion": 87,
+   "year": 2025,
+   "n_good": 5410,
+   "n_stable": 658,
+   "n_conv": 854,
+   "n_crop": 597,
+   "n_adj": 2000,
+   "n_niaps_core": 0,
+   "terms": [
+    "conv",
+    "adj"
+   ],
+   "skip_reason": ""
+  },
+  "88": {
+   "bioregion": 88,
+   "year": 2025,
+   "n_good": 2525,
+   "n_stable": 291,
+   "n_conv": 51,
+   "n_crop": 49,
+   "n_adj": 2000,
+   "n_niaps_core": 123,
+   "terms": [
+    "conv",
+    "adj",
+    "niaps"
+   ],
+   "skip_reason": "gate: too few cropland and/or abandoned points"
+  }
+ },
+ "no_model": {
+  "5": "too few naturals (63) or cropland (0) points",
+  "17": "too few naturals (358) or cropland (36) points",
+  "18": "too few naturals (7853) or cropland (6) points",
+  "32": "too few naturals (159) or cropland (0) points",
+  "33": "too few naturals (1118) or cropland (4) points",
+  "38": "too few naturals (16474) or cropland (15) points",
+  "65": "too few naturals (4692) or cropland (16) points"
+ }
+}

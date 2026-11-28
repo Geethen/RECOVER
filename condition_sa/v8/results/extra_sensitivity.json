@@ -1,0 +1,72 @@
+{
+ "deployed": {
+  "all": {
+   "good": 0.2039,
+   "indistinguishable": 0.2176,
+   "poor": 0.5785,
+   "area_kha": 3216.0
+  },
+  "positive-trend land": {
+   "good": 0.2522,
+   "indistinguishable": 0.2664,
+   "poor": 0.4814,
+   "area_kha": 477.3
+  }
+ },
+ "no adjacent-bioregion pool": {
+  "all": {
+   "good": 0.1792,
+   "indistinguishable": 0.2127,
+   "poor": 0.6081,
+   "area_kha": 3216.0
+  },
+  "positive-trend land": {
+   "good": 0.2185,
+   "indistinguishable": 0.267,
+   "poor": 0.5145,
+   "area_kha": 477.3
+  }
+ },
+ "stability cut at 1% of cropland": {
+  "all": {
+   "good": 0.1645,
+   "indistinguishable": 0.1964,
+   "poor": 0.6391,
+   "area_kha": 2913.9
+  },
+  "positive-trend land": {
+   "good": 0.2134,
+   "indistinguishable": 0.2409,
+   "poor": 0.5457,
+   "area_kha": 411.8
+  }
+ },
+ "stability cut at 2% of cropland": {
+  "all": {
+   "good": 0.1585,
+   "indistinguishable": 0.1965,
+   "poor": 0.645,
+   "area_kha": 3196.2
+  },
+  "positive-trend land": {
+   "good": 0.1995,
+   "indistinguishable": 0.2536,
+   "poor": 0.547,
+   "area_kha": 474.5
+  }
+ },
+ "invaded points allowed as references": {
+  "all": {
+   "good": 0.2057,
+   "indistinguishable": 0.2201,
+   "poor": 0.5741,
+   "area_kha": 3216.0
+  },
+  "positive-trend land": {
+   "good": 0.2587,
+   "indistinguishable": 0.2718,
+   "poor": 0.4696,
+   "area_kha": 477.3
+  }
+ }
+}

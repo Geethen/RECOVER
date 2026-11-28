@@ -1,0 +1,58 @@
+{
+ "stable, with rule": {
+  "positive-trend land": {
+   "good": 0.2522,
+   "indistinguishable": 0.2664,
+   "poor": 0.4814,
+   "area_kha": 477.3
+  },
+  "no trend": {
+   "good": 0.2019,
+   "indistinguishable": 0.2057,
+   "poor": 0.5924,
+   "area_kha": 2104.1
+  }
+ },
+ "stable, no rule": {
+  "positive-trend land": {
+   "good": 0.2541,
+   "indistinguishable": 0.2596,
+   "poor": 0.4863,
+   "area_kha": 477.3
+  },
+  "no trend": {
+   "good": 0.228,
+   "indistinguishable": 0.1976,
+   "poor": 0.5744,
+   "area_kha": 2104.1
+  }
+ },
+ "all untransformed, with rule": {
+  "positive-trend land": {
+   "good": 0.3323,
+   "indistinguishable": 0.288,
+   "poor": 0.3797,
+   "area_kha": 477.3
+  },
+  "no trend": {
+   "good": 0.3243,
+   "indistinguishable": 0.2686,
+   "poor": 0.4071,
+   "area_kha": 2104.1
+  }
+ },
+ "all untransformed, no rule": {
+  "positive-trend land": {
+   "good": 0.3784,
+   "indistinguishable": 0.3058,
+   "poor": 0.3158,
+   "area_kha": 477.3
+  },
+  "no trend": {
+   "good": 0.3841,
+   "indistinguishable": 0.27,
+   "poor": 0.3459,
+   "area_kha": 2104.1
+  }
+ }
+}

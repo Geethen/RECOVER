@@ -1,0 +1,1409 @@
+{
+ "n_cells": 169036,
+ "biomes": {
+  "Albany Thicket": {
+   "n_cells": 3084,
+   "near_natural_share": 0.0611,
+   "spearman": {
+    "nat_2km": 0.09,
+    "map_mm": -0.303,
+    "mat_c": 0.068,
+    "fire_n": -0.081,
+    "slope_deg": 0.244
+   },
+   "quintiles": {
+    "nat_2km": [
+     {
+      "mid": 0.431,
+      "nn_share": 0.0452
+     },
+     {
+      "mid": 0.59,
+      "nn_share": 0.0523
+     },
+     {
+      "mid": 0.701,
+      "nn_share": 0.0579
+     },
+     {
+      "mid": 0.816,
+      "nn_share": 0.0706
+     },
+     {
+      "mid": 0.942,
+      "nn_share": 0.1047
+     }
+    ],
+    "map_mm": [
+     {
+      "mid": 454.0,
+      "nn_share": 0.1413
+     },
+     {
+      "mid": 543.0,
+      "nn_share": 0.0536
+     },
+     {
+      "mid": 587.0,
+      "nn_share": 0.0871
+     },
+     {
+      "mid": 616.0,
+      "nn_share": 0.0282
+     },
+     {
+      "mid": 700.0,
+      "nn_share": 0.0084
+     }
+    ],
+    "mat_c": [
+     {
+      "mid": 16.9,
+      "nn_share": 0.1015
+     },
+     {
+      "mid": 17.5,
+      "nn_share": 0.0383
+     },
+     {
+      "mid": 17.8,
+      "nn_share": 0.0357
+     },
+     {
+      "mid": 18.1,
+      "nn_share": 0.0618
+     },
+     {
+      "mid": 18.4,
+      "nn_share": 0.0723
+     }
+    ],
+    "fire_n": [
+     {
+      "mid": 0.0,
+      "nn_share": 0.1493
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.0353
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.038
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.0706
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.0167
+     }
+    ],
+    "slope_deg": [
+     {
+      "mid": 2.743,
+      "nn_share": 0.051
+     },
+     {
+      "mid": 4.563,
+      "nn_share": 0.0314
+     },
+     {
+      "mid": 6.004,
+      "nn_share": 0.0447
+     },
+     {
+      "mid": 7.707,
+      "nn_share": 0.0713
+     },
+     {
+      "mid": 10.878,
+      "nn_share": 0.1204
+     }
+    ]
+   },
+   "glm_odds_ratio_per_sd": {
+    "nat_2km": {
+     "or": 0.93,
+     "lo": 0.665,
+     "hi": 1.453,
+     "sd": 0.188
+    },
+    "map_mm": {
+     "or": 0.348,
+     "lo": 0.259,
+     "hi": 0.421,
+     "sd": 109.145
+    },
+    "mat_c": {
+     "or": 0.92,
+     "lo": 0.577,
+     "hi": 1.508,
+     "sd": 0.728
+    },
+    "fire_n": {
+     "or": 0.854,
+     "lo": 0.681,
+     "hi": 1.062,
+     "sd": 0.533
+    },
+    "slope_deg": {
+     "or": 1.814,
+     "lo": 1.479,
+     "hi": 2.164,
+     "sd": 3.307
+    }
+   },
+   "n_blocks": 44
+  },
+  "Azonal": {
+   "n_cells": 2418,
+   "near_natural_share": 0.2598,
+   "spearman": {
+    "nat_2km": 0.307,
+    "map_mm": -0.468,
+    "mat_c": 0.226,
+    "fire_n": -0.143,
+    "slope_deg": -0.053
+   },
+   "quintiles": {
+    "nat_2km": [
+     {
+      "mid": 0.383,
+      "nn_share": 0.1256
+     },
+     {
+      "mid": 0.644,
+      "nn_share": 0.2399
+     },
+     {
+      "mid": 0.822,
+      "nn_share": 0.285
+     },
+     {
+      "mid": 0.909,
+      "nn_share": 0.3294
+     },
+     {
+      "mid": 0.963,
+      "nn_share": 0.3297
+     }
+    ],
+    "map_mm": [
+     {
+      "mid": 151.5,
+      "nn_share": 0.4602
+     },
+     {
+      "mid": 174.0,
+      "nn_share": 0.2826
+     },
+     {
+      "mid": 236.0,
+      "nn_share": 0.2787
+     },
+     {
+      "mid": 406.0,
+      "nn_share": 0.0586
+     },
+     {
+      "mid": 552.0,
+      "nn_share": 0.0551
+     }
+    ],
+    "mat_c": [
+     {
+      "mid": 16.0,
+      "nn_share": 0.1559
+     },
+     {
+      "mid": 16.9,
+      "nn_share": 0.1481
+     },
+     {
+      "mid": 17.6,
+      "nn_share": 0.3023
+     },
+     {
+      "mid": 18.4,
+      "nn_share": 0.2952
+     },
+     {
+      "mid": 19.4,
+      "nn_share": 0.3911
+     }
+    ],
+    "fire_n": [
+     {
+      "mid": 0.0,
+      "nn_share": 0.5305
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.2992
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.2126
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.0466
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.0843
+     }
+    ],
+    "slope_deg": [
+     {
+      "mid": 0.99,
+      "nn_share": 0.2864
+     },
+     {
+      "mid": 1.279,
+      "nn_share": 0.3254
+     },
+     {
+      "mid": 1.567,
+      "nn_share": 0.2147
+     },
+     {
+      "mid": 2.056,
+      "nn_share": 0.1835
+     },
+     {
+      "mid": 4.525,
+      "nn_share": 0.2595
+     }
+    ]
+   },
+   "glm_odds_ratio_per_sd": {
+    "nat_2km": {
+     "or": 1.271,
+     "lo": 0.921,
+     "hi": 1.961,
+     "sd": 0.23
+    },
+    "map_mm": {
+     "or": 0.405,
+     "lo": 0.26,
+     "hi": 0.633,
+     "sd": 183.188
+    },
+    "mat_c": {
+     "or": 1.471,
+     "lo": 1.098,
+     "hi": 2.088,
+     "sd": 1.538
+    },
+    "fire_n": {
+     "or": 0.923,
+     "lo": 0.579,
+     "hi": 1.231,
+     "sd": 0.552
+    },
+    "slope_deg": {
+     "or": 1.06,
+     "lo": 0.754,
+     "hi": 1.336,
+     "sd": 2.101
+    }
+   },
+   "n_blocks": 154
+  },
+  "Forest": {
+   "n_cells": 497,
+   "near_natural_share": 0.6416,
+   "spearman": {
+    "nat_2km": 0.239,
+    "map_mm": -0.056,
+    "mat_c": -0.343,
+    "fire_n": -0.019,
+    "slope_deg": 0.355
+   },
+   "quintiles": {
+    "nat_2km": [
+     {
+      "mid": 0.137,
+      "nn_share": 0.499
+     },
+     {
+      "mid": 0.323,
+      "nn_share": 0.5505
+     },
+     {
+      "mid": 0.468,
+      "nn_share": 0.7346
+     },
+     {
+      "mid": 0.592,
+      "nn_share": 0.7327
+     },
+     {
+      "mid": 0.758,
+      "nn_share": 0.639
+     }
+    ],
+    "map_mm": [
+     {
+      "mid": 714.5,
+      "nn_share": 0.646
+     },
+     {
+      "mid": 841.0,
+      "nn_share": 0.8291
+     },
+     {
+      "mid": 922.0,
+      "nn_share": 0.5741
+     },
+     {
+      "mid": 1012.0,
+      "nn_share": 0.5192
+     },
+     {
+      "mid": 1081.0,
+      "nn_share": 0.5245
+     }
+    ],
+    "mat_c": [
+     {
+      "mid": 14.7,
+      "nn_share": 0.8484
+     },
+     {
+      "mid": 16.4,
+      "nn_share": 0.7178
+     },
+     {
+      "mid": 18.1,
+      "nn_share": 0.5423
+     },
+     {
+      "mid": 19.2,
+      "nn_share": 0.4777
+     },
+     {
+      "mid": 20.55,
+      "nn_share": 0.4265
+     }
+    ],
+    "fire_n": [
+     {
+      "mid": 0.0,
+      "nn_share": 0.7451
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.768
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.4561
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.6105
+     },
+     {
+      "mid": 2.0,
+      "nn_share": 0.635
+     }
+    ],
+    "slope_deg": [
+     {
+      "mid": 4.587,
+      "nn_share": 0.447
+     },
+     {
+      "mid": 8.218,
+      "nn_share": 0.5851
+     },
+     {
+      "mid": 10.49,
+      "nn_share": 0.5972
+     },
+     {
+      "mid": 14.023,
+      "nn_share": 0.608
+     },
+     {
+      "mid": 19.031,
+      "nn_share": 0.8192
+     }
+    ]
+   },
+   "glm_odds_ratio_per_sd": {
+    "nat_2km": {
+     "or": 1.038,
+     "lo": 0.775,
+     "hi": 1.363,
+     "sd": 0.226
+    },
+    "map_mm": {
+     "or": 1.084,
+     "lo": 0.794,
+     "hi": 1.592,
+     "sd": 149.619
+    },
+    "mat_c": {
+     "or": 0.511,
+     "lo": 0.366,
+     "hi": 0.758,
+     "sd": 2.248
+    },
+    "fire_n": {
+     "or": 0.987,
+     "lo": 0.668,
+     "hi": 1.172,
+     "sd": 1.864
+    },
+    "slope_deg": {
+     "or": 1.184,
+     "lo": 0.954,
+     "hi": 1.549,
+     "sd": 5.678
+    }
+   },
+   "n_blocks": 56
+  },
+  "Fynbos": {
+   "n_cells": 10766,
+   "near_natural_share": 0.26,
+   "spearman": {
+    "nat_2km": 0.286,
+    "map_mm": -0.074,
+    "mat_c": -0.128,
+    "fire_n": 0.041,
+    "slope_deg": 0.262
+   },
+   "quintiles": {
+    "nat_2km": [
+     {
+      "mid": 0.135,
+      "nn_share": 0.1885
+     },
+     {
+      "mid": 0.327,
+      "nn_share": 0.239
+     },
+     {
+      "mid": 0.511,
+      "nn_share": 0.2764
+     },
+     {
+      "mid": 0.695,
+      "nn_share": 0.2831
+     },
+     {
+      "mid": 0.876,
+      "nn_share": 0.3211
+     }
+    ],
+    "map_mm": [
+     {
+      "mid": 244.0,
+      "nn_share": 0.3101
+     },
+     {
+      "mid": 310.0,
+      "nn_share": 0.2516
+     },
+     {
+      "mid": 435.0,
+      "nn_share": 0.2702
+     },
+     {
+      "mid": 521.0,
+      "nn_share": 0.2381
+     },
+     {
+      "mid": 752.0,
+      "nn_share": 0.2089
+     }
+    ],
+    "mat_c": [
+     {
+      "mid": 14.2,
+      "nn_share": 0.2534
+     },
+     {
+      "mid": 15.9,
+      "nn_share": 0.2451
+     },
+     {
+      "mid": 16.7,
+      "nn_share": 0.2217
+     },
+     {
+      "mid": 17.3,
+      "nn_share": 0.3226
+     },
+     {
+      "mid": 17.9,
+      "nn_share": 0.2547
+     }
+    ],
+    "fire_n": [
+     {
+      "mid": 0.0,
+      "nn_share": 0.3264
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.1663
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.2864
+     },
+     {
+      "mid": 1.0,
+      "nn_share": 0.2158
+     },
+     {
+      "mid": 1.0,
+      "nn_share": 0.2724
+     }
+    ],
+    "slope_deg": [
+     {
+      "mid": 1.42,
+      "nn_share": 0.2682
+     },
+     {
+      "mid": 2.437,
+      "nn_share": 0.1658
+     },
+     {
+      "mid": 4.079,
+      "nn_share": 0.2053
+     },
+     {
+      "mid": 6.517,
+      "nn_share": 0.2815
+     },
+     {
+      "mid": 11.285,
+      "nn_share": 0.4022
+     }
+    ]
+   },
+   "glm_odds_ratio_per_sd": {
+    "nat_2km": {
+     "or": 1.122,
+     "lo": 0.925,
+     "hi": 1.348,
+     "sd": 0.268
+    },
+    "map_mm": {
+     "or": 0.772,
+     "lo": 0.631,
+     "hi": 0.977,
+     "sd": 189.085
+    },
+    "mat_c": {
+     "or": 1.141,
+     "lo": 0.985,
+     "hi": 1.376,
+     "sd": 1.461
+    },
+    "fire_n": {
+     "or": 0.912,
+     "lo": 0.805,
+     "hi": 1.012,
+     "sd": 0.815
+    },
+    "slope_deg": {
+     "or": 1.621,
+     "lo": 1.335,
+     "hi": 1.869,
+     "sd": 4.28
+    }
+   },
+   "n_blocks": 79
+  },
+  "Grassland": {
+   "n_cells": 89895,
+   "near_natural_share": 0.2023,
+   "spearman": {
+    "nat_2km": 0.175,
+    "map_mm": 0.496,
+    "mat_c": -0.002,
+    "fire_n": 0.211,
+    "slope_deg": 0.575
+   },
+   "quintiles": {
+    "nat_2km": [
+     {
+      "mid": 0.18,
+      "nn_share": 0.1543
+     },
+     {
+      "mid": 0.341,
+      "nn_share": 0.177
+     },
+     {
+      "mid": 0.482,
+      "nn_share": 0.1935
+     },
+     {
+      "mid": 0.632,
+      "nn_share": 0.2103
+     },
+     {
+      "mid": 0.823,
+      "nn_share": 0.286
+     }
+    ],
+    "map_mm": [
+     {
+      "mid": 575.0,
+      "nn_share": 0.1081
+     },
+     {
+      "mid": 679.0,
+      "nn_share": 0.0622
+     },
+     {
+      "mid": 721.0,
+      "nn_share": 0.1058
+     },
+     {
+      "mid": 789.0,
+      "nn_share": 0.2915
+     },
+     {
+      "mid": 894.0,
+      "nn_share": 0.4154
+     }
+    ],
+    "mat_c": [
+     {
+      "mid": 14.0,
+      "nn_share": 0.2297
+     },
+     {
+      "mid": 15.0,
+      "nn_share": 0.1933
+     },
+     {
+      "mid": 15.7,
+      "nn_share": 0.1906
+     },
+     {
+      "mid": 16.6,
+      "nn_share": 0.197
+     },
+     {
+      "mid": 17.5,
+      "nn_share": 0.2029
+     }
+    ],
+    "fire_n": [
+     {
+      "mid": 0.0,
+      "nn_share": 0.1014
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.2106
+     },
+     {
+      "mid": 1.0,
+      "nn_share": 0.1739
+     },
+     {
+      "mid": 2.0,
+      "nn_share": 0.1998
+     },
+     {
+      "mid": 6.0,
+      "nn_share": 0.3159
+     }
+    ],
+    "slope_deg": [
+     {
+      "mid": 1.243,
+      "nn_share": 0.0241
+     },
+     {
+      "mid": 1.885,
+      "nn_share": 0.0816
+     },
+     {
+      "mid": 2.806,
+      "nn_share": 0.1655
+     },
+     {
+      "mid": 4.897,
+      "nn_share": 0.2944
+     },
+     {
+      "mid": 10.379,
+      "nn_share": 0.4155
+     }
+    ]
+   },
+   "glm_odds_ratio_per_sd": {
+    "nat_2km": {
+     "or": 1.234,
+     "lo": 1.084,
+     "hi": 1.408,
+     "sd": 0.235
+    },
+    "map_mm": {
+     "or": 1.429,
+     "lo": 1.219,
+     "hi": 1.775,
+     "sd": 125.148
+    },
+    "mat_c": {
+     "or": 0.88,
+     "lo": 0.76,
+     "hi": 1.029,
+     "sd": 1.379
+    },
+    "fire_n": {
+     "or": 1.239,
+     "lo": 1.132,
+     "hi": 1.354,
+     "sd": 2.801
+    },
+    "slope_deg": {
+     "or": 1.61,
+     "lo": 1.405,
+     "hi": 1.864,
+     "sd": 3.956
+    }
+   },
+   "n_blocks": 211
+  },
+  "Indian Ocean Coastal Belt": {
+   "n_cells": 3387,
+   "near_natural_share": 0.1309,
+   "spearman": {
+    "nat_2km": 0.089,
+    "map_mm": 0.062,
+    "mat_c": 0.179,
+    "fire_n": 0.162,
+    "slope_deg": -0.5
+   },
+   "quintiles": {
+    "nat_2km": [
+     {
+      "mid": 0.069,
+      "nn_share": 0.0722
+     },
+     {
+      "mid": 0.205,
+      "nn_share": 0.1029
+     },
+     {
+      "mid": 0.349,
+      "nn_share": 0.139
+     },
+     {
+      "mid": 0.495,
+      "nn_share": 0.1341
+     },
+     {
+      "mid": 0.672,
+      "nn_share": 0.2449
+     }
+    ],
+    "map_mm": [
+     {
+      "mid": 931.5,
+      "nn_share": 0.296
+     },
+     {
+      "mid": 999.0,
+      "nn_share": 0.0217
+     },
+     {
+      "mid": 1041.0,
+      "nn_share": 0.0472
+     },
+     {
+      "mid": 1077.0,
+      "nn_share": 0.0779
+     },
+     {
+      "mid": 1127.0,
+      "nn_share": 0.2744
+     }
+    ],
+    "mat_c": [
+     {
+      "mid": 17.9,
+      "nn_share": 0.1614
+     },
+     {
+      "mid": 18.8,
+      "nn_share": 0.1044
+     },
+     {
+      "mid": 19.4,
+      "nn_share": 0.1013
+     },
+     {
+      "mid": 20.0,
+      "nn_share": 0.046
+     },
+     {
+      "mid": 21.6,
+      "nn_share": 0.3631
+     }
+    ],
+    "fire_n": [
+     {
+      "mid": 0.0,
+      "nn_share": 0.1296
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.0562
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.136
+     },
+     {
+      "mid": 1.0,
+      "nn_share": 0.1246
+     },
+     {
+      "mid": 3.0,
+      "nn_share": 0.2315
+     }
+    ],
+    "slope_deg": [
+     {
+      "mid": 2.681,
+      "nn_share": 0.4626
+     },
+     {
+      "mid": 6.331,
+      "nn_share": 0.21
+     },
+     {
+      "mid": 8.944,
+      "nn_share": 0.0714
+     },
+     {
+      "mid": 11.43,
+      "nn_share": 0.0298
+     },
+     {
+      "mid": 14.887,
+      "nn_share": 0.0441
+     }
+    ]
+   },
+   "glm_odds_ratio_per_sd": {
+    "nat_2km": {
+     "or": 1.435,
+     "lo": 0.903,
+     "hi": 1.653,
+     "sd": 0.226
+    },
+    "map_mm": {
+     "or": 1.492,
+     "lo": 0.602,
+     "hi": 3.13,
+     "sd": 73.927
+    },
+    "mat_c": {
+     "or": 1.553,
+     "lo": 1.085,
+     "hi": 3.105,
+     "sd": 1.289
+    },
+    "fire_n": {
+     "or": 1.304,
+     "lo": 1.124,
+     "hi": 1.757,
+     "sd": 1.628
+    },
+    "slope_deg": {
+     "or": 0.289,
+     "lo": 0.222,
+     "hi": 0.567,
+     "sd": 4.49
+    }
+   },
+   "n_blocks": 25
+  },
+  "Nama-Karoo": {
+   "n_cells": 5634,
+   "near_natural_share": 0.2818,
+   "spearman": {
+    "nat_2km": 0.239,
+    "map_mm": -0.349,
+    "mat_c": -0.348,
+    "fire_n": -0.104,
+    "slope_deg": 0.165
+   },
+   "quintiles": {
+    "nat_2km": [
+     {
+      "mid": 0.647,
+      "nn_share": 0.2498
+     },
+     {
+      "mid": 0.884,
+      "nn_share": 0.2837
+     },
+     {
+      "mid": 0.937,
+      "nn_share": 0.2791
+     },
+     {
+      "mid": 0.963,
+      "nn_share": 0.314
+     },
+     {
+      "mid": 0.981,
+      "nn_share": 0.319
+     }
+    ],
+    "map_mm": [
+     {
+      "mid": 190.0,
+      "nn_share": 0.2459
+     },
+     {
+      "mid": 251.0,
+      "nn_share": 0.4533
+     },
+     {
+      "mid": 353.0,
+      "nn_share": 0.4512
+     },
+     {
+      "mid": 412.0,
+      "nn_share": 0.2112
+     },
+     {
+      "mid": 454.0,
+      "nn_share": 0.0489
+     }
+    ],
+    "mat_c": [
+     {
+      "mid": 13.8,
+      "nn_share": 0.5084
+     },
+     {
+      "mid": 14.9,
+      "nn_share": 0.3033
+     },
+     {
+      "mid": 15.8,
+      "nn_share": 0.3276
+     },
+     {
+      "mid": 17.0,
+      "nn_share": 0.171
+     },
+     {
+      "mid": 17.9,
+      "nn_share": 0.0883
+     }
+    ],
+    "fire_n": [
+     {
+      "mid": 0.0,
+      "nn_share": 0.2501
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.4554
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.4688
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.0748
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.1419
+     }
+    ],
+    "slope_deg": [
+     {
+      "mid": 1.035,
+      "nn_share": 0.1996
+     },
+     {
+      "mid": 1.286,
+      "nn_share": 0.2708
+     },
+     {
+      "mid": 1.552,
+      "nn_share": 0.3087
+     },
+     {
+      "mid": 2.04,
+      "nn_share": 0.2565
+     },
+     {
+      "mid": 3.578,
+      "nn_share": 0.4124
+     }
+    ]
+   },
+   "glm_odds_ratio_per_sd": {
+    "nat_2km": {
+     "or": 0.768,
+     "lo": 0.618,
+     "hi": 1.086,
+     "sd": 0.166
+    },
+    "map_mm": {
+     "or": 0.281,
+     "lo": 0.221,
+     "hi": 0.373,
+     "sd": 101.638
+    },
+    "mat_c": {
+     "or": 0.248,
+     "lo": 0.186,
+     "hi": 0.353,
+     "sd": 1.638
+    },
+    "fire_n": {
+     "or": 0.813,
+     "lo": 0.699,
+     "hi": 0.954,
+     "sd": 0.42
+    },
+    "slope_deg": {
+     "or": 1.2,
+     "lo": 1.013,
+     "hi": 1.432,
+     "sd": 1.735
+    }
+   },
+   "n_blocks": 108
+  },
+  "Savanna": {
+   "n_cells": 49055,
+   "near_natural_share": 0.1754,
+   "spearman": {
+    "nat_2km": 0.313,
+    "map_mm": -0.341,
+    "mat_c": 0.11,
+    "fire_n": -0.174,
+    "slope_deg": -0.128
+   },
+   "quintiles": {
+    "nat_2km": [
+     {
+      "mid": 0.215,
+      "nn_share": 0.0915
+     },
+     {
+      "mid": 0.426,
+      "nn_share": 0.1288
+     },
+     {
+      "mid": 0.585,
+      "nn_share": 0.1548
+     },
+     {
+      "mid": 0.741,
+      "nn_share": 0.1847
+     },
+     {
+      "mid": 0.908,
+      "nn_share": 0.4025
+     }
+    ],
+    "map_mm": [
+     {
+      "mid": 451.0,
+      "nn_share": 0.4077
+     },
+     {
+      "mid": 546.0,
+      "nn_share": 0.1616
+     },
+     {
+      "mid": 622.0,
+      "nn_share": 0.1044
+     },
+     {
+      "mid": 692.0,
+      "nn_share": 0.1264
+     },
+     {
+      "mid": 855.0,
+      "nn_share": 0.106
+     }
+    ],
+    "mat_c": [
+     {
+      "mid": 17.1,
+      "nn_share": 0.1481
+     },
+     {
+      "mid": 18.4,
+      "nn_share": 0.1586
+     },
+     {
+      "mid": 19.2,
+      "nn_share": 0.1362
+     },
+     {
+      "mid": 19.9,
+      "nn_share": 0.2009
+     },
+     {
+      "mid": 21.6,
+      "nn_share": 0.243
+     }
+    ],
+    "fire_n": [
+     {
+      "mid": 0.0,
+      "nn_share": 0.3301
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.1528
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.1998
+     },
+     {
+      "mid": 1.0,
+      "nn_share": 0.1423
+     },
+     {
+      "mid": 3.0,
+      "nn_share": 0.0786
+     }
+    ],
+    "slope_deg": [
+     {
+      "mid": 0.972,
+      "nn_share": 0.1876
+     },
+     {
+      "mid": 1.308,
+      "nn_share": 0.2187
+     },
+     {
+      "mid": 1.858,
+      "nn_share": 0.1822
+     },
+     {
+      "mid": 3.132,
+      "nn_share": 0.125
+     },
+     {
+      "mid": 7.663,
+      "nn_share": 0.148
+     }
+    ]
+   },
+   "glm_odds_ratio_per_sd": {
+    "nat_2km": {
+     "or": 1.755,
+     "lo": 1.51,
+     "hi": 2.077,
+     "sd": 0.252
+    },
+    "map_mm": {
+     "or": 0.524,
+     "lo": 0.37,
+     "hi": 0.71,
+     "sd": 163.055
+    },
+    "mat_c": {
+     "or": 1.392,
+     "lo": 1.086,
+     "hi": 1.766,
+     "sd": 1.628
+    },
+    "fire_n": {
+     "or": 0.642,
+     "lo": 0.515,
+     "hi": 0.762,
+     "sd": 2.18
+    },
+    "slope_deg": {
+     "or": 1.281,
+     "lo": 1.023,
+     "hi": 1.641,
+     "sd": 3.23
+    }
+   },
+   "n_blocks": 197
+  },
+  "Succulent Karoo": {
+   "n_cells": 4300,
+   "near_natural_share": 0.2123,
+   "spearman": {
+    "nat_2km": 0.276,
+    "map_mm": -0.19,
+    "mat_c": -0.221,
+    "fire_n": -0.0,
+    "slope_deg": 0.237
+   },
+   "quintiles": {
+    "nat_2km": [
+     {
+      "mid": 0.496,
+      "nn_share": 0.1042
+     },
+     {
+      "mid": 0.735,
+      "nn_share": 0.2136
+     },
+     {
+      "mid": 0.837,
+      "nn_share": 0.2609
+     },
+     {
+      "mid": 0.903,
+      "nn_share": 0.2886
+     },
+     {
+      "mid": 0.959,
+      "nn_share": 0.2675
+     }
+    ],
+    "map_mm": [
+     {
+      "mid": 149.5,
+      "nn_share": 0.3392
+     },
+     {
+      "mid": 173.0,
+      "nn_share": 0.2021
+     },
+     {
+      "mid": 191.0,
+      "nn_share": 0.2012
+     },
+     {
+      "mid": 216.0,
+      "nn_share": 0.1225
+     },
+     {
+      "mid": 281.5,
+      "nn_share": 0.1889
+     }
+    ],
+    "mat_c": [
+     {
+      "mid": 15.5,
+      "nn_share": 0.262
+     },
+     {
+      "mid": 16.6,
+      "nn_share": 0.2231
+     },
+     {
+      "mid": 17.2,
+      "nn_share": 0.2918
+     },
+     {
+      "mid": 17.6,
+      "nn_share": 0.1524
+     },
+     {
+      "mid": 18.2,
+      "nn_share": 0.1195
+     }
+    ],
+    "fire_n": [
+     {
+      "mid": 0.0,
+      "nn_share": 0.2608
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.2856
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.1076
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.2
+     },
+     {
+      "mid": 0.0,
+      "nn_share": 0.1871
+     }
+    ],
+    "slope_deg": [
+     {
+      "mid": 1.576,
+      "nn_share": 0.1715
+     },
+     {
+      "mid": 2.563,
+      "nn_share": 0.2366
+     },
+     {
+      "mid": 4.014,
+      "nn_share": 0.1863
+     },
+     {
+      "mid": 5.916,
+      "nn_share": 0.2032
+     },
+     {
+      "mid": 9.925,
+      "nn_share": 0.2897
+     }
+    ]
+   },
+   "glm_odds_ratio_per_sd": {
+    "nat_2km": {
+     "or": 1.576,
+     "lo": 1.239,
+     "hi": 2.013,
+     "sd": 0.201
+    },
+    "map_mm": {
+     "or": 0.692,
+     "lo": 0.428,
+     "hi": 1.001,
+     "sd": 74.522
+    },
+    "mat_c": {
+     "or": 0.807,
+     "lo": 0.59,
+     "hi": 0.981,
+     "sd": 1.222
+    },
+    "fire_n": {
+     "or": 0.922,
+     "lo": 0.859,
+     "hi": 0.97,
+     "sd": 0.102
+    },
+    "slope_deg": {
+     "or": 1.069,
+     "lo": 0.876,
+     "hi": 1.398,
+     "sd": 3.46
+    }
+   },
+   "n_blocks": 58
+  }
+ }
+}
