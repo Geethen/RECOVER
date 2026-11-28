@@ -112,6 +112,14 @@ the abandoned pixels in the paper's domain.
   editorconfig, actions pinned by commit, and secrets kept out of git (`.env`). It uses pixi in place of uv
   because the geospatial stack needs conda-forge GDAL.
 
+## Licence
+
+- Code: [MIT](LICENSE).
+- Map layers (`v8/results/gee_layers/*.tif`) and other derived data products: [CC BY 4.0](LICENSE-LAYERS).
+  Credit the authors and cite the article when you use them.
+- Input datasets keep their own licences (AlphaEarth Foundations embeddings, SANLC 2022, NIAPS, the national
+  vegetation map, and the GPP and vegetation-height products).
+
 ## Citation
 
 See `CITATION.cff`. The article reference will be added on publication.
@@ -126,4 +134,3 @@ See `CITATION.cff`. The article reference will be added on publication.
 - The expert thicket-condition points are not public. Without them the expert-agreement results (stage 4, the
   expert panel of the validation figure and Fig. S expert correlation) can only be compared with the committed
   reference JSON, not rerun. Every other stage runs from public data.
-- Licence: none chosen yet. Until one is added, the default copyright applies.
