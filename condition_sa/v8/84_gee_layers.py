@@ -300,6 +300,8 @@ def readme(summary, worst_share, n_pos_nan):
           "  --pyramiding_policy=MODE --nodata_value=0 gs://<bucket>/classes_2022.tif", "```", "",
           f"Check: class shares recomputed from `classes_2022` match `results/paper_hybrid.json` "
           f"(largest difference {worst_share:.4f}).", "",
+          "Licence: the layers are released under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/; "
+          "`LICENSE-LAYERS` in the repository root). Credit the authors and cite the article.", "",
           "Positive-trend land, as the manuscript reports it, is `trajectory_group` 1-3 on pixels with NIAPS = 0. "
           f"Groups 1-3 also hold {n_pos_nan:,} pixels outside the NIAPS raster (NIAPS = -1), which the manuscript's "
           "positive-trend total leaves out.", ""]

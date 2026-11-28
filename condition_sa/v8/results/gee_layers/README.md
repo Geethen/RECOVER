@@ -56,4 +56,6 @@ earthengine upload image --asset_id=projects/<p>/assets/recover/classes_2022 \
 
 Check: class shares recomputed from `classes_2022` match `results/paper_hybrid.json` (largest difference 0.0000).
 
+Licence: the layers are released under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/; `LICENSE-LAYERS` in the repository root). Credit the authors and cite the article.
+
 Positive-trend land, as the manuscript reports it, is `trajectory_group` 1-3 on pixels with NIAPS = 0. Groups 1-3 also hold 5,540 pixels outside the NIAPS raster (NIAPS = -1), which the manuscript's positive-trend total leaves out.
