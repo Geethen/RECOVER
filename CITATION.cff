@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this code or the layers, please cite the article and this repository."
+title: "RECOVER: condition and regeneration of abandoned cropland in South Africa"
+type: software
+authors:
+  - family-names: Singh
+    given-names: Geethen
+repository-code: "https://github.com/Geethen/RECOVER"
