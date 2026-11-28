@@ -1,0 +1,95 @@
+# One locked environment for the SA condition pipeline (pipeline/), the
+# national scale-up (national/) and the AlphaEarth loader they read through
+# (aef_loader_plus/). `pixi.lock` is committed: `pixi install` reproduces the
+# exact package set the published numbers were produced with.
+#
+#   pixi run test                      # unit tests (no network)
+#   pixi run lint                      # ruff
+#   pixi run step04 --workers 10 ...   # any pipeline step, args passed through
+#   pixi run -e gee step02e            # the Earth Engine steps need the gee env
+#
+# The Rust kernels keep their own workspace (pipeline/rust_kernels/pixi.toml):
+# their toolchain is Windows-specific (see its README) and nothing here needs it.
+[workspace]
+name = "condition-sa"
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64", "osx-arm64"]
+
+[dependencies]
+python = "3.12.*"
+# floors are the versions the 2026-09/10 runs used (.venv-aef on ~/.pixi/envs/geo)
+numpy = ">=2.5,<3"
+pandas = ">=3.0,<4"
+scipy = ">=1.18"
+pyarrow = ">=24"
+python-duckdb = ">=1.5"
+geopandas = ">=1.1"
+shapely = ">=2.1"
+pyogrio = ">=0.12"
+# conda-forge GDAL has the ZSTD codec and /vsicurl the AlphaEarth COGs need
+rasterio = ">=1.5"
+pyproj = ">=3.8"
+requests = "*"
+tqdm = ">=4.68"
+threadpoolctl = ">=3.6"
+numba = ">=0.66"
+scikit-learn = ">=1.9"
+# aef_loader_plus
+xarray = ">=2026.7"
+dask-core = ">=2026.8"
+zarr = ">=3.4"
+obstore = ">=0.11"
+odc-geo = ">=0.5.3"
+affine = ">=2.4"
+
+[pypi-dependencies]
+condition = { path = "pipeline", editable = true }
+aef-loader-plus = { path = "aef_loader_plus", editable = true }
+# CAST::knndm port (spatial CV folds). Local path for now; switch to a pinned
+# git dependency once the repo has a remote, before submission.
+knndm = { path = "../../../knndm", editable = true }
+
+[feature.dev.dependencies]
+pytest = ">=9"
+pytest-asyncio = ">=0.23"
+ruff = "*"
+
+[feature.gee.dependencies]
+earthengine-api = ">=1.7"
+
+[environments]
+default = { features = ["dev"], solve-group = "main" }
+gee = { features = ["dev", "gee"], solve-group = "main" }
+
+[tasks]
+test = { cmd = "python -m pytest -q -m 'not network and not slow'", cwd = "pipeline" }
+test-all = { cmd = "python -m pytest -q", cwd = "pipeline" }
+lint = { cmd = "ruff check pipeline/src pipeline/scripts pipeline/tests national" }
+step00 = "python pipeline/scripts/00_build_polygons.py"
+step01 = "python pipeline/scripts/01_plan_reads.py"
+step02 = "python pipeline/scripts/02_extract_embeddings.py"
+step02b = "python pipeline/scripts/02b_membership.py"
+step02c = "python pipeline/scripts/02c_plan_bad_pool.py"
+step02d = "python pipeline/scripts/02d_extract_bad_pool.py"
+step02e = "python pipeline/scripts/02e_hansen_reference.py"
+step03 = "python pipeline/scripts/03_trajectory.py"
+step03b = "python pipeline/scripts/03b_cv_folds.py"
+step04 = "python pipeline/scripts/04_condition.py"
+step05 = "python pipeline/scripts/05_validate.py"
+step06 = "python pipeline/scripts/06_rasterize.py"
+step07 = "python pipeline/scripts/07_package.py"
+step08 = "python pipeline/scripts/08_report_data.py"
+step09 = "python pipeline/scripts/09_check_gee_parity.py"
+national01 = "python national/01_build_points.py"
+national02 = "python national/02_score_national.py"
+national03 = "python national/03_summarise.py"
+national04 = "python national/04_extract_aef.py"
+
+# data/ and outputs/ are condition_sa/data and condition_sa/outputs, as in the
+# 2026-09 runs (CHANGES_SA.md). pixi expands variables in the host shell's
+# syntax, hence one entry per platform family.
+[target.win-64.activation.env]
+CONDITION_ROOT = "%PIXI_PROJECT_ROOT%"
+
+[target.unix.activation.env]
+CONDITION_ROOT = "$PIXI_PROJECT_ROOT"

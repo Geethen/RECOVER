@@ -1,0 +1,5 @@
+.pixi/
+target/
+python/condition_rs/*.dll
+__pycache__/
+.pytest_cache/

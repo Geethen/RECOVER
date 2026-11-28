@@ -1,0 +1,25 @@
+[workspace]
+name = "condition-rust-kernels"
+channels = ["conda-forge"]
+platforms = ["win-64"]
+
+# Why the toolchain looks like this (see README.md):
+# - no MSVC Build Tools and no admin, so we target x86_64-pc-windows-gnu;
+# - a Defender ASR rule blocks freshly built .exe files from starting, which
+#   rules out gcc, cargo build scripts and so PyO3/maturin. Freshly built .dll
+#   files do load, so the kernels are a dependency-free cdylib linked by
+#   rust-lld and called through ctypes.
+[dependencies]
+python = "3.12.*"
+numpy = ">=2"
+rust = ">=1.85"
+rust-std-x86_64-pc-windows-gnu = "*"
+# Only its mingw-w64 import libraries and libgcc/libgcc_eh are used (the linker
+# is rust-lld); its gcc.exe is itself blocked by the ASR rule.
+gcc_win-64 = ">=16.2.0,<17"
+pytest = ">=8"
+
+[tasks]
+build = { cmd = "cargo build --release && cp target/x86_64-pc-windows-gnu/release/condition_rs.dll python/condition_rs/condition_rs.dll" }
+test = { cmd = "python -m pytest -q tests", depends-on = ["build"] }
+bench = { cmd = "python tests/bench_topk.py", depends-on = ["build"] }

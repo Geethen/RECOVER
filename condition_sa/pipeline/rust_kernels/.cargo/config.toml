@@ -1,0 +1,16 @@
+# Link with the rust-lld that ships in the pixi `rust` package, in mingw mode,
+# against the import libraries from `gcc_win-64`. Paths are relative to this
+# crate (cargo resolves `linker` against the parent of .cargo/, and runs rustc
+# from the crate root). Run cargo through `pixi run` / `pixi shell`.
+[build]
+target = "x86_64-pc-windows-gnu"
+
+[target.x86_64-pc-windows-gnu]
+linker = ".pixi/envs/default/Library/lib/rustlib/x86_64-pc-windows-msvc/bin/gcc-ld/ld.lld.exe"
+rustflags = [
+    "-C", "linker-flavor=ld",
+    "-C", "link-self-contained=yes",
+    "-C", "link-arg=-mi386pep",
+    "-L", "native=.pixi/envs/default/Library/x86_64-w64-mingw32/sysroot/usr/lib",
+    "-L", "native=.pixi/envs/default/Library/lib/gcc/x86_64-w64-mingw32/16.2.0",
+]
