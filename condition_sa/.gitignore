@@ -33,3 +33,11 @@ _archive/
 compare/_run_*/
 compare/_rerun_*/
 *.prof
+
+# main branch: keep the trial logs of the deployed Bayesian-optimisation run
+!v8/bo/runs/nested_v3/*.jsonl
+
+# final map layers (large; published separately) and the locally built Rust kernel
+v8/results/gee_layers/*.tif
+v8/results/gee_layers/_tmp/
+*.dll
