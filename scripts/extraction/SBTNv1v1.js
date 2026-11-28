@@ -1,14 +1,14 @@
 ////  08/24/2024 Natural Lands Map
 // Mazur, E. et al. (2024) Natural Lands Map
-// World Resources Institute & Science Basted Targets Network 
+// World Resources Institute & Science Basted Targets Network
 
-/// Use this asset: 
+/// Use this asset:
 var naturalLands = ee.Image('WRI/SBTN/naturalLands/v1_1/2020');
 
 
-/// For Visualization, use following script: 
+/// For Visualization, use following script:
 
-// Create left panel 
+// Create left panel
 var leftPanel = ui.Panel({
     layout: ui.Panel.Layout.flow('vertical'),
     style: {
@@ -228,7 +228,7 @@ text1.add(urlContent5);
 
 
 
-// add legend to left panel  
+// add legend to left panel
 leftPanel.add(text1);
 
 
@@ -302,8 +302,8 @@ for (var i = 0; i < 2; i++) {
     legend.add(makeRow(palette[i], names[i]));
 }
 
-// add legend to left panel  
-// leftPanel.add(legend); 
+// add legend to left panel
+// leftPanel.add(legend);
 // mapPanel.add(legend);
 
 
@@ -364,8 +364,8 @@ for (var i = 0; i < 13; i++) {
     legend2.add(makeRow(palette2[i], names[i]));
 }
 
-// add legend to left panel  
-// leftPanel.add(legend2); 
+// add legend to left panel
+// leftPanel.add(legend2);
 mapPanel.add(legend2);
 mapPanel.add(legend);
 

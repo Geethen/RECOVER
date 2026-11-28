@@ -506,4 +506,3 @@ fn excl_topk_rows(s: &[f32], m: usize, xyq: &[f64], xyr: &[f64], r2: f64, k: usi
         };
     }
 }
-

@@ -23,42 +23,42 @@ def monitor_progress():
             p_size = os.path.getsize(parquet_path) / (1024**3)
         else:
             p_size = 0.0
-        
+
         f_space = get_free_space_gb()
         current_time = time.strftime("%H:%M:%S")
-        
+
         print(f"{current_time:<10} | {p_size:>12.2f} GB | {f_space:>12.2f} GB", flush=True)
-        
+
         if f_space < 0.2: # Emergency stop if space < 200MB
             print("\n!!! EMERGENCY STOP: Disk space critically low!")
             break
-            
+
         time.sleep(15)
 
 def convert():
     global stop_monitoring
     print(f"Initial free space: {get_free_space_gb():.2f} GB")
-    
+
     if os.path.exists(parquet_path):
         os.remove(parquet_path)
 
     con = duckdb.connect()
     con.execute("SET preserve_insertion_order=false;") # Speeds up writing
     con.execute("SET enable_progress_bar=true;") # Internal progress bar
-    
+
     # Start monitor thread
     monitor_thread = threading.Thread(target=monitor_progress)
     monitor_thread.daemon = True
     monitor_thread.start()
-    
+
     print(f"Starting conversion...")
     try:
         start_time = time.time()
         # Using ZSTD for maximum compression
         # ignore_errors and null_padding handle malformed rows in large CSVs
         con.execute(f"""
-            COPY (SELECT * FROM read_csv_auto('{csv_path}', ignore_errors=true, null_padding=true)) 
-            TO '{parquet_path}' 
+            COPY (SELECT * FROM read_csv_auto('{csv_path}', ignore_errors=true, null_padding=true))
+            TO '{parquet_path}'
             (FORMAT PARQUET, COMPRESSION ZSTD)
         """)
         stop_monitoring = True
@@ -66,7 +66,7 @@ def convert():
 
         end_time = time.time()
         duration = (end_time - start_time) / 60
-        
+
         file_size = os.path.getsize(parquet_path) / (1024**3)
         print(f"\nFinal Parquet Size: {file_size:.2f} GB")
         print(f"Time taken: {duration:.2f} minutes")

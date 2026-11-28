@@ -109,14 +109,14 @@ def run_benchmark(method_func, image_proxy, grid_cells, max_workers=5):
     """
     total_pixels = 0
     total_time = 0.0
-    
+
     start_wall_time = time.time()
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         future_to_cell = {
-            executor.submit(method_func, image_proxy, cell.geometry()): cell 
+            executor.submit(method_func, image_proxy, cell.geometry()): cell
             for cell in grid_cells
         }
-        
+
         for future in tqdm(as_completed(future_to_cell), total=len(grid_cells), desc=method_func.__name__):
             try:
                 pixels, elapsed = future.result()
@@ -124,7 +124,7 @@ def run_benchmark(method_func, image_proxy, grid_cells, max_workers=5):
                 total_time += elapsed
             except Exception as e:
                 print(f"Batch failed: {e}")
-    
+
     wall_time = time.time() - start_wall_time
     return total_pixels, wall_time
 
@@ -134,7 +134,7 @@ def main():
     args = parser.parse_args()
 
     print(f"Starting test with {args.workers} workers...")
-    
+
     img = get_test_image()
     # Create 4 relatively small grid cells for the test to keep it quick
     grid = create_grid(test_geometry, scale=20000)
@@ -164,7 +164,7 @@ def main():
     print("==============================")
     df_results = pd.DataFrame(results)
     print(df_results.to_markdown(index=False))
-    
+
     # Save results to a markdown file
     results_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'benchmark_results.md')
     with open(results_file, 'w') as f:

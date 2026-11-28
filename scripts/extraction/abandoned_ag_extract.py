@@ -77,11 +77,11 @@ def process_pixel_batch(batch_fc, output_path, lock, db_conn=None):
             'expression': batch_fc,
             'fileFormat': 'PANDAS_DATAFRAME'
         })
-        
+
         if not df_result.empty:
             with lock:
                 if output_path.endswith('.parquet') and db_conn:
-                    # Performance Optimization: Attempt insert directly. 
+                    # Performance Optimization: Attempt insert directly.
                     # Only create table if it's the very first batch of the session.
                     try:
                         db_conn.execute("INSERT INTO data SELECT * FROM df_result")
@@ -91,23 +91,23 @@ def process_pixel_batch(batch_fc, output_path, lock, db_conn=None):
                     # Legacy CSV logic
                     write_header = not os.path.exists(output_path) or os.path.getsize(output_path) == 0
                     df_result.to_csv(output_path, mode='a', header=write_header, index=False)
-            
+
             return df_result['pixel_id'].tolist() if 'pixel_id' in df_result.columns else list(range(len(df_result)))
         return []
-        
+
     except Exception as e:
         return e
 
-def extract_gpp_for_grid_cell(cell_index, cell_feature, gpp_image, 
+def extract_gpp_for_grid_cell(cell_index, cell_feature, gpp_image,
                                 output_path, shared_lock, db_conn=None, scale=30, batch_size=3000, max_workers=20):
     """
     Extract GPP values for all abandoned ag pixels in one grid cell.
     """
     try:
         cell_geom = cell_feature.geometry()
-        
+
         # Sample pixels in this grid cell
-        
+
         # FAST PRE-CHECK: Check if any pixels exist in this cell at 1km scale
         # This avoids sending 20 requests for empty cells.
         pre_check = gpp_image.select(0).reduceRegion(
@@ -122,10 +122,10 @@ def extract_gpp_for_grid_cell(cell_index, cell_feature, gpp_image,
         # Optimization: We check "filled" mask which is band 0 in our logic?
         # Actually gpp_image is masked. So max() will be null if empty.
         pre_val = pre_check.values().get(0).getInfo()
-        
+
         if pre_val is None:
              return True # Empty cell, skip
-             
+
         pixels = gpp_image.sample(
             region=cell_geom,
             scale=scale,
@@ -134,7 +134,7 @@ def extract_gpp_for_grid_cell(cell_index, cell_feature, gpp_image,
             tileScale=4,
             dropNulls=True
         )
-        
+
         # Add unique IDs
         pixels_with_id = pixels.map(
             lambda ft: ft.set('pixel_id', ft.get('system:index'))
@@ -143,12 +143,12 @@ def extract_gpp_for_grid_cell(cell_index, cell_feature, gpp_image,
         # OPTIMIZATION: Use random column for efficient batching instead of toList()
         # This avoids the O(N^2) complexity of iterating through large collections
         pixels_sharded = pixels_with_id.randomColumn('batch_rand', seed=42)
-        
+
         # We don't know the exact count, but we can estimate or just use a fixed number of splits
         # For a 50km cell, 100 splits is usually safe (handling up to ~300k-500k pixels)
         # If a split is too large (>5MB payload), fetchFeatures will fail, but we retry.
         n_splits = 20 # Start with 20 splits per cell to keep batches reasonable
-        
+
         batches = []
         step = 1.0 / n_splits
         for k in range(n_splits):
@@ -161,31 +161,31 @@ def extract_gpp_for_grid_cell(cell_index, cell_feature, gpp_image,
                 ee.Filter.lt('batch_rand', upper)
             ))
             batches.append(batch_fc)
-        
+
         # Process batches with threading and retry logic
         pending_batches = batches
         max_batch_retries = 3
-        
+
         for attempt in range(max_batch_retries + 1):
             if not pending_batches:
                 break
-            
+
             if attempt > 0:
                 print(f"  [Retrying] Cell {cell_index}: {len(pending_batches)} failed batches (Attempt {attempt}/{max_batch_retries})")
                 time.sleep(2 ** attempt)
-            
+
             failed_batches = []
             processed_pixels = 0
-            
+
             with ThreadPoolExecutor(max_workers=max_workers) as executor:
                 future_to_batch = {
-                    executor.submit(process_pixel_batch, batch, output_path, shared_lock, db_conn): batch 
+                    executor.submit(process_pixel_batch, batch, output_path, shared_lock, db_conn): batch
                     for batch in pending_batches
                 }
-                
+
                 # Progress bar per cell
                 pbar_desc = f"Cell {cell_index} Batches"
-                with tqdm(total=len(pending_batches), desc=pbar_desc, 
+                with tqdm(total=len(pending_batches), desc=pbar_desc,
                          leave=False, ncols=100) as pbar:
                     for future in as_completed(future_to_batch):
                         batch = future_to_batch[future]
@@ -202,15 +202,15 @@ def extract_gpp_for_grid_cell(cell_index, cell_feature, gpp_image,
                         except Exception:
                             failed_batches.append(batch)
                         pbar.update(1)
-            
+
             pending_batches = failed_batches
-        
+
         if pending_batches:
             print(f"  [WARNING] Cell {cell_index}: Completed with {len(pending_batches)} failed batches")
             return False
         else:
             return True
-            
+
     except Exception as e:
         print(f"  [ERROR] Error processing cell {cell_index}: {str(e)}")
         return False
@@ -230,7 +230,7 @@ def main():
     parser.add_argument('--max_workers', type=int, default=20, help='Max parallel workers per cell')
     parser.add_argument('--max_cell_workers', type=int, default=5, help='Max parallel grid cells')
     parser.add_argument('--test_mode', action='store_true', help='Run in test mode (limit to 2 grid cells)')
-    
+
     args = parser.parse_args()
 
     # Initialize Earth Engine with High Volume Endpoint
@@ -268,13 +268,13 @@ def main():
     print("\nSTEP 2: Loading GPP Data")
     gpp_collection = ee.ImageCollection("projects/global-pasture-watch/assets/ggpp-30m/v1/ugpp_m")
     years = list(range(args.start_year, args.end_year + 1))
-    
+
     # Create annual GPP composites and stack them
     annual_list = []
     for y in years:
         annual_gpp = gpp_collection.filter(ee.Filter.calendarRange(y, y, 'year')).sum().rename(f'GPP_{y}')
         annual_list.append(annual_gpp)
-    
+
     gpp_stack = ee.Image.cat(annual_list)
 
     # 2.1 ADD SHORT VEGETATION HEIGHT (GSVH)
@@ -285,19 +285,19 @@ def main():
         # Get annual mosaic for SVH
         svh_annual = gsvh_col.filter(ee.Filter.calendarRange(y, y, 'year')).mosaic().multiply(0.1).rename(f'SVH_{y}')
         svh_list.append(svh_annual)
-    
+
     svh_stack = ee.Image.cat(svh_list)
 
     # 2.2 ADD BII (Biodiversity Intactness Index)
     print("  Adding Biodiversity Intactness Index (BII 1km)...")
     bii_col = ee.ImageCollection("projects/earthengine-legacy/assets/projects/sat-io/open-datasets/BII/BII_1km")
     bii_mask = ee.Image("projects/earthengine-legacy/assets/projects/sat-io/open-datasets/BII/BII_Mask")
-    
+
     bii_bands = ['Land Use', 'Land Use Intensity', 'BII All',
                  'BII Amphibians', 'BII Birds', 'BII Forbs', 'BII Graminoids',
                  'BII Mammals', 'BII All Plants', 'BII Reptiles', 'BII Trees',
                  'BII All Vertebrates']
-    
+
     bii_img = bii_col.toBands().rename(bii_bands)
     bii_main = bii_img.select('^BII.*').selfMask()
     lc_mask = bii_img.select('Land Use').neq(2).And(bii_img.select('Land Use').neq(5))
@@ -322,7 +322,7 @@ def main():
         ecoregions_img,
         ee.Image.pixelLonLat()
     ])
-    
+
     # Mask to only abandoned agriculture pixels
     gpp_masked = final_stack.updateMask(filled.eq(1))
     print(f"[OK] Created final stack with GPP, SVH, BII, SANLC, and Ecoregions")
@@ -342,25 +342,25 @@ def main():
     # 4. BATCH EXTRACTION
     print("\nSTEP 4: Extracting GPP Data")
     checkpoint_file = f"{args.output}.checkpoint.json"
-    
+
     # Reset checkpoint if output doesn't exist
     if not os.path.exists(args.output) and os.path.exists(checkpoint_file):
         os.remove(checkpoint_file)
-    
+
     checkpoint_mgr = CheckpointManager(checkpoint_file)
-    
+
     successful_cells = 0
     skipped_cells = 0
     failed_cells = 0
     shared_lock = Lock()
-    
+
     # Initialize DuckDB if output is Parquet
     db_conn = None
     if args.output.endswith('.parquet'):
         db_path = args.output.replace('.parquet', '.duckdb')
         print(f"\nSTEP 4.1: Syncing DuckDB Buffer ({db_path})")
         db_conn = duckdb.connect(db_path)
-        
+
         # Fast check: does table exist?
         try:
             db_conn.execute("SELECT 1 FROM data LIMIT 1")
@@ -382,34 +382,34 @@ def main():
             reducer=ee.Reducer.anyNonZero(),
             scale=1000
         ).filter(ee.Filter.eq('any', 1)).limit(2)
-        
+
         data_ids = cells_with_data.aggregate_array('system:index').getInfo()
         grid_indices = grid.aggregate_array('system:index').getInfo()
         cells_to_process = [grid_indices.index(did) for did in data_ids if did in grid_indices]
-        
+
         if not cells_to_process:
             print("  [WARNING] No abandoned agriculture pixels found in first search. Using first 2 cells anyway.")
             cells_to_process = [0, 1]
-        
+
         total_to_do = len(cells_to_process)
     else:
         cells_to_process = range(total_cells)
         total_to_do = total_cells
 
     print(f"Processing in parallel: {args.max_cell_workers} cells, {args.max_workers} batches/cell")
-    
+
     # Process cells in parallel
     with ThreadPoolExecutor(max_workers=args.max_cell_workers) as cell_executor:
         future_to_cell = {}
-        
+
         for i in cells_to_process:
             if checkpoint_mgr.is_processed(i):
                 skipped_cells += 1
                 continue
-            
+
             # Get cell feature
             cell = ee.Feature(grid_list.get(i))
-            
+
             future = cell_executor.submit(
                 extract_gpp_for_grid_cell,
                 cell_index=i,
@@ -454,13 +454,13 @@ def main():
         temp_parquet = args.output + ".tmp"
         db_conn.execute(f"COPY data TO '{temp_parquet}' (FORMAT PARQUET, COMPRESSION ZSTD)")
         db_conn.close()
-        
+
         # Replace old parquet (if any) with new one
         if os.path.exists(args.output):
             os.remove(args.output)
         os.rename(temp_parquet, args.output)
         print(f"[OK] Final Parquet saved to: {args.output}")
-        
+
         # Cleanup temporary DuckDB file
         if os.path.exists(db_path):
             try:
@@ -478,12 +478,12 @@ def main():
                 con = duckdb.connect()
                 total_pixels = con.execute(f"SELECT count(*) FROM '{args.output}'").fetchone()[0]
                 print(f"[OK] Total pixels: {total_pixels:,}")
-                
+
                 # Column check
                 cols = con.execute(f"DESCRIBE SELECT * FROM '{args.output}' LIMIT 0").fetchall()
                 col_names = [c[0] for c in cols]
                 gpp_cols = [c for c in col_names if c.startswith('GPP_')]
-                
+
                 if gpp_cols:
                     # Summary stats via DuckDB (much faster than pandas)
                     summary_file = args.output.replace('.parquet', '_summary_stats.csv')
@@ -492,7 +492,7 @@ def main():
                     stats_df = con.execute(f"SELECT {', '.join(stats_queries)} FROM '{args.output}'").df()
                     stats_df.to_csv(summary_file)
                     print(f"[OK] Summary statistics saved to: {summary_file}")
-                
+
                 con.close()
             else:
                 # Legacy pandas logic for CSV

@@ -305,4 +305,3 @@ def v8_excl_topk(S, xyq, xyr, excl, k):
     if rc:
         raise ValueError(f"v8_excl_topk: error {rc}")
     return out
-

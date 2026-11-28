@@ -15,7 +15,7 @@ def convert():
         # Load GeoJSON with pyogrio
         gdf = gpd.read_file(geojson_path, engine='pyogrio')
         print(f"Loaded {len(gdf)} features.")
-        
+
         # Ensure it has a reasonable CRS (KML requires WGS84)
         if gdf.crs is None:
             print("Warning: No CRS found in GeoJSON. Assuming EPSG:4326.")
