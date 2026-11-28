@@ -168,9 +168,6 @@ superseded" are kept for the research history; the paper does not need them.
 | bo/contam_curve.py | Diagnostic curve evaluating exclusion radius for national hybrid score. |
 | bo/crit1_compare.py | Compares all-data values of deployed setting against new pick after criterion-1 fix. |
 | bo/crit1_eval_numbers.py | Calculates per-bioregion out-of-fold AUCs for manuscript 3.6 after criterion-1 fix. |
-| bo/crit1_k_profile.py | Evaluates k profiles across values from 5 to 50 for top candidates after criterion-1 fix. |
-| bo/crit1_old3.py | (no docstring) |
-| bo/crit1_top10.py | Finds top 10 feasible configurations from runs/nested_crit1 by invaded AUC. |
 | bo/dec_noise_check.py | Checks bootstrap noise and k profile of decisive share at deployed settings before nested_dec. |
 | bo/dor_halfwidth_k.py | Evaluates width of per-point DoR 95% interval versus k. |
 | bo/expert_corr_groups.py | Tests robustness of expert-M correlations across subgroups and leave-one-fold-out splits. |
@@ -194,11 +191,8 @@ superseded" are kept for the research history; the paper does not need them.
 | bo/nested_eval_fast.py | Fast evaluator for nested optimization reproducing nested_eval with less work. |
 | bo/nested_final_pick.py | Pre-stated selection rule on all data across 31 bioregions for runs/nested_final. |
 | bo/nested_final_snap_eval.py | (no docstring) |
-| bo/nested_inv_near_dump.py | Dumps near-best configurations within 0.005 of best invaded AUC for precision tie-breaking. |
 | bo/nested_inv_pick.py | Pre-stated selection rule across all 31 bioregions for runs/nested_inv configurations. |
-| bo/nested_inv_relaxed_dump.py | Dumps configurations meeting relaxed accuracy thresholds for precision tie-breaking. |
 | bo/nested_inv_snap_eval.py | (no docstring) |
-| bo/nested_inv_top_dump.py | Dumps top 16 configurations by full-data invaded AUC for precision tie-break analysis. |
 | bo/nested_v3_compare.py | Compares outer-fold metrics and all-data picks between nested_v3, nested_dec, nested_crit1, and deployed settings. |
 | bo/plot_twcv_weights.py | Calculates target-weighted cross-validation weights for field calibration plots. |
 | bo/profile_old_cut.py | Profiles sensitivity to old-field exclusion buffer and reference stability cut around deployed settings. |
