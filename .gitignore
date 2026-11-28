@@ -72,3 +72,6 @@ wandb/
 .venv
 venv/
 ENV/
+
+# Claude Code local settings
+.claude/
