@@ -54,7 +54,7 @@ earthengine upload image --asset_id=projects/<p>/assets/recover/classes_2022 \
   --pyramiding_policy=MODE --nodata_value=0 gs://<bucket>/classes_2022.tif
 ```
 
-Check: class shares recomputed from `classes_2022` match `results/paper_hybrid.json` (largest difference 0.0000).
+Check: class shares recomputed from `classes_2022` match `results/headline_numbers.json` (largest difference 0.0000).
 
 Licence: the layers are released under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/; `LICENSE-LAYERS` in the repository root). Credit the authors and cite the article.
 

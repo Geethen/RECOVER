@@ -9,6 +9,7 @@ Outputs: results/supp_tables/table_s{1..4}.md
 Run: pixi run python workflow/numbers/supp_tables_markdown.py
 """
 import json
+import sys
 
 import numpy as np
 import pandas as pd
@@ -75,7 +76,7 @@ def s1():
         rows.append(f"| {r.biome} | {r.bioregion} | {s} | {f1(r.abandoned)} | {f1(r.still_natural)} | "
                     f"{f1(r.scored_kha) if rep else ''} | {f0(r.pct_local_refs) if rep else ''} | {cls} | "
                     f"{nu} | {f1(r.pct_stable)} | {ref} | {inv} | {thr} | {auc} | {f2(r.ess_frac) if rep else ''} |")
-    (OUT / "table_s1.md").write_text("\n".join(rows), encoding="utf-8")
+    (OUT / "table_s1.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
 def s4():
@@ -94,7 +95,7 @@ def s4():
             ok = x and x.get("or") is not None and np.isfinite(x["or"])
             cells.append(f"{x['or']:.2f} ({x['lo']:.2f}–{x['hi']:.2f})" if ok else "")
         rows.append(f"| {b} | {v['n_cells']:,} | {v['near_natural_share'] * 100:.0f}% | " + " | ".join(cells) + " |")
-    (OUT / "table_s4.md").write_text("\n".join(rows), encoding="utf-8")
+    (OUT / "table_s4.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
 def pct(s):
@@ -123,7 +124,7 @@ def s23():
         rows.append(f"| {lab} | {a} | {pct(q)} | {q['area_kha']:,.0f} |")
     a = ns["deployed"]["without caveat bioregions"]
     rows.append(f"| Without the six bioregions reported with a caveat | {pct(a)} | | |")
-    (OUT / "table_s2.md").write_text("\n".join(rows), encoding="utf-8")
+    (OUT / "table_s2.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
     rows = ["| Threshold | All old fields: near-natural / indeterminate / severely degraded (%) | "
             "Positive-trend land (%) |", "|" + " --- |" * 3]
     th = h["threshold"]
@@ -138,10 +139,11 @@ def s23():
                          ("Threshold + 0.02", "threshold +0.02", "+0.020")):
         ps = th[pk] if pk.startswith("fold") else th["shift"][pk]
         rows.append(f"| {lab} | {pct(ns[key]['all'])} | {pct(ps)} |")
-    (OUT / "table_s3.md").write_text("\n".join(rows), encoding="utf-8")
+    (OUT / "table_s3.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # the tables use the minus sign and en dash
     s1()
     s4()
     if (R / "national_sensitivity.json").exists():

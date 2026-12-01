@@ -203,3 +203,6 @@ condition/rust_kernels/.pixi/
 *.dll
 *.npz
 *.log
+
+# derived CSVs (rebuilt by the workflow; some come from non-public expert points)
+results/**/*.csv
