@@ -7,7 +7,7 @@
      results/expert_years_scores.parquet (27_expert_years.py); neutral slate ramp (not the condition colours)
   c  ranking of the thicket condition classes, M = mean of the three class-pair AUCs, mean over the three thicket
      EFGs: independent test points (HCAS-style score, 2025 only; DoR) and map sample (DoR; SBAPP supervised RF
-     ceiling), 2022 and 2025 joined by a line (35_hcas.py, 27_expert_years.py, national/17_rank_rf_vs_v8.py)
+     ceiling), 2022 and 2025 joined by a line (35_hcas.py, 27_expert_years.py)
 Colours and helpers come from 44_paper_figures.py. Run: pixi run python v8/45_paper_fig5.py
 """
 import importlib.util
@@ -121,7 +121,6 @@ def main():
         return
     # c ------------------------------------------------------------------
     ax = fig.add_axes([0.745, 0.095, 0.23, 0.36])
-    rk = json.loads((lib.HERE.parent / "national" / "data" / "aef" / "thicket" / "rank_rf_vs_v8.json").read_text())
     hc = json.loads((lib.HERE / "results" / "hcas_2025.json").read_text())["scores"]
     ext = json.loads((lib.HERE / "results" / "expert_years.json").read_text())
     # option 3 (2026-11-06): random forest and map-sample rows removed; expert test points only

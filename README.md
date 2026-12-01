@@ -281,12 +281,12 @@ condition_sa/
     ├── bo/                 # nested spatial cross-validation and Bayesian optimisation of the settings
     └── results/            # reference result summaries (JSON/CSV/MD) that the article's numbers come from
 scripts/                    # upstream Earth Engine extraction (GPP/height series, NIAPS, bioregion ids, 30 m grid)
-data/                       # small inputs (ecoregion table); large inputs are not in git
+data/                       # metadata of the 30 m grid; large inputs are not in git
 ```
 
 | Branch | Content |
 |---|---|
-| `main` | The code, locked environment and reference results needed to reproduce the article. |
+| `main` | Only the code, locked environment and reference results needed to reproduce the article, and the scripts that make its inputs. |
 | `research` | The full research history: exploratory analyses, superseded configurations, benchmarks and the earlier RECOVER work (deep-learning reference model, trajectory clustering). |
 
 </details>

@@ -5,12 +5,12 @@
 #
 #   pixi run test                      # unit tests (no network)
 #   pixi run lint                      # ruff
-#   pixi run step04 --workers 10 ...   # any pipeline step, args passed through
-#   pixi run -e gee step02e            # the Earth Engine steps need the gee env
+#   pixi run paper-scores              # one paper stage (see README.md, "Reproduce the article")
+#   pixi run -e gee python <script>    # the Earth Engine steps need the gee env
 #
 # The Rust kernels keep their own workspace (pipeline/rust_kernels/pixi.toml):
 # their toolchain is Windows-specific (see its README). v8/41_v8_local.py (paper stage 2)
-# loads the built condition_rs.dll; the other stages do not need it.
+# uses the built condition_rs.dll when present and otherwise falls back to numpy/numba (V8_RUST=0).
 [workspace]
 name = "condition-sa"
 channels = ["conda-forge"]
@@ -65,25 +65,8 @@ gee = { features = ["dev", "gee"], solve-group = "main" }
 [tasks]
 test = { cmd = "python -m pytest -q -m 'not network and not slow'", cwd = "pipeline" }
 test-all = { cmd = "python -m pytest -q", cwd = "pipeline" }
-lint = { cmd = "ruff check --config pipeline/pyproject.toml pipeline/src pipeline/scripts pipeline/tests national" }
-step00 = "python pipeline/scripts/00_build_polygons.py"
-step01 = "python pipeline/scripts/01_plan_reads.py"
-step02 = "python pipeline/scripts/02_extract_embeddings.py"
-step02b = "python pipeline/scripts/02b_membership.py"
-step02c = "python pipeline/scripts/02c_plan_bad_pool.py"
-step02d = "python pipeline/scripts/02d_extract_bad_pool.py"
-step02e = "python pipeline/scripts/02e_hansen_reference.py"
-step03 = "python pipeline/scripts/03_trajectory.py"
-step03b = "python pipeline/scripts/03b_cv_folds.py"
-step04 = "python pipeline/scripts/04_condition.py"
-step05 = "python pipeline/scripts/05_validate.py"
-step06 = "python pipeline/scripts/06_rasterize.py"
-step07 = "python pipeline/scripts/07_package.py"
-step08 = "python pipeline/scripts/08_report_data.py"
-step09 = "python pipeline/scripts/09_check_gee_parity.py"
+lint = { cmd = "ruff check --config pipeline/pyproject.toml pipeline/src pipeline/tests national" }
 national01 = "python national/01_build_points.py"
-national02 = "python national/02_score_national.py"
-national03 = "python national/03_summarise.py"
 national04 = "python national/04_extract_aef.py"
 
 # --- Paper reproduction (README.md, "Reproduce the paper"). Each stage reads the

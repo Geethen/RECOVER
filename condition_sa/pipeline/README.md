@@ -47,12 +47,9 @@ them.
 
 The package began as a pipeline for forest condition in Norway (olivinskog and kalklindeskog stands). It was then
 adapted to an Eastern Cape pilot study; [`../CHANGES_SA.md`](../CHANGES_SA.md) lists those changes. The following
-parts come from that earlier work. **The article does not use them**, and they need input data that is not in
-this repository:
+modules come from that earlier work. **The article does not use them**:
+`refs.py`, `worldcover.py`, `membership.py`, `blocks.py`, `crs.py`, `aef.py`, `aef_backend.py` and `paths.py`.
 
-- [`scripts/`](scripts/) (steps `00_` to `09_`, also the pixi tasks `step00` … `step09`) and `run_all.sh`;
-- the modules `refs.py`, `worldcover.py`, `membership.py`, `blocks.py`, `crs.py`, `aef.py`,
-  `aef_backend.py` and `paths.py`.
-
-They are kept because some tests and helper functions depend on them. The full description of the Norwegian
-pipeline is in this file's history and on the `research` branch.
+They are kept because the unit tests cover them and other modules import some of their helpers. The pipeline
+scripts that used them (steps `00_` to `09_`), the Eastern Cape pilot and the full description of the Norwegian
+pipeline are on the `research` branch.

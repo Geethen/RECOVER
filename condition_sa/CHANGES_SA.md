@@ -1,5 +1,7 @@
 # CHANGES_SA.md — every SA-specific change to the deploy pipeline, and why
 
+> The pilot scripts this file describes (`scripts_sa/`, `pipeline/scripts/`) are on the `research` branch; `main` keeps only the `condition` package they shared.
+
 This pilot adapts `condition/deploy` (Norway olivinskog/kalklindeskog) to
 abandoned agricultural land in the Eastern Cape, South Africa (AOI lat
 -32.5..-32.0, lon 28.5..29.0; dominant bioregion_id = 30, treated as the
