@@ -137,17 +137,17 @@ serially that numba was already doing cheaply.
   last increment of speed; rebuild locally rather than copying the `.dll`
   across machines regardless.
 
-## v8 interval kernels (`src/v8.rs`, used by `v8/41_v8_local.py`)
+## Old-field interval kernels (`src/oldfield.rs`, used by `workflow/scoring/score_oldfields.py`)
 
-The per-1 km-cell bootstrap intervals of the v8 old-field scoring. Bit-identical to the numpy / numba path
-(`V8_RUST=0`), pinned by `tests/test_v8.py` and checked on real shards and the national sample.
+The per-1 km-cell bootstrap intervals of the old-field scoring. Bit-identical to the numpy / numba path
+(`DOR_RUST=0`), pinned by `tests/test_oldfield.py` and checked on real shards and the national sample.
 
 | kernel | replaces |
 |---|---|
-| `v8_boot_prefix` | `sorted_dists` (3 km exclusion, the 400 nearest, sorted) + numba `boot_topk` |
-| `v8_boot_prefix_rng` | the same, with `multiplicities(m, rng)` drawn inside (PCG64 + numpy's buffered Lemire) |
-| `v8_excl_topk` | `deploy.knn_mean` after its BLAS product, without k-d trees |
-| `v8_cell_shifts` | `deploy.ratios` + `combine` for every (variant, aggregation) + the 2.5 / 97.5 % quantiles |
+| `oldfield_boot_prefix` | `sorted_dists` (3 km exclusion, the 400 nearest, sorted) + numba `boot_topk` |
+| `oldfield_boot_prefix_rng` | the same, with `multiplicities(m, rng)` drawn inside (PCG64 + numpy's buffered Lemire) |
+| `oldfield_excl_topk` | `scorer.knn_mean` after its BLAS product, without k-d trees |
+| `oldfield_cell_shifts` | `scorer.ratios` + `combine` for every (variant, aggregation) + the 2.5 / 97.5 % quantiles |
 
 The BLAS products stay in Python: sgemm rounding depends on the blocking (row batch size), so moving
 or batching them would change the last bit. What made the kernels fast: the 3 km test only for references

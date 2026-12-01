@@ -20,9 +20,9 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[3]  # .../condition_sa
+ROOT = Path(__file__).resolve().parents[3]  # repository root
 sys.path.insert(0, str(Path(__file__).parents[1] / "python"))
-sys.path.insert(0, str(ROOT / "pipeline" / "src"))
+sys.path.insert(0, str(Path(__file__).parents[2] / "src"))  # the condition package
 
 import condition_rs  # noqa: E402
 from condition import _kernels as numba_kernels  # noqa: E402

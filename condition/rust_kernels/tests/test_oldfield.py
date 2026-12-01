@@ -1,7 +1,7 @@
-"""The v8 interval kernels (src/v8.rs) against the numpy / numba path of v8/41_v8_local.py, bit for bit.
+"""The old-field interval kernels (src/oldfield.rs) against the numpy / numba path of workflow/scoring/score_oldfields.py, bit for bit.
 
-The references below are copies of 41_v8_local.sorted_dists / boot_topk / multiplicities / shifts and
-deploy.ratios / combine / knn_mean (with the k-d tree exclusion), in plain numpy so the test has no numba
+The references below are copies of score_oldfields.sorted_dists / boot_topk / multiplicities / shifts and
+scorer.ratios / combine / knn_mean (with the k-d tree exclusion), in plain numpy so the test has no numba
 or scipy dependency beyond cKDTree.
 """
 import sys
@@ -89,7 +89,7 @@ def test_boot_prefix_matches_numpy(n, m):
     rng, Zq, Zr, xyq, xyr = case(n * 1000 + m, n, m)
     mult = multiplicities(m, rng)
     ref = boot_topk(*sorted_dists(Zq, xyq, Zr, xyr), mult, K)
-    got = condition_rs.v8_boot_prefix(Zq @ Zr.T, xyq, xyr, EXCL, L, mult, K)
+    got = condition_rs.oldfield_boot_prefix(Zq @ Zr.T, xyq, xyr, EXCL, L, mult, K)
     np.testing.assert_array_equal(got, ref)
 
 
@@ -98,7 +98,7 @@ def test_boot_prefix_long_walk():
     rng, Zq, Zr, xyq, xyr = case(7, 8, 1500)
     mult = (rng.random((B, 1500)) < 0.05).astype(np.int16)
     ref = boot_topk(*sorted_dists(Zq, xyq, Zr, xyr), mult, K)
-    got = condition_rs.v8_boot_prefix(Zq @ Zr.T, xyq, xyr, EXCL, L, mult, K)
+    got = condition_rs.oldfield_boot_prefix(Zq @ Zr.T, xyq, xyr, EXCL, L, mult, K)
     np.testing.assert_array_equal(got, ref)
     assert np.isnan(ref).any() and np.isfinite(ref).any()
 
@@ -107,8 +107,8 @@ def test_boot_prefix_long_walk():
 def test_boot_prefix_rng_matches_two_step(m):
     rng, Zq, Zr, xyq, xyr = case(m, 4, m)
     a, b = np.random.default_rng([42, m]), np.random.default_rng([42, m])
-    ref = condition_rs.v8_boot_prefix(Zq @ Zr.T, xyq, xyr, EXCL, L, multiplicities(m, a), min(K, m))
-    got = condition_rs.v8_boot_prefix_rng(Zq @ Zr.T, xyq, xyr, EXCL, L, b, B, min(K, m))
+    ref = condition_rs.oldfield_boot_prefix(Zq @ Zr.T, xyq, xyr, EXCL, L, multiplicities(m, a), min(K, m))
+    got = condition_rs.oldfield_boot_prefix_rng(Zq @ Zr.T, xyq, xyr, EXCL, L, b, B, min(K, m))
     np.testing.assert_array_equal(got, ref)
     assert a.bit_generator.state == b.bit_generator.state
     assert a.integers(0, 10**9) == b.integers(0, 10**9)
@@ -124,7 +124,7 @@ def test_excl_topk_matches_knn_mean(n, m):
     top = -np.sort(-Sm, axis=1)[:, :K]
     ref = (np.cumsum((np.float32(1.0) - top).astype(np.float64), axis=1)[:, -1] / K).astype(np.float32)
     ref[(m - np.bincount(ex["i"], minlength=n)) < K] = np.nan
-    np.testing.assert_array_equal(condition_rs.v8_excl_topk(S, xyq, xyr, EXCL, K), ref)
+    np.testing.assert_array_equal(condition_rs.oldfield_excl_topk(S, xyq, xyr, EXCL, K), ref)
 
 
 @pytest.mark.parametrize("terms", [("conv",), ("conv", "adj"), ("conv", "adj", "niaps")])
@@ -142,6 +142,6 @@ def test_cell_shifts_matches_numpy(terms, n):
     for c in combos:
         d = (combine(R, c[1], variants[c[0]]) - point[c][None, :]).ravel()
         ref.append(np.nanquantile(d, [0.025, 0.975]) if np.isfinite(d).any() else [np.nan, np.nan])
-    got = condition_rs.v8_cell_shifts(mg, np.stack([mb[t] for t in terms]), np.stack([point[c] for c in combos]),
+    got = condition_rs.oldfield_cell_shifts(mg, np.stack([mb[t] for t in terms]), np.stack([point[c] for c in combos]),
                                       [[t in variants[v] for t in terms] for v, _ in combos], [a for _, a in combos], EPS)
     np.testing.assert_array_equal(got, np.array(ref))

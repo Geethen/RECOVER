@@ -23,7 +23,7 @@ classes come from [`../workflow/trends/trends_mann_kendall.py`](../workflow/tren
 
 [`core.py`](src/condition/core.py) holds the DoR score for one site: mean cosine distance to the k nearest
 near-natural and contrast points, its bootstrap 95% interval and its class (`cosine_dists_to_set`, `knn_score`,
-`bootstrap_ci`, `classify`). It is the same formula as `deploy.py` for one contrast pool, without the spatial
+`bootstrap_ci`, `classify`). It is the same formula as `scorer.py` for one contrast pool, without the spatial
 exclusion, and the main README's own-area example uses it. It is copied unchanged from the
 [DegreeofRecovery](https://github.com/Geethen/DegreeofRecovery) repository. The same code gives the same DoR only
 with the same inputs, reference points and settings.

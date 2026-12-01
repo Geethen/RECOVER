@@ -1,8 +1,8 @@
-//! Kernels for v8/41_v8_local.py (the per-cell bootstrap intervals).
+//! Kernels for workflow/scoring/score_oldfields.py (the per-cell bootstrap intervals).
 //!
 //! Each kernel reproduces the numpy / numba path it replaces operation for
 //! operation, so the outputs are bit-identical to it (pinned in
-//! tests/test_v8.py). The matrix product `Zq @ Zr.T` stays in BLAS on the
+//! tests/test_oldfield.py). The matrix product `Zq @ Zr.T` stays in BLAS on the
 //! Python side: its rounding depends on the BLAS blocking, so it is passed in.
 //! Single-threaded: one call handles one 1 km cell (<= 16 probe rows), too
 //! little work for thread start-up to pay; Python loops over cells.
@@ -51,7 +51,7 @@ fn quantile_linear(v: &mut [f64], q: f64) -> f64 {
 /// # Safety
 /// Pointers must cover the stated shapes.
 #[no_mangle]
-pub unsafe extern "C" fn v8_boot_prefix(
+pub unsafe extern "C" fn oldfield_boot_prefix(
     s: *const f32,
     n: usize,
     m: usize,
@@ -83,16 +83,16 @@ pub unsafe extern "C" fn v8_boot_prefix(
     0
 }
 
-/// `v8_boot_prefix` with the resample counts drawn here: bit-identical to
+/// `oldfield_boot_prefix` with the resample counts drawn here: bit-identical to
 /// `mult = multiplicities(m, rng)` (`rng.integers(0, m, size=(n_boot, m))`,
 /// PCG64 + numpy's buffered Lemire; m == 1 draws nothing) followed by
-/// `v8_boot_prefix`. `state` = (state_hi, state_lo, inc_hi, inc_lo), `has_uint32`,
+/// `oldfield_boot_prefix`. `state` = (state_hi, state_lo, inc_hi, inc_lo), `has_uint32`,
 /// `uinteger` in, the advanced generator out (`inc` does not change).
 ///
 /// # Safety
 /// Pointers must cover the stated shapes; `new_*` point to one writable value each.
 #[no_mangle]
-pub unsafe extern "C" fn v8_boot_prefix_rng(
+pub unsafe extern "C" fn oldfield_boot_prefix_rng(
     s: *const f32,
     n: usize,
     m: usize,
@@ -330,14 +330,14 @@ fn boot_walk(s: &[f32], n: usize, m: usize, xyq: &[f64], xyr: &[f64], excl: f64,
 /// (n_combo, n_terms) u8 = 1 where the term is in the combination;
 /// `combo_agg`: (n_combo) u8, 0 mean, 1 min, 2 harm; `out`: (n_combo, 2) f64
 /// = 2.5 / 97.5 % 'linear' quantiles of the finite boot - point values, NaN
-/// if none. Arithmetic as deploy.ratios / deploy.combine / numpy:
+/// if none. Arithmetic as scorer.ratios / scorer.combine / numpy:
 /// ratio = mb / ((mg + mb) + eps); mean = (((r0 + r1) + r2) / n_t);
 /// harm = n_t / ((1/max(r0, eps) + 1/max(r1, eps)) + ...); min = NaN-propagating min.
 ///
 /// # Safety
 /// Pointers must cover the stated shapes.
 #[no_mangle]
-pub unsafe extern "C" fn v8_cell_shifts(
+pub unsafe extern "C" fn oldfield_cell_shifts(
     mg: *const f64,
     mb: *const f64,
     n_terms: usize,
@@ -420,17 +420,17 @@ pub unsafe extern "C" fn v8_cell_shifts(
     0
 }
 
-/// k-NN mean with the 3 km exclusion: deploy.knn_mean after its BLAS product.
+/// k-NN mean with the 3 km exclusion: scorer.knn_mean after its BLAS product.
 /// `s`: (n, m) f32 = Zq @ ascontiguousarray(Zr.T); out[r] = mean of 1 - g over
 /// the k largest g among references farther than `excl` from probe r (summed
 /// in descending-g order in f64, cast to f32: the numba `topk_mean_rows`
 /// loop), NaN when fewer than k remain. Same as masking the excluded g to -2
-/// and running `topk_mean_rows`, as deploy.knn_mean does.
+/// and running `topk_mean_rows`, as scorer.knn_mean does.
 ///
 /// # Safety
 /// Pointers must cover the stated shapes.
 #[no_mangle]
-pub unsafe extern "C" fn v8_excl_topk(
+pub unsafe extern "C" fn oldfield_excl_topk(
     s: *const f32,
     n: usize,
     m: usize,

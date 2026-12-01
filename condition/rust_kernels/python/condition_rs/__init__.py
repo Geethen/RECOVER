@@ -217,57 +217,57 @@ def boot_prefix_pcg64(
     return out, ok_bool, idx_bad
 
 
-# ---------------------------------------------------------------- v8/41_v8_local.py kernels (src/v8.rs)
+# ---------------------------------------------------------------- workflow/scoring/score_oldfields.py kernels (src/oldfield.rs)
 # Raw pointers (c_void_p) instead of ndpointer: these are called once per 1 km cell, so the per-call
 # argument checks matter; the wrappers make every array C-contiguous with the right dtype first.
 if AVAILABLE:
     _vp, _d = ctypes.c_void_p, ctypes.c_double
-    _lib.v8_boot_prefix.argtypes = [_vp, _sz, _sz, _vp, _vp, _d, _sz, _vp, _sz, _sz, _vp]
-    _lib.v8_boot_prefix_rng.argtypes = [_vp, _sz, _sz, _vp, _vp, _d, _sz, _sz, _sz, _vp, _i32c, _u32c, _vp,
+    _lib.oldfield_boot_prefix.argtypes = [_vp, _sz, _sz, _vp, _vp, _d, _sz, _vp, _sz, _sz, _vp]
+    _lib.oldfield_boot_prefix_rng.argtypes = [_vp, _sz, _sz, _vp, _vp, _d, _sz, _sz, _sz, _vp, _i32c, _u32c, _vp,
                                         _vp, _pi32c, _pu32c]
-    _lib.v8_cell_shifts.argtypes = [_vp, _vp, _sz, _sz, _sz, _vp, _vp, _vp, _sz, _d, _vp]
-    _lib.v8_excl_topk.argtypes = [_vp, _sz, _sz, _vp, _vp, _d, _sz, _vp]
-    for _f in ("v8_boot_prefix", "v8_boot_prefix_rng", "v8_cell_shifts", "v8_excl_topk"):
+    _lib.oldfield_cell_shifts.argtypes = [_vp, _vp, _sz, _sz, _sz, _vp, _vp, _vp, _sz, _d, _vp]
+    _lib.oldfield_excl_topk.argtypes = [_vp, _sz, _sz, _vp, _vp, _d, _sz, _vp]
+    for _f in ("oldfield_boot_prefix", "oldfield_boot_prefix_rng", "oldfield_cell_shifts", "oldfield_excl_topk"):
         getattr(_lib, _f).restype = ctypes.c_int
-    __all__ += ["v8_boot_prefix", "v8_boot_prefix_rng", "v8_cell_shifts", "v8_excl_topk"]
+    __all__ += ["oldfield_boot_prefix", "oldfield_boot_prefix_rng", "oldfield_cell_shifts", "oldfield_excl_topk"]
 
 
 def _c(a, dt):
     return np.ascontiguousarray(a, dt)
 
 
-def v8_boot_prefix(S, xyq, xyr, excl, L, mult, k):
-    """sorted_dists + boot_topk of 41_v8_local.py in one call. S = Zq @ Zr.T (n, m) float32 from BLAS;
+def oldfield_boot_prefix(S, xyq, xyr, excl, L, mult, k):
+    """sorted_dists + boot_topk of score_oldfields.py in one call. S = Zq @ Zr.T (n, m) float32 from BLAS;
     xyq (n, 2), xyr (m, 2) float64; mult (n_boot, m) int16 resample counts. Returns (n_boot, n) float64."""
     S, xyq, xyr, mult = _c(S, np.float32), _c(xyq, np.float64), _c(xyr, np.float64), _c(mult, np.int16)
     n, m = S.shape
     if mult.shape[1] != m or xyq.shape != (n, 2) or xyr.shape != (m, 2):
-        raise ValueError("v8_boot_prefix: shape mismatch")
+        raise ValueError("oldfield_boot_prefix: shape mismatch")
     out = np.empty((mult.shape[0], n), np.float64)
-    rc = _lib.v8_boot_prefix(S.ctypes.data, n, m, xyq.ctypes.data, xyr.ctypes.data, float(excl), int(L),
+    rc = _lib.oldfield_boot_prefix(S.ctypes.data, n, m, xyq.ctypes.data, xyr.ctypes.data, float(excl), int(L),
                              mult.ctypes.data, mult.shape[0], int(k), out.ctypes.data)
     if rc:
-        raise ValueError(f"v8_boot_prefix: error {rc}")
+        raise ValueError(f"oldfield_boot_prefix: error {rc}")
     return out
 
 
-def v8_boot_prefix_rng(S, xyq, xyr, excl, L, rng, n_boot, k):
-    """v8_boot_prefix with mult = 41_v8_local.multiplicities(m, rng) drawn inside (rng: PCG64 Generator,
+def oldfield_boot_prefix_rng(S, xyq, xyr, excl, L, rng, n_boot, k):
+    """oldfield_boot_prefix with mult = score_oldfields.multiplicities(m, rng) drawn inside (rng: PCG64 Generator,
     advanced exactly as rng.integers(0, m, size=(n_boot, m)) would)."""
     S, xyq, xyr = _c(S, np.float32), _c(xyq, np.float64), _c(xyr, np.float64)
     n, m = S.shape
     if xyq.shape != (n, 2) or xyr.shape != (m, 2):
-        raise ValueError("v8_boot_prefix_rng: shape mismatch")
+        raise ValueError("oldfield_boot_prefix_rng: shape mismatch")
     sh, sl, ih, il, has, uint = _pcg64_parts(rng)
     st = np.array([sh, sl, ih, il], np.uint64)
     ns = np.empty(2, np.uint64)
     nh, nu = ctypes.c_int32(), ctypes.c_uint32()
     out = np.empty((n_boot, n), np.float64)
-    rc = _lib.v8_boot_prefix_rng(S.ctypes.data, n, m, xyq.ctypes.data, xyr.ctypes.data, float(excl), int(L),
+    rc = _lib.oldfield_boot_prefix_rng(S.ctypes.data, n, m, xyq.ctypes.data, xyr.ctypes.data, float(excl), int(L),
                                  int(n_boot), int(k), st.ctypes.data, has, uint, out.ctypes.data, ns.ctypes.data,
                                  ctypes.byref(nh), ctypes.byref(nu))
     if rc:
-        raise ValueError(f"v8_boot_prefix_rng: error {rc}")
+        raise ValueError(f"oldfield_boot_prefix_rng: error {rc}")
     _pcg64_write_back(rng, ns[0], ns[1], ih, il, nh.value, nu.value)
     return out
 
@@ -275,33 +275,33 @@ def v8_boot_prefix_rng(S, xyq, xyr, excl, L, rng, n_boot, k):
 _AGG_CODE = {"mean": 0, "min": 1, "harm": 2}
 
 
-def v8_cell_shifts(mg, mb, point, combo_terms, combo_agg, eps):
-    """deploy.ratios + deploy.combine for every combination + the 2.5 / 97.5 % 'linear' quantiles of
-    boot - point (41_v8_local.shifts). mg (n_boot, n) f64; mb (n_terms, n_boot, n) f64; point (n_combo, n)
+def oldfield_cell_shifts(mg, mb, point, combo_terms, combo_agg, eps):
+    """scorer.ratios + scorer.combine for every combination + the 2.5 / 97.5 % 'linear' quantiles of
+    boot - point (score_oldfields.shifts). mg (n_boot, n) f64; mb (n_terms, n_boot, n) f64; point (n_combo, n)
     f32; combo_terms (n_combo, n_terms) bool; combo_agg: "mean" / "min" / "harm" per combo. Returns (n_combo, 2)."""
     mg, mb, point = _c(mg, np.float64), _c(mb, np.float64), _c(point, np.float32)
     nb, n = mg.shape
     ct = _c(combo_terms, np.uint8)
     ca = np.array([_AGG_CODE[a] for a in combo_agg], np.uint8)
     if mb.shape[1:] != (nb, n) or point.shape != (len(ca), n) or ct.shape != (len(ca), mb.shape[0]):
-        raise ValueError("v8_cell_shifts: shape mismatch")
+        raise ValueError("oldfield_cell_shifts: shape mismatch")
     out = np.empty((len(ca), 2), np.float64)
-    rc = _lib.v8_cell_shifts(mg.ctypes.data, mb.ctypes.data, mb.shape[0], nb, n, point.ctypes.data, ct.ctypes.data,
+    rc = _lib.oldfield_cell_shifts(mg.ctypes.data, mb.ctypes.data, mb.shape[0], nb, n, point.ctypes.data, ct.ctypes.data,
                              ca.ctypes.data, len(ca), float(eps), out.ctypes.data)
     if rc:
-        raise ValueError(f"v8_cell_shifts: error {rc}")
+        raise ValueError(f"oldfield_cell_shifts: error {rc}")
     return out
 
 
-def v8_excl_topk(S, xyq, xyr, excl, k):
-    """deploy.knn_mean after its BLAS product S = Zq @ ascontiguousarray(Zr.T): k-NN mean of 1 - S with refs
+def oldfield_excl_topk(S, xyq, xyr, excl, k):
+    """scorer.knn_mean after its BLAS product S = Zq @ ascontiguousarray(Zr.T): k-NN mean of 1 - S with refs
     within excl of the probe left out, NaN when fewer than k remain. float32 (n,)."""
     S, xyq, xyr = _c(S, np.float32), _c(xyq, np.float64), _c(xyr, np.float64)
     n, m = S.shape
     if xyq.shape != (n, 2) or xyr.shape != (m, 2):
-        raise ValueError("v8_excl_topk: shape mismatch")
+        raise ValueError("oldfield_excl_topk: shape mismatch")
     out = np.empty(n, np.float32)
-    rc = _lib.v8_excl_topk(S.ctypes.data, n, m, xyq.ctypes.data, xyr.ctypes.data, float(excl), int(k), out.ctypes.data)
+    rc = _lib.oldfield_excl_topk(S.ctypes.data, n, m, xyq.ctypes.data, xyr.ctypes.data, float(excl), int(k), out.ctypes.data)
     if rc:
-        raise ValueError(f"v8_excl_topk: error {rc}")
+        raise ValueError(f"oldfield_excl_topk: error {rc}")
     return out

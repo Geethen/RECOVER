@@ -199,7 +199,7 @@ def boot_means(Zr_q, xy_q, tq, pool, mult, k=None):
     k = KB if k is None else k
     Zr, xyr, tr = pool
     if RUST:
-        return rs.v8_boot_prefix(Zr_q @ Zr.T, xy_q, xyr, scorer.EXCL, L_TOP, mult, k)
+        return rs.oldfield_boot_prefix(Zr_q @ Zr.T, xy_q, xyr, scorer.EXCL, L_TOP, mult, k)
     D, I = sorted_dists(Zr_q, tq, Zr, tr)
     return boot_topk(D, I, mult, k)
 
@@ -209,7 +209,7 @@ def boot_means_rng(Zr_q, xy_q, tq, pool, rng, k=None):
     the counts itself."""
     k = KL if k is None else k
     if RUST:
-        return rs.v8_boot_prefix_rng(Zr_q @ pool[0].T, xy_q, pool[1], scorer.EXCL, L_TOP, rng, N_BOOT, k)
+        return rs.oldfield_boot_prefix_rng(Zr_q @ pool[0].T, xy_q, pool[1], scorer.EXCL, L_TOP, rng, N_BOOT, k)
     return boot_means(Zr_q, xy_q, tq, pool, multiplicities(len(pool[0]), rng), k)
 
 
@@ -222,7 +222,7 @@ def knn_local(Zq, xyq, pool):
     out = np.empty(len(Zq), np.float32)
     for s in range(0, len(Zq), scorer.CHUNK):
         q = slice(s, s + scorer.CHUNK)
-        out[q] = rs.v8_excl_topk(Zq[q] @ ZrT, xyq[q], xyr, scorer.EXCL, KL)
+        out[q] = rs.oldfield_excl_topk(Zq[q] @ ZrT, xyq[q], xyr, scorer.EXCL, KL)
     return out
 
 
@@ -236,7 +236,7 @@ def cell_shifts(bG, bB, point):
         pk = [k for k in keys if k[1] not in rs._AGG_CODE]
         out = np.empty((len(keys), 2))
         if rk:
-            out[[keys.index(k) for k in rk]] = rs.v8_cell_shifts(
+            out[[keys.index(k) for k in rk]] = rs.oldfield_cell_shifts(
                 bG, np.stack([bB[t] for t in T]), np.stack([point[k] for k in rk]),
                 [[t in VARIANTS[v] for t in T] for v, _ in rk], [a for _, a in rk], shared.EPS)
         if pk:
