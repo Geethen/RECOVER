@@ -1,0 +1,93 @@
+# One locked environment for the whole workflow: the `condition` package (condition/), the AlphaEarth
+# reader (aef_loader_plus/) and the analysis scripts (workflow/). `pixi.lock` is committed:
+# `pixi install --locked` reproduces the exact package set the published numbers were produced with.
+#
+#   pixi run test                      # unit tests (no data, no network)
+#   pixi run scores                    # one workflow stage (README.md, "Reproduce the article")
+#   pixi run -e gee python <script>    # the Earth Engine steps need the gee environment
+#
+# workflow/common is put on PYTHONPATH (activation below), so every script can `import paths, shared, scorer`.
+# The Rust kernels keep their own workspace (condition/rust_kernels/pixi.toml, Windows only); without them
+# workflow/scoring/score_oldfields.py uses its numpy/numba path (same results, slower).
+[workspace]
+name = "recover"
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64", "osx-arm64"]
+
+[dependencies]
+python = "3.12.*"
+# floors are the versions the article runs used
+numpy = ">=2.5,<3"
+pandas = ">=3.0,<4"
+scipy = ">=1.18"
+pyarrow = ">=24"
+python-duckdb = ">=1.5"
+geopandas = ">=1.1"
+shapely = ">=2.1"
+pyogrio = ">=0.12"
+# conda-forge GDAL has the ZSTD codec and /vsicurl the AlphaEarth COGs need
+rasterio = ">=1.5"
+pyproj = ">=3.8"
+requests = "*"
+tqdm = ">=4.68"
+threadpoolctl = ">=3.6"
+numba = ">=0.66"
+scikit-learn = ">=1.9"
+# aef_loader_plus
+xarray = ">=2026.7"
+dask-core = ">=2026.8"
+zarr = ">=3.4"
+obstore = ">=0.11"
+odc-geo = ">=0.5.3"
+affine = ">=2.4"
+
+[pypi-dependencies]
+condition = { path = "condition", editable = true }
+aef-loader-plus = { path = "aef_loader_plus", editable = true }
+# CAST::knndm port (spatial CV folds and TWCV weights), pinned to the commit the
+# paper runs used.
+knndm = { git = "https://github.com/Geethen/pyKNNDM.git", rev = "93ece35969541a01bf143a732db58b82159dbe67" }
+
+[feature.dev.dependencies]
+pytest = ">=9"
+pytest-asyncio = ">=0.23"
+ruff = "*"
+
+[feature.gee.dependencies]
+earthengine-api = ">=1.7"
+
+[environments]
+default = { features = ["dev"], solve-group = "main" }
+gee = { features = ["dev", "gee"], solve-group = "main" }
+
+[tasks]
+test = { cmd = "python -m pytest -q -m 'not network and not slow'", cwd = "condition" }
+test-all = { cmd = "python -m pytest -q", cwd = "condition" }
+lint = { cmd = "ruff check --config condition/pyproject.toml condition/src condition/tests" }
+
+# --- Reproduce the article (README.md). Each stage reads the outputs of the stage before it. ---
+# Stage 2: condition scores for every old-field pixel and the national sample. 2025 is scored too because
+# numbers/headline_numbers.py reads both years; the article reports 2022.
+scores = { cmd = "python workflow/scoring/score_points.py 2022 2025 && python workflow/scoring/score_oldfields.py 2022 2025", env = { PYTHONIOENCODING = "utf-8" } }
+scores-all-naturals = { cmd = "python workflow/scoring/score_oldfields.py 2022", env = { DOR_ALL_NATURALS = "1", PYTHONIOENCODING = "utf-8" } }
+# Stage 3: GPP and vegetation-height trends 2000-2022 (Mann-Kendall; Hamed-Rao as a sensitivity analysis).
+trends = { cmd = "python workflow/trends/trends_mann_kendall.py && python workflow/trends/trends_hamed_rao.py", env = { PYTHONIOENCODING = "utf-8" } }
+# Stage 4: evaluation. `evaluate` needs public data only; `evaluate-expert` needs the expert thicket points.
+evaluate = { cmd = "python workflow/evaluation/crossval_bioregions.py && python workflow/evaluation/nested_auc_by_bioregion.py --deployed", env = { DOR_SUFFIX = "_v3", DOR_TAG = "_reference_unoptimised", PYTHONIOENCODING = "utf-8" } }
+evaluate-expert = { cmd = "python workflow/evaluation/expert_points.py && python workflow/evaluation/expert_vs_objectives.py && python workflow/evaluation/expert_vs_objectives.py --summary", env = { PYTHONIOENCODING = "utf-8" } }
+# Stage 5: the article's numbers and supplementary tables (results/*.json, *.csv, results/supp_tables/).
+numbers = { cmd = "python workflow/numbers/headline_numbers.py && python workflow/numbers/trend_condition_matrix.py && python workflow/numbers/population_table.py && python workflow/numbers/ecology_summaries.py && python workflow/numbers/drivers.py && python workflow/sensitivity/national_sensitivity.py && python workflow/numbers/table_s1.py && python workflow/numbers/supp_tables_markdown.py && python workflow/numbers/supp_tables_csv.py", env = { PYTHONIOENCODING = "utf-8" } }
+# Stage 6: figures (results/figures/). Run `pixi run -e gee python workflow/figures/example_imagery.py`
+# first: it fetches the Landsat and Esri Wayback imagery for the example-sites figure.
+figures = { cmd = "python workflow/figures/fig_workflow.py && python workflow/figures/main_figures.py && python workflow/figures/fig_validation.py && python workflow/figures/supp_figures.py && python workflow/figures/fig_example_sites.py && python workflow/figures/fig_reference_selection.py && python workflow/sensitivity/spline_invariance.py && python workflow/figures/supp_charts.py && python workflow/figures/fig_expert_correlation.py", env = { PYTHONIOENCODING = "utf-8" } }
+# Stage 7: the 2022 map layers (results/map_layers/).
+maps = { cmd = "python workflow/maps/export_layers.py", env = { PYTHONIOENCODING = "utf-8" } }
+
+# pixi expands variables in the host shell's syntax, hence one entry per platform family.
+[target.win-64.activation.env]
+CONDITION_ROOT = "%PIXI_PROJECT_ROOT%"
+PYTHONPATH = "%PIXI_PROJECT_ROOT%/workflow/common"
+
+[target.unix.activation.env]
+CONDITION_ROOT = "$PIXI_PROJECT_ROOT"
+PYTHONPATH = "$PIXI_PROJECT_ROOT/workflow/common"

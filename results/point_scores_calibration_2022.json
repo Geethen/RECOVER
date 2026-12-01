@@ -1,0 +1,33 @@
+{
+ "year": 2022,
+ "aggregation": "pmean-10",
+ "config": "v3_k25",
+ "settings": {
+  "k": 25,
+  "k_local": 25,
+  "shrink": 0.625,
+  "cut": 0.05,
+  "old_km": 2.0,
+  "agg": "pmean-10",
+  "adj_km": 28.5,
+  "no_inv_ref": true,
+  "min_pool": 35
+ },
+ "x_values": [
+  0.056545461714267733,
+  0.24223920702934265,
+  0.673885703086853,
+  0.9230833873152728
+ ],
+ "y_values": [
+  0.0,
+  0.101,
+  0.944,
+  1.0
+ ],
+ "method": "ClassicHCAS calibrate(): splinefun monoH.FC, clipped to [0, 1]",
+ "score": "full DoR (pmean-10 of conv, adjacent-bioregion and NIAPS DoRs; reads national_scored_<year>, which must be scored with the same AGG)",
+ "knots": "0.1st pct, median cropland+built-up, median stable naturals, 99.9th pct (national sample, reported bioregions)",
+ "n_points": 321326,
+ "n_stable": 51230
+}

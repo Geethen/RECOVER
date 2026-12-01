@@ -1,3 +1,3 @@
 [submodule "condition_sa/aef_loader_plus"]
-	path = condition_sa/aef_loader_plus
+	path = aef_loader_plus
 	url = https://github.com/Geethen/aef_loader_plus.git

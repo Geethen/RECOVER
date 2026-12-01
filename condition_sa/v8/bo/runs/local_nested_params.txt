@@ -1,6 +1,0 @@
-fold0	{"k": 14, "shrink": 0.075, "cut": 0.05, "old_km": 4.0, "agg_t": 1.0, "adj_km": 9.0}
-fold1	{"k": 18, "shrink": 0.125, "cut": 0.05, "old_km": 4.0, "agg_t": 1.0, "adj_km": 6.75}
-fold2	{"k": 14, "shrink": 0.025, "cut": 0.05, "old_km": 4.25, "agg_t": 1.0, "adj_km": 9.75}
-fold3	{"k": 17, "shrink": 0.025, "cut": 0.045, "old_km": 3.75, "agg_t": 0.8, "adj_km": 0.0}
-fold4	{"k": 10, "shrink": 0.05, "cut": 0.05, "old_km": 4.25, "agg_t": 0.9, "adj_km": 23.25}
-full	{"k": 17, "shrink": 0.075, "cut": 0.05, "old_km": 4.0, "agg_t": 1.0, "adj_km": 1.25}

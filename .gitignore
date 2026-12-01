@@ -185,3 +185,21 @@ pyrightconfig.json
 data/*.parquet
 data/*.tif
 data/*.zarr
+
+# --- workflow: data and run outputs (regenerable or too large for git) ---
+.pixi/
+/data/*
+!/data/bioregion_names.csv
+results/**/*.parquet
+results/figures/
+results/map_layers/*.tif
+results/map_layers/_tmp/
+results/tuning/**/*.jsonl
+!results/tuning/nested_v3/*.jsonl
+results/tuning/stage2_cells_2022.parquet
+workflow/figures/wayback_cache.json
+condition/rust_kernels/target/
+condition/rust_kernels/.pixi/
+*.dll
+*.npz
+*.log

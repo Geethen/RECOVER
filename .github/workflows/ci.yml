@@ -32,9 +32,6 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-    defaults:
-      run:
-        working-directory: condition_sa
     steps:
       - name: Checkout (with the aef_loader_plus submodule)
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -45,7 +42,7 @@ jobs:
       - name: Install the locked pixi environment
         uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
         with:
-          manifest-path: condition_sa/pixi.toml
+          manifest-path: pixi.toml
           locked: true
 
       - name: Unit and smoke tests (no network, no data)

@@ -11,9 +11,9 @@ default_stages = ["pre-commit"]
 [[repos]]
 hooks = [
   # machine-written result files and locks stay byte-identical to the runs
-  {id = "trailing-whitespace", exclude = '^condition_sa/(pixi\.lock|v8/results/|v8/bo/runs/|v8/bo/optenv/pixi\.lock)'},
-  {id = "end-of-file-fixer", exclude = '^condition_sa/(pixi\.lock|v8/results/|v8/bo/runs/|v8/bo/optenv/pixi\.lock)'},
-  {id = "check-json", exclude = '^condition_sa/v8/(results|bo/runs|report)/'},
+  {id = "trailing-whitespace", exclude = '^(pixi\.lock|results/|workflow/tuning/optenv/pixi\.lock)'},
+  {id = "end-of-file-fixer", exclude = '^(pixi\.lock|results/|workflow/tuning/optenv/pixi\.lock)'},
+  {id = "check-json", exclude = '^results/'},
   {id = "check-toml"},
   {id = "check-yaml"},
   {id = "check-case-conflict"},
