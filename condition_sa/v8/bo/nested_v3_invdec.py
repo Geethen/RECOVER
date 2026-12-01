@@ -6,7 +6,7 @@ coverage as nested_driver_v3.select); the top setting's OUTER values are pooled 
 Also the ranks of the deployed setting (v3_k25, the 4th on all data) inside each fold.
 Output: runs/nested_v3/invdec_rule.json. Run (optenv): pixi run python ../nested_v3_invdec.py"""
 import sys, json
-sys.path.insert(0, r"C:\Users\geethen.singh\projects\postdoc2\code\condition_sa\v8\bo")
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 import numpy as np
 import nested_driver_v3 as nd
 sp = nd.split()

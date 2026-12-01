@@ -5,7 +5,7 @@ Cloud-Optimised GeoTIFFs, EPSG:4326, 0.000269493 deg (~30 m), grid of `trajector
 
 Pixels: abandoned 30 m pixels (secondary natural since 1990) with SANLC 2022 class 1 or 2 and a GPP/SVH trajectory, i.e. the domain of the manuscript's condition and trajectory numbers. Condition bands are nodata in the bioregions that are not reported (5, 17, 18, 32, 33, 38, 65) and where no class could be fitted. Trajectory bands cover the whole domain.
 
-Decode: real value = stored value x scale (offset 0). Band scales are also stored in the GeoTIFF metadata, but Earth Engine ignores them, so apply them in code (see `gee_load.js`).
+Decode: real value = stored value x scale (offset 0). The band scales are stored in the GeoTIFF metadata. QGIS and R (terra) apply them on load, so do not multiply again; rasterio returns the stored integers (mask nodata, then multiply by src.scales); Earth Engine ignores them, so `gee_load.js` applies them.
 
 ## condition_2022.tif
 
@@ -17,7 +17,7 @@ uint16, nodata 65535, 35,733,577 pixels with data, 403.0 MB. Earth Engine pyrami
 | b2 | dor_lo | 0.0001 | Lower bound of the 95% DoR interval (reference-pool bootstrap) |
 | b3 | dor_hi | 0.0001 | Upper bound of the 95% DoR interval (reference-pool bootstrap) |
 | b4 | dor_threshold | 0.0001 | Bioregion DoR threshold (Youden's J, stable naturals vs converted land) |
-| b5 | condition_index | 0.0001 | DoR rescaled to 0-1 with one national monotone spline (comparable across bioregions; not used in the article) |
+| b5 | condition_index | 0.0001 | Auxiliary: DoR rescaled to 0-1 with one national monotone spline; not used in the article (use dor and condition_class) |
 
 ## classes_2022.tif
 

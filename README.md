@@ -33,7 +33,7 @@ in South Africa. For every abandoned 30 m pixel, the code asks two questions:
 flowchart LR
     A["Satellite embeddings<br/>(AlphaEarth, 64 values per pixel per year)"] --> B["Compare each abandoned pixel<br/>with reference land in its bioregion"]
     R1["Near-natural reference land"] --> B
-    R2["Transformed land<br/>(cropland, built-up)"] --> B
+    R2["Three contrast pools:<br/>converted land (cropland, built-up),<br/>adjacent bioregions, invaded land"] --> B
     B --> C["Degree of regeneration (0–1)<br/>with a 95% interval"]
     C --> D{"Interval vs<br/>bioregion threshold"}
     D -->|above| E["Near-natural"]
@@ -45,15 +45,25 @@ flowchart LR
   64 numbers. Pixels with similar land cover and vegetation structure get similar numbers.
 - **Reference land.** For each bioregion we take near-natural points that stayed stable from 2017 to 2025 and lie
   away from old fields. Points with invasive alien plants are never used as near-natural references.
+- **Contrast pools.** Three sets of points show what the land should *not* look like: converted land (cropland and
+  built-up), near-natural land of adjacent bioregions, and land with invasive alien plants.
 - **Score.** For each abandoned pixel we find the 25 most similar near-natural points and the 25 most similar
-  transformed points. If the pixel is closer to the near-natural points, its DoR is near 1. If it is closer to
-  the transformed points, its DoR is near 0.
+  points of each contrast pool. Each pool gives one DoR: near 1 if the pixel is closer to the near-natural
+  points, near 0 if it is closer to the contrast points. The three DoRs are combined with a power mean that sits
+  close to the lowest of the three, so a pixel scores high only if it differs from all three pools.
 - **Class.** We resample the reference points to get a 95% interval for each DoR. The class depends on where this
   interval lies relative to a threshold for the bioregion. Because the interval is used, a pixel gets a definite
   class only when the evidence is clear.
-- **Trend.** A Mann-Kendall test and a Theil-Sen slope on the annual GPP and vegetation-height series give the
-  direction of change from 2000 to 2022. *Positive-trend land* is land where at least one of the two increases and
-  no invasive alien plants are mapped.
+- **Trend.** A Mann-Kendall test (p < 0.05) and a Theil-Sen slope on the annual GPP and vegetation-height series
+  give the direction of change from 2000 to 2022. A decrease in either series overrides an increase in the other.
+  *Positive-trend land* is land where at least one of the two increases, neither decreases, and the NIAPS map
+  shows no invasive alien plants (pixels outside the NIAPS map are left out).
+
+| Class in the article and maps | Map code | Returned by `condition.core.classify` | Written by the scoring scripts |
+|---|---|---|---|
+| Near-natural (interval above the threshold) | 1 | `regenerating` | `good` |
+| Indeterminate (interval contains the threshold) | 2 | `indistinguishable` | `indistinguishable` |
+| Severely degraded (interval below the threshold) | 3 | `degraded` | `poor` |
 
 <p align="center">
   <img src="docs/figures/method_reference_selection.png" width="900"
@@ -83,8 +93,11 @@ the article's study domain.
 **Get the files:** download them from Zenodo (DOI added on publication), or make them yourself with
 `pixi run gee-layers` (see [section 3](#3-reproduce-the-article)).
 
-**Open them in QGIS or R/Python:** the files are standard GeoTIFFs. Values are stored as integers to keep the
-files small. Multiply by the band's scale (for example 0.0001 for DoR) to get the real value.
+**Open them in QGIS, R or Python:** the files are standard GeoTIFFs. Values are stored as integers to keep the
+files small, and each band carries its scale factor (for example 0.0001 for DoR) in the file. QGIS and R
+(`terra::rast`) apply the scale for you, so do not multiply again. In Python, `rasterio` returns the stored
+integers: mask the no-data value, then multiply by `src.scales[i]`, or open the file with
+`rioxarray.open_rasterio(path, mask_and_scale=True)`. Check one value: DoR must lie between 0 and 1.
 
 **Open them in Google Earth Engine:** upload each file as an image asset, then paste
 [`gee_load.js`](condition_sa/v8/results/gee_layers/gee_load.js) into the Code Editor. It names the bands, applies
@@ -158,7 +171,7 @@ for site in S:
 ```
 
 `classify` returns `regenerating` (near-natural), `indistinguishable` (indeterminate) or `degraded` (severely
-degraded).
+degraded); the class table above maps the names.
 
 > [!TIP]
 > **Choosing the threshold.** A DoR of 0.5 means that a site is equally similar to both reference sets. In the
@@ -176,8 +189,12 @@ This example is the core of the method. The full South African version in
 - Rules for which near-natural points are references: stable over 2017–2025, away from old fields, and with no
   invasive alien plants.
 
-The trend step is in [`condition.trend`](condition_sa/pipeline/src/condition/trend.py)
-(`theil_sen_mann_kendall` takes one row of annual values per pixel).
+The article's trend step is
+[`condition_sa/v8/30_trajectory_gpp_svh.py`](condition_sa/v8/30_trajectory_gpp_svh.py): Mann-Kendall test
+(p < 0.05, as in the original trajectory map) and Theil-Sen slope per pixel, then seven trend classes. Its
+functions `mk_sen` and `classify` work on any array with one row of annual values per pixel.
+[`50_trajectory_hamed_rao.py`](condition_sa/v8/50_trajectory_hamed_rao.py) repeats the test with a correction for
+serial correlation (Hamed-Rao), as a sensitivity analysis.
 
 ---
 
@@ -204,9 +221,10 @@ pixi run test             # quick check, no network needed
   read `.env` files. Never commit `.env`. The extraction scripts read input assets under
   `projects/ee-gsingh/assets/RECOVER/` (abandoned-cropland layer, SANLC 2022, NIAPS, bioregions). Ask for access,
   or upload your own copies and change the asset paths.
-- **Rust kernels.** Stage 2 (`v8/41_v8_local.py`) needs the Rust kernels in `pipeline/rust_kernels`. They build
-  for Windows (x86_64-pc-windows-gnu) only: `cd pipeline/rust_kernels && pixi run build` copies
-  `condition_rs.dll` next to its Python wrapper. The other stages run on Linux, macOS and Windows.
+- **Rust kernels (optional).** Stage 2 (`v8/41_v8_local.py`) runs on Linux, macOS and Windows. On Windows it can
+  use faster Rust kernels from `pipeline/rust_kernels`: `cd pipeline/rust_kernels && pixi run build` copies
+  `condition_rs.dll` next to its Python wrapper. Without the DLL, or with `V8_RUST=0`, the script uses its
+  numpy/numba path, which gives the same results (the kernel tests check this) but runs more slowly.
 
 </details>
 
@@ -219,7 +237,7 @@ Run from `condition_sa/`. Each stage reads the outputs of the stage before it. T
 |---|---|---|
 | 1. Data | scripts in [Input data](#input-data) (needs network, Earth Engine and Source Cooperative) | embeddings, sample points, trend inputs |
 | 2. Scores | `pixi run paper-scores` (`paper-scores-allnat` for the all-naturals sensitivity analysis) | DoR, 95% interval and class for every pixel and sample point, 2022 |
-| 3. Trends | `pixi run paper-trends` | Mann-Kendall (Hamed-Rao) GPP and height trends |
+| 3. Trends | `pixi run paper-trends` | Mann-Kendall GPP and height trends (Hamed-Rao version as a sensitivity analysis) |
 | 4. Evaluation | `pixi run paper-eval` | spatial cross-validation per bioregion, agreement with expert labels, nested cross-validation |
 | 5. Numbers | `pixi run paper-numbers` | `v8/results/paper_*.json`, supplementary tables |
 | 6. Figures | `pixi run -e gee python v8/60a_example_imagery.py`, then `pixi run paper-figures` | `v8/figures/paper/` |

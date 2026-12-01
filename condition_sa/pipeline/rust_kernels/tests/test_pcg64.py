@@ -7,7 +7,7 @@ Two tiers:
   - fused-kernel tests (`boot_prefix_pcg64` vs `condition._kernels.boot_prefix`):
     need `condition.score` (numba, pandas), which the pixi env does not have.
     Skipped there; run with the geo python
-    (`/c/Users/geethen.singh/.pixi/envs/geo/python.exe -m pytest tests/test_pcg64.py`).
+    (`pixi run python -m pytest tests/test_pcg64.py`).
 """
 from __future__ import annotations
 

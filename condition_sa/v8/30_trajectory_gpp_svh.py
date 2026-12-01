@@ -93,9 +93,9 @@ def check_against_original(n=20000):
     import importlib.util
     spec = importlib.util.spec_from_file_location("orig", lib.HERE.parents[1] / "scripts" / "processing" /
                                                   "export_classification_geotiff.py")
-    src = open(spec.origin, encoding="utf-8").read().replace(r'Path(r"c:\Users\coach\myfiles\postdoc2\code")', "Path('.')")
-    ns = {"__name__": "orig"}
-    exec(compile(src, "orig", "exec"), ns)
+    orig = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(orig)
+    ns = vars(orig)
     t = pq.ParquetFile(RAW).read_row_group(100, columns=["eco_id"] + GPP + SVH).to_pandas().head(n)
     g, s, eco = t[GPP].to_numpy(np.float32), t[SVH].to_numpy(np.float32), t["eco_id"].to_numpy()
     mine = classify(*mk_sen(g), *mk_sen(s))

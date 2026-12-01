@@ -71,7 +71,7 @@ df.to_parquet(OUT + f'national_points{SFX_OUT}.parquet', index=False)
 print('merged rows', len(old), '+', len(new), '=', len(df), df.role.value_counts().to_dict(), flush=True)
 
 # NIAPS for the new points (same sampling as 00b_sample_niaps.py)
-ds = rasterio.open("C:/Users/geethen.singh/projects/postdoc2/data/niaps_binary_30m.tif")
+ds = rasterio.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data", "niaps_binary_30m.tif"))   # same folder as 12_/13_ read
 a, c0, e, f0 = ds.transform.a, ds.transform.c, ds.transform.e, ds.transform.f
 cols_ = np.floor((new.lon.to_numpy() - c0) / a).astype(np.int64)
 rows_ = np.floor((new.lat.to_numpy() - f0) / e).astype(np.int64)

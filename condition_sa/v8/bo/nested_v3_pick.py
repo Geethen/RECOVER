@@ -3,7 +3,7 @@ of the run on all 30 bioregions (J = mean of the 5 outer plot-fold-pair weighted
 cover all 10 plot folds). Also: which neighbour rule (geo_s) and exponent (p) the search favours.
 Output: runs/nested_v3/final_pick.json. Run (optenv): pixi run python ../nested_v3_pick.py"""
 import sys, json
-sys.path.insert(0, r"C:\Users\geethen.singh\projects\postdoc2\code\condition_sa\v8\bo")
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 import numpy as np
 from scipy.stats import spearmanr
 import nested_driver_v3 as nd

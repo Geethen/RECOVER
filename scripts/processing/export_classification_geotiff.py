@@ -41,7 +41,7 @@ from scipy import stats
 
 sys.stdout.reconfigure(line_buffering=True)
 
-BASE_DIR = Path(r"c:\Users\coach\myfiles\postdoc2\code")
+BASE_DIR = Path(__file__).resolve().parents[2]          # repository root
 RAW = BASE_DIR / "data" / "abandoned_ag_gpp_2000_2022_SA.parquet"
 
 YEARS = list(range(2000, 2023))

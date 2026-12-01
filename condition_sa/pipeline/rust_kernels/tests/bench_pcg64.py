@@ -9,7 +9,7 @@ Path (b): fused Rust kernel -- `boot_knn_mean_fused` below, which mirrors
 
 Run with the geo python (numba + pandas are needed for `condition.score`; the
 DLL itself only needs numpy):
-    /c/Users/geethen.singh/.pixi/envs/geo/python.exe tests/bench_pcg64.py
+    pixi run python tests/bench_pcg64.py
 """
 from __future__ import annotations
 

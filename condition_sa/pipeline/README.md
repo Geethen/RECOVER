@@ -12,19 +12,21 @@ For a short example that scores your own sites with this package, see
 | Module | What it does | Main functions |
 |---|---|---|
 | [`whiten.py`](src/condition/whiten.py) | Puts all embeddings on one scale before distances are measured (shrunk whitening), so that no single embedding band dominates the distance | `fit_whitener`, `unit_rows` |
-| [`core.py`](src/condition/core.py) | The degree-of-regeneration (DoR) score for one site: mean cosine distance to the k nearest near-natural and transformed reference points, its bootstrap 95% interval and its class | `cosine_dists_to_set`, `knn_score`, `bootstrap_ci`, `classify` |
 | [`_kernels.py`](src/condition/_kernels.py) | Fast (numba) version of the k-nearest mean, used to score millions of pixels | `topk_mean_rows` |
-| [`trend.py`](src/condition/trend.py) | Theil-Sen slope and Mann-Kendall test for each row of an annual time series | `theil_sen_mann_kendall`, `classify_trend` |
 | [`folds.py`](src/condition/folds.py) | Spatial cross-validation folds (k-fold nearest-neighbour distance matching, knndm) | `knndm_folds` |
-| [`score.py`](src/condition/score.py) | Threshold fitted with spatial blocks held out | `calibrate_threshold_blocked` |
-| [`axis.py`](src/condition/axis.py) | One "naturalness" number per pixel and year (projection of the embedding onto the direction from transformed to near-natural land); used by `national/05_point_years.py` | `fit_axis`, `project` |
 
 The deployed South African score is built from these parts in [`../v8/deploy.py`](../v8/deploy.py). That file
-adds the reference-point rules, the three comparison sets and the deployed settings (`CONFIGS["v3_k25"]`).
+adds the reference-point rules, the three contrast pools and the deployed settings (`CONFIGS["v3_k25"]`). The trend
+classes come from [`../v8/30_trajectory_gpp_svh.py`](../v8/30_trajectory_gpp_svh.py), not from `trend.py`.
 
-`core.py` is copied unchanged from the
-[DegreeofRecovery](https://github.com/Geethen/DegreeofRecovery) repository, so DoR values computed here and there
-are directly comparable.
+## Module for your own sites
+
+[`core.py`](src/condition/core.py) holds the DoR score for one site: mean cosine distance to the k nearest
+near-natural and contrast points, its bootstrap 95% interval and its class (`cosine_dists_to_set`, `knn_score`,
+`bootstrap_ci`, `classify`). It is the same formula as `deploy.py` for one contrast pool, without the spatial
+exclusion, and the main README's own-area example uses it. It is copied unchanged from the
+[DegreeofRecovery](https://github.com/Geethen/DegreeofRecovery) repository. The same code gives the same DoR only
+with the same inputs, reference points and settings.
 
 ## Tests
 
@@ -40,15 +42,17 @@ and checks the map-layer writer on a small synthetic image.
 ## Optional Rust kernels
 
 [`rust_kernels/`](rust_kernels/) holds compiled inner loops that stage 2 of the article (`v8/41_v8_local.py`)
-uses. They build for Windows only; see [`rust_kernels/README.md`](rust_kernels/README.md). No other stage needs
-them.
+uses when they are built. They build for Windows only; see [`rust_kernels/README.md`](rust_kernels/README.md).
+Without them (or with `V8_RUST=0`) the script uses its numpy/numba path, which gives the same results more
+slowly, so stage 2 also runs on Linux and macOS.
 
 ## Other code in this folder
 
 The package began as a pipeline for forest condition in Norway (olivinskog and kalklindeskog stands). It was then
 adapted to an Eastern Cape pilot study; [`../CHANGES_SA.md`](../CHANGES_SA.md) lists those changes. The following
 modules come from that earlier work. **The article does not use them**:
-`refs.py`, `worldcover.py`, `membership.py`, `blocks.py`, `crs.py`, `aef.py`, `aef_backend.py` and `paths.py`.
+`trend.py`, `score.py`, `axis.py`, `refs.py`, `worldcover.py`, `membership.py`, `blocks.py`, `crs.py`, `aef.py`,
+`aef_backend.py` and `paths.py`.
 
 They are kept because the unit tests cover them and other modules import some of their helpers. The pipeline
 scripts that used them (steps `00_` to `09_`), the Eastern Cape pilot and the full description of the Norwegian

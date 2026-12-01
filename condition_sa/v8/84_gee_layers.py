@@ -66,7 +66,7 @@ FILES = {
         ("dor_lo", 1e-4, "Lower bound of the 95% DoR interval (reference-pool bootstrap)"),
         ("dor_hi", 1e-4, "Upper bound of the 95% DoR interval (reference-pool bootstrap)"),
         ("dor_threshold", 1e-4, "Bioregion DoR threshold (Youden's J, stable naturals vs converted land)"),
-        ("condition_index", 1e-4, "DoR rescaled to 0-1 with one national monotone spline (comparable across bioregions; not used in the article)")]),
+        ("condition_index", 1e-4, "Auxiliary: DoR rescaled to 0-1 with one national monotone spline; not used in the article (use dor and condition_class)")]),
     f"classes_{YEAR}": ("uint8", 0, "MODE", [
         ("condition_class", 1, "Condition class: 1 near-natural (interval above threshold), 2 indeterminate "
                                "(interval contains threshold), 3 severely degraded (interval below threshold)"),
@@ -281,8 +281,9 @@ def readme(summary, worst_share, n_pos_nan):
          "trajectory, i.e. the domain of the manuscript's condition and trajectory numbers. Condition bands are nodata in "
          f"the bioregions that are not reported ({', '.join(map(str, sorted(deploy.SKIP)))}) and where no class could be "
          "fitted. Trajectory bands cover the whole domain.", "",
-         "Decode: real value = stored value x scale (offset 0). Band scales are also stored in the GeoTIFF metadata, "
-         "but Earth Engine ignores them, so apply them in code (see `gee_load.js`).", ""]
+         "Decode: real value = stored value x scale (offset 0). The band scales are stored in the GeoTIFF metadata. "
+         "QGIS and R (terra) apply them on load, so do not multiply again; rasterio returns the stored integers "
+         "(mask nodata, then multiply by src.scales); Earth Engine ignores them, so `gee_load.js` applies them.", ""]
     for f, (dt, nod, pyr, spec) in FILES.items():
         s = summary[f]
         L += [f"## {f}.tif", "", f"{dt}, nodata {nod}, {s['pixels']:,} pixels with data, {s['MB']:.1f} MB. "

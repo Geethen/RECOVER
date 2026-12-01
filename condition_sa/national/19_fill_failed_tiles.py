@@ -9,7 +9,7 @@ split, so this samples each cell as SUB x SUB sub-rectangles instead. Same stack
 resumes. Pixels on a shared edge can appear twice; 20_fill_points.py drops duplicate coordinates.
 
 Output: code/data/abandoned_fill/<ix>_<iy>_<k>.parquet (same columns as abandoned_ag_gpp_2000_2022_SA.parquet)
-Run:    /c/Users/geethen.singh/projects/RECOVER/.venv/Scripts/python.exe national/19_fill_failed_tiles.py
+Run:    pixi run python national/19_fill_failed_tiles.py
 """
 import os
 import time

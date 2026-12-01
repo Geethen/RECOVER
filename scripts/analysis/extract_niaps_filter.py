@@ -24,7 +24,7 @@ from tqdm.auto import tqdm
 
 sys.stdout.reconfigure(line_buffering=True)
 
-BASE_DIR = Path(r"c:\Users\coach\myfiles\postdoc2\code")
+BASE_DIR = Path(__file__).resolve().parents[2]          # repository root
 DATA_DIR = BASE_DIR / "data"
 
 ALL_ECOS = [81, 41, 38, 40, 97, 48, 89, 90, 101, 88, 110,
