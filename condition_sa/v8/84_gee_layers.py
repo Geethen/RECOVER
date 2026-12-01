@@ -66,7 +66,7 @@ FILES = {
         ("dor_lo", 1e-4, "Lower bound of the 95% DoR interval (reference-pool bootstrap)"),
         ("dor_hi", 1e-4, "Upper bound of the 95% DoR interval (reference-pool bootstrap)"),
         ("dor_threshold", 1e-4, "Bioregion DoR threshold (Youden's J, stable naturals vs converted land)"),
-        ("condition_index", 1e-4, "DoR rescaled to 0-1 with the national monotone spline (HCAS-type calibration)")]),
+        ("condition_index", 1e-4, "DoR rescaled to 0-1 with one national monotone spline (comparable across bioregions; not used in the article)")]),
     f"classes_{YEAR}": ("uint8", 0, "MODE", [
         ("condition_class", 1, "Condition class: 1 near-natural (interval above threshold), 2 indeterminate "
                                "(interval contains threshold), 3 severely degraded (interval below threshold)"),

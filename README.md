@@ -55,6 +55,15 @@ flowchart LR
   direction of change from 2000 to 2022. *Positive-trend land* is land where at least one of the two increases and
   no invasive alien plants are mapped.
 
+<p align="center">
+  <img src="docs/figures/method_reference_selection.png" width="900"
+       alt="Reference selection and scoring: (a) the rules that build the reference and contrast pools for each bioregion, (b) the steps for each old-field pixel, (c) a plan view of the spatial rules.">
+</p>
+<p align="center"><sub><b>How the reference points are chosen and each pixel is scored</b> (Fig. S7 of the article).
+<b>a</b>, near-natural points become references only if they are stable, more than 2 km from old fields and free of
+invasive alien plants; the three contrast pools are converted land, adjacent bioregions and invaded land.
+<b>b</b>, steps for each old-field pixel. <b>c</b>, plan view of the spatial rules.</sub></p>
+
 The article gives the full method and the reasons for each setting.
 
 ---

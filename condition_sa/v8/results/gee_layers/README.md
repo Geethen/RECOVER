@@ -17,7 +17,7 @@ uint16, nodata 65535, 35,733,577 pixels with data, 403.0 MB. Earth Engine pyrami
 | b2 | dor_lo | 0.0001 | Lower bound of the 95% DoR interval (reference-pool bootstrap) |
 | b3 | dor_hi | 0.0001 | Upper bound of the 95% DoR interval (reference-pool bootstrap) |
 | b4 | dor_threshold | 0.0001 | Bioregion DoR threshold (Youden's J, stable naturals vs converted land) |
-| b5 | condition_index | 0.0001 | DoR rescaled to 0-1 with the national monotone spline (HCAS-type calibration) |
+| b5 | condition_index | 0.0001 | DoR rescaled to 0-1 with one national monotone spline (comparable across bioregions; not used in the article) |
 
 ## classes_2022.tif
 

@@ -1,15 +1,19 @@
-"""Condition assessment for olivinskog / kalklindeskog from AlphaEarth embeddings.
+"""Condition and trajectory of abandoned cropland from AlphaEarth annual embeddings.
 
-Two steps, run in order:
+The package behind the RECOVER article (abandoned cropland in South Africa).
 
-  step 1  trajectory classification  (condition.trend)
-          z-score -> Theil-Sen slope + Mann-Kendall test on an annual scalar
-          derived from the 64-d embedding. Ported from RECOVER
-          (scripts/analysis/analyze_trajectories.py, test_trend_classification.py).
+  condition   degree of regeneration (DoR): mean cosine distance to the k nearest
+              near-natural and transformed reference points in a shrunk-whitened
+              metric, with a bootstrap 95% interval and a class
+              (condition.core, condition.whiten; the deployed South African
+              version is v8/deploy.py). condition.core is copied unchanged from
+              DegreeofRecovery/paper_release/src/degree_of_recovery.
 
-  step 2  condition scoring          (condition.core, condition.axis)
-          Degree-of-Recovery kNN cosine score against good/bad reference pools.
-          Ported from DegreeofRecovery/paper_release/src/degree_of_recovery.
+  trajectory  Theil-Sen slope and Mann-Kendall test on annual series
+              (condition.trend).
+
+The package began as a forest-condition pipeline for Norway. pipeline/README.md
+lists the modules the article uses and the ones it does not.
 """
 
 from condition.core import (
