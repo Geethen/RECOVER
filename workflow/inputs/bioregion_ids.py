@@ -191,7 +191,7 @@ def main():
                         help="Only process recovery score files")
     parser.add_argument("--refs_only", action="store_true",
                         help="Only process reference sample files")
-    parser.add_argument("--project", type=str, default="ee-gsingh")
+    parser.add_argument("--project", type=str, default=os.environ.get("EE_PROJECT", "ee-gsingh"))
     args = parser.parse_args()
 
     init_gee(args.project)

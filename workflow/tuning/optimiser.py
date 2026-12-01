@@ -2,7 +2,7 @@
 
 Runs in the separate optimiser environment (workflow/tuning/optenv: pytorch + botorch) and calls the evaluator of
 the stage (stage1_bioregion.py or stage2_local.py) in the main environment as a subprocess, so the locked paper
-environment is untouched. Every trial is appended to workflow/tuning/runs/<stage>/trials.jsonl (resumable):
+environment is untouched. Every trial is appended to results/tuning/<stage>/trials.jsonl (resumable):
 parameters, objectives, held-back values, constraints, feasibility, hypervolume so far, Pareto flag.
 
 Objectives are expressed as change from the deployed (starting) setting in units of a tolerance per objective;
@@ -12,7 +12,7 @@ draws; after that each batch of q trials maximises the noisy expected hypervolum
 process per objective and constraint. Failed evaluations enter the model with the worst observed values.
 Selection ("pick" mode): the rule is fixed before any result is read; see pick().
 Inputs: the stage's evaluator script (STAGES below); for stage 2, --base = JSON with the stage-1 parameters.
-Outputs: workflow/tuning/runs/<stage>/trials.jsonl, front.json, pick.json, pick_params.json.
+Outputs: results/tuning/<stage>/trials.jsonl, front.json, pick.json, pick_params.json.
 Run: cd workflow/tuning/optenv && pixi run python ../optimiser.py stage1 --n 120 --q 2
      cd workflow/tuning/optenv && pixi run python ../optimiser.py pick stage1
 """

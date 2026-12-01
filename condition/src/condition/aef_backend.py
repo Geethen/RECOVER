@@ -12,7 +12,7 @@ is unchanged here. What this module adds is a choice of *who fetches the block*.
 
 `loader`
     `aef_loader_plus` (VirtualiZarr + virtual-tiff over obstore), the fork, expected
-    as the sibling checkout condition_sa/aef_loader_plus. Two things it does that
+    as the checkout `aef_loader_plus` at the repository root (a git submodule). Two things it does that
     the GDAL path cannot:
 
       * **the COG header is parsed once, ever.** Turning a tile's header into a
@@ -53,7 +53,7 @@ MANIFEST_CACHE = CACHE / "aef_manifests"
 
 # Where the fork lives. The `geo` env carries an `aef_loader_plus.pth` pointing
 # at a checkout under $HOME, and that copy can be OLDER than the sibling checkout
-# (condition_sa/aef_loader_plus) -- it is missing the STRtree index query and the
+# (`aef_loader_plus` at the repository root) -- it is missing the STRtree index query and the
 # uint8-view LUT gather. So the sibling is put in front of it rather than trusted
 # to be the one that imports. Set AEF_LOADER_PATH to override, or point it at nothing to take
 # whatever `import aef_loader` finds on its own.

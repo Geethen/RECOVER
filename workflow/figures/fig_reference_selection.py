@@ -1,8 +1,8 @@
 """Supplementary figure: how the reference and contrast points of the condition score are chosen.
 
 It illustrates the decision rules for selecting reference points (local vs bioregion reference points, closeness in
-embedding space, the 8 km ring, the 3 km buffer).
-  a  the pools, built once per bioregion: the reference pool (untransformed -> stable -> > 3 km from old fields ->
+embedding space, the 8 km ring, the 3 km exclusion).
+  a  the pools, built once per bioregion: the reference pool (untransformed -> stable -> > 2 km from old fields (old-field buffer) ->
      not invaded -> >= MIN_STABLE left) and the three contrast pools (converted, adjacent bioregions, invaded)
   b  the steps for one old-field pixel: bioregion scope (reported; local ring = sensitivity analysis); the 3 km
      exclusion around the pixel; the K nearest in embedding space; combination of the DoRs; class

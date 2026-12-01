@@ -5,12 +5,12 @@ land only). Same population, scope and reported bioregions as numbers/headline_n
 numbers/ecology_summaries.py, 2022. No scores are recomputed; every run is an existing output of
 scoring/score_oldfields.py. The scope of every row is the reported scope scorer.REPORT_SCOPE (bioregion "bio";
 DOR_REPORT_SCOPE=hyb gives the hybrid "local where available, else bioregion", with a "bioregion-wide references" row).
-  deployed                 : stable reference, 3 km old-field rule, three contrast pools, in-sample thresholds
+  deployed                 : stable reference, 2 km old-field buffer, three contrast pools, in-sample thresholds
   bioregion-wide           : cls_bio for every pixel (no local radius); with scope bio it equals "deployed", so the
                              comparison row is then the hybrid ("local references where available")
   all untransformed ref    : DOR_ALL_NATURALS=1 run (refitted thresholds)
-  no invaded pool          : DOR_NO_NIAPS run (refitted thresholds)
-  no old-field rule        : DOR_NO_OLDRULE=1 run (refitted thresholds)
+  no invaded pool          : the noniaps_ files every main run writes (refitted thresholds)
+  no old-field buffer      : DOR_NO_OLDRULE=1 run (refitted thresholds)
   out-of-fold thresholds   : lowest / highest of the 5 block-fold thresholds per bioregion (as in headline_numbers.py)
   threshold shift          : deployed threshold +- 0.01 / 0.02 raw DoR units
 Also: which contrast pool set the DoR (lowest sub-score), nationally and per biome.
@@ -77,7 +77,7 @@ def main():
                            "allnat_oldfield_scores_thresholds_2022.json"),
                           ("no invaded contrast pool", "oldfield_scores_noniaps/noniaps_2022_*.parquet",
                            "noniaps_oldfield_scores_thresholds_2022.json"),
-                          ("no 3 km old-field rule", "oldfield_scores_noold/noold_2022_*.parquet",
+                          ("no old-field buffer", "oldfield_scores_noold/noold_2022_*.parquet",
                            "noold_oldfield_scores_thresholds_2022.json")):
         c = run_cls(pat, tf).reindex(pid).to_numpy()
         cls[name] = np.where(pd.isna(c), "no_data", c)

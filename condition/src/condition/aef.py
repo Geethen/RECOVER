@@ -6,7 +6,7 @@ as 8192x8192 int8 COGs -- one directory per year and UTM zone -- plus a spatial
 index (`aef_index.parquet`) with one row per (tile, year).
 
 Three properties of the mirror drive the whole design of this module. They were
-measured, not assumed; `scripts/09_bench_reads.py` reproduces the numbers.
+measured, not assumed; `scripts/09_bench_reads.py` (an earlier pilot script on the research branch) reproduced the numbers.
 
 1. **The COGs are BAND-interleaved with 1024x1024 blocks.** Reading a 32x32
    window is therefore not cheap: GDAL must fetch one 1024x1024 block *per band*,
@@ -228,7 +228,7 @@ def dequantise(raw: np.ndarray) -> np.ndarray:
         linear         v = raw / 127
         signed_square  v = (raw / 127.5)^2 * sign(raw)
 
-    `scripts/09_check_gee_parity.py` compares both against
+    `scripts/09_check_gee_parity.py` (an earlier pilot script on the research branch) compared both against
     `GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL` at the same coordinates. Over 400
     pixels of this AOI in 2024, `signed_square` reproduces Earth Engine exactly
     -- cosine 1.000000, implied scale 1.0000, max |difference| 0.011, which is
@@ -528,7 +528,7 @@ def extract_polygon_pixels(
 ) -> pd.DataFrame:
     """Serial convenience API over `extract_from_tile`.
 
-    For a full run use `scripts/02_extract_embeddings.py`, which shards by tile,
+    For a full run the earlier pilot script `scripts/02_extract_embeddings.py` (research branch) was used. It shards by tile,
     runs tiles concurrently and resumes -- this path has no checkpoint.
     """
     tiles = tiles_for_geometries(gdf, years, index)

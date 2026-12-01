@@ -205,7 +205,7 @@ def write_tmp(path, f, rows, cols, arrs, tf, W, H):
             dst.update_tags(i, name=name, scale=str(sc), offset="0", description=desc)
         dst.scales = tuple(s[1] for s in spec)
         dst.offsets = (0.0,) * len(spec)
-        dst.update_tags(source="RECOVER condition_sa/workflow/maps/export_layers.py", year=str(YEAR), scope=SCOPE,
+        dst.update_tags(source="RECOVER workflow/maps/export_layers.py", year=str(YEAR), scope=SCOPE,
                         config=scorer.CONFIG, encoding="real = stored * scale")
     return keep.sum(), len(starts)
 

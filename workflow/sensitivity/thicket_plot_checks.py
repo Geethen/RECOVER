@@ -6,7 +6,7 @@ geographic-neighbour test. Those scripts use a simpler two-pool set-up (shared.D
 vs converted + variable untransformed points).
 
 Here every arm uses scorer.build(N, 20, 2022) (national_points_v3 and the deployed scorer.CONFIG: k, shrinkage,
-stability cut, 3 km old-field rule, invaded points never references, adjacent-bioregion pool, deployed combination of
+stability cut, 2 km old-field buffer, invaded points never references, adjacent-bioregion pool, deployed combination of
 the available sub-scores conv / adj / niaps). Probes: the 2,353 SBAPP training plots of the thicket condition map
 (points.parquet set "plot"), whitened with the bioregion-20 whitener; and the stable reference points themselves
 (self-scored).

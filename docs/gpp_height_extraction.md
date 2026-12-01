@@ -1,6 +1,6 @@
 # Abandoned Agriculture GPP Extraction Methodology
 
-This document outlines the systematic steps performed by `abandoned_ag_extract.py` to extract Gross Primary Productivity (GPP) data for abandoned agricultural areas in South Africa.
+This document outlines the systematic steps performed by `workflow/inputs/gpp_height_series.py` to extract Gross Primary Productivity (GPP) data for abandoned agricultural areas in South Africa.
 
 ## Workflow Overview
 
@@ -32,20 +32,22 @@ For each grid cell, the following sub-steps occur:
 2.  **Batching**: Pixels are grouped into batches (standard size: 3000 pixels).
 3.  **Parallel Execution**: Uses a `ThreadPoolExecutor` with 20 parallel workers.
 4.  **High-Volume API**: Calls `ee.data.computeFeatures` to fetch data directly into a Pandas DataFrame using GEE’s High-Volume endpoint.
-5.  **Thread-Safe Saving**: Appends results to the main CSV file using a threading lock to prevent file corruption.
+5.  **Thread-Safe Saving**: Writes the results to the main Parquet file through a DuckDB buffer, so that parallel workers do not corrupt the file.
 
 ### Step 5: Checkpointing and Error Handling
 *   **Resumability**: A `.checkpoint.json` file tracks successfully completed grid cells.
 *   **Retry Logic**: Includes an exponential backoff decorator for GEE API calls to handle transient network errors or rate limits.
 
 ### Step 6: Post-Extraction Analytics
-*   **Summary Statistics**: Generates a file (`..._summary_stats.csv`) containing count, mean, std, min, and max for every year.
-*   **Temporal Trends**: Generates a file (`..._trends.csv`) that averages GPP across all pixels for each year, useful for plotting vegetation recovery/degradation over time.
+*   **Summary Statistics**: Generates a file (`..._summary_stats.csv`) with the mean and standard deviation of each GPP year.
+*   **Temporal Trends**: The script writes no trend file. The per-pixel trend test (Mann-Kendall with a Theil-Sen slope) is in `workflow/trends/trends_mann_kendall.py`.
 
 ---
+
+The main output is `data/external/abandoned_ag_gpp_2000_2022_SA.parquet` (one row per pixel).
 
 ## Sanity Check Parameters
 *   **Spatial Resolution**: 30 meters.
 *   **Temporal Range**: Jan 1, 2000 – Dec 31, 2022.
-*   **Coordinate System**: WGS84 (EPSG:4326) for output CSV.
+*   **Coordinate System**: WGS84 (EPSG:4326) for the output.
 *   **Masking**: Strict abandoned ag (Class 10) only.

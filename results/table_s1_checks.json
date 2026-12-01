@@ -34,7 +34,7 @@
  ],
  "reported_n": 34,
  "stability_pass_pct_reported": 41.7,
- "stability_and_3km_pass_pct_reported": 28.5,
+ "stability_and_buffer_pass_pct_reported": 28.5,
  "stable_pct_range": [
   14.3,
   47.45,

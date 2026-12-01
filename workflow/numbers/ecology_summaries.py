@@ -74,7 +74,7 @@ def shares(c):
 def main():
     d = load()
     rep = d[d.reported]
-    names = pd.read_csv(paths.EXTRACTED / "summary_bioregion.csv", usecols=[0, 1])
+    names = pd.read_csv(paths.BIOREGION_NAMES)
     names = dict(zip(names.bioregion_id.astype(int), names.bioregion.str.replace(" Bioregion", "", regex=False)))
     rows = []
     for b, x in rep.groupby("bioregion_id"):

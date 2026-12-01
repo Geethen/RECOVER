@@ -13,8 +13,8 @@ adjacent-bioregion distance 28.5 km, power mean p = -10, every pool at least 35 
               boundary (cap 2,000); (niaps) the core invaded points of the bioregion (niaps_frac3 = 1),
               used only where the bioregion has enough of them
   score       m = mean cosine distance to the k nearest references of a pool, with every reference within 3 km
-              of the probe excluded; DoR per contrast pool = m_contrast / (m_good + m_contrast), so a low
-              value is reference-like and a high value is contrast-like; the pool DoRs are combined by a
+              of the probe excluded; DoR per contrast pool = m_contrast / (m_good + m_contrast), so a high
+              value (near 1) is reference-like and a low value is contrast-like; the pool DoRs are combined by a
               power mean (p = -10, close to the minimum; `combine`)
   index       `fit_final_calibration` / `calibrate_final` rescale the raw DoR to a 0-1 condition index with
               one national monotone spline per year (common/spline.py). Knots: 0.1st percentile, median of
@@ -80,7 +80,7 @@ CHUNK = 2048
 # How the per-term DoRs are combined (power mean, mean or min, set per CONFIG).
 # DOR_AGG overrides it for comparison runs.
 AGG = os.environ.get("DOR_AGG", _C["agg"])
-NO_OLDRULE = os.environ.get("DOR_NO_OLDRULE") == "1"   # reference pool without the 3 km old-field rule
+NO_OLDRULE = os.environ.get("DOR_NO_OLDRULE") == "1"   # reference pool without the old-field buffer (old_km)
 # DOR_GRID_FULL=1: the 240 m grid points (pid ras_*, inputs/sample_round_raster_candidates.py) took their role from
 # SANLC alone; this sensitivity run drops grid "good" points that fail the natural-land criteria 1-3 (SBTN or natural
 # forest >= 0.52, gHM <= 0.1, BII >= 0.7; workflow/inputs/natural_criteria_grid.py) and grid "bad" points that pass them,
@@ -305,9 +305,9 @@ def score_conv(m: Model, X, xy, whitened=False):
 
 def fit_final_calibration(year: int, C: pd.DataFrame | None = None) -> dict:
     """National spline knots from the national sample's raw DoR (reported bioregions). `C` (pid, role,
-    bioregion_id, cultivated_test, dor) = those scores; default results/national_scored_<year>.parquet."""
+    bioregion_id, cultivated_test, dor) = those scores; default results/point_scores_national_<year>.parquet."""
     if C is None:
-        C = pd.read_parquet(paths.RESULTS / f"national_scored_{year}.parquet",
+        C = pd.read_parquet(paths.RESULTS / f"point_scores_national_{year}.parquet",
                             columns=["pid", "role", "bioregion_id", "cultivated_test", "dor"])
     C = C[["pid", "role", "bioregion_id", "cultivated_test", "dor"]]
     C = with_old_dist(C.merge(pd.read_parquet(paths.POINTS / "national_points_v3.parquet",
@@ -322,7 +322,7 @@ def fit_final_calibration(year: int, C: pd.DataFrame | None = None) -> dict:
          float(C.loc[stable, "dor"].median()), float(C.dor.quantile(0.999))]
     out = {"year": year, "aggregation": AGG, "config": CONFIG, "settings": _C, "x_values": x, "y_values": list(spline.Y_DEFAULT),
            "method": "ClassicHCAS calibrate(): splinefun monoH.FC, clipped to [0, 1]",
-           "score": f"full DoR ({AGG} of conv, adjacent-bioregion and NIAPS DoRs; reads national_scored_<year>, which must be scored with the same AGG)",
+           "score": f"full DoR ({AGG} of conv, adjacent-bioregion and NIAPS DoRs; reads point_scores_national_<year>, which must be scored with the same AGG)",
            "knots": "0.1st pct, median cropland+built-up, median stable naturals, 99.9th pct (national sample, "
                     "reported bioregions)", "n_points": int(len(C)), "n_stable": int(stable.sum())}
     (paths.RESULTS / f"point_scores_calibration_{year}.json").write_text(__import__("json").dumps(out, indent=1))
@@ -334,7 +334,7 @@ def calibrate_final(raw, year: int):
     k = __import__("json").loads((paths.RESULTS / f"point_scores_calibration_{year}.json").read_text())
     if k.get("aggregation", "mean") != AGG:
         raise ValueError(f"point_scores_calibration_{year}.json knots are for {k.get('aggregation', 'mean')!r}, AGG is "
-                         f"{AGG!r}: rescore national_scored_{year} and rerun fit_final_calibration")
+                         f"{AGG!r}: rescore point_scores_national_{year} and rerun fit_final_calibration")
     return spline.calibrate(np.asarray(raw, float), k["x_values"], k["y_values"]).astype(np.float32)
 
 

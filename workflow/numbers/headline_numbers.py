@@ -7,7 +7,7 @@ headline scope under "report_scope", and downstream readers take [scorer.REPORT_
 
 Hybrid rule: a pixel (or national sample point) takes its local score -- DoR, 95% interval, class against the local
 threshold of its bioregion -- when it has one (a ring of >= 25 stable untransformed and >= 25 converted points within
-8-50 km, scoring/score_oldfields.py), and otherwise its bioregion score against the bioregion threshold. The rule is
+8 km, widened until it holds them, scoring/score_oldfields.py), and otherwise its bioregion score against the bioregion threshold. The rule is
 applied per year; local coverage is the same in 2022 and 2025. No scores are recomputed: everything comes from the
 old-field scoring outputs (main, all-untransformed and no-NIAPS runs).
 
@@ -122,7 +122,7 @@ def main():
     pos = d.traj_class.isin([1, 2, 3]) & (d.niaps == 0)
     rep = d.reported
     out = {"report_scope": scorer.REPORT_SCOPE,   # headline scope: bio (hyb = sensitivity)
-           "rule": "local score where the pixel has one (8-50 km ring), else bioregion score",
+           "rule": "local score where the pixel has one (ring from 8 km, widened as needed), else bioregion score",
            "n_pixels_reported": int(rep.sum()),
            "local_share_reported": {y: round(float(d.loc[rep, f"use_loc_{y}"].mean()), 4) for y in (2022, 2025)},
            "local_area_Mha_reported": round(float(d.loc[rep, "use_loc_2022"].sum() * HA / 1e6), 3),

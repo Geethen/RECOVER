@@ -1,6 +1,6 @@
 {
  "report_scope": "bio",
- "rule": "local score where the pixel has one (8-50 km ring), else bioregion score",
+ "rule": "local score where the pixel has one (ring from 8 km, widened as needed), else bioregion score",
  "n_pixels_reported": 35740327,
  "local_share_reported": {
   "2022": 0.9998,

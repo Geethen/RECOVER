@@ -47,7 +47,7 @@ Data folders (see [`common/paths.py`](common/paths.py)):
 | [driver_covariates.py](inputs/driver_covariates.py), [driver_covariates_chelsa_gem.py](inputs/driver_covariates_chelsa_gem.py) | Landscape, climate and slope covariates of the cells that hold old fields (driver analysis) |
 | [dem_covariates_albany.py](inputs/dem_covariates_albany.py) | Terrain covariates of the Albany Thicket points (k and scope check) |
 
-## 2. scoring/ — condition scores (task `scores`)
+## 2. scoring/ — condition scores (tasks `scores` and `scores-sensitivity`)
 
 | Script | What it does |
 |---|---|
@@ -75,8 +75,8 @@ Data folders (see [`common/paths.py`](common/paths.py)):
 | Script | What it does |
 |---|---|
 | [nested_search.py](tuning/nested_search.py) | Nested spatial cross-validation with multi-objective Bayesian optimisation (the run that chose the settings) |
-| [select_setting.py](tuning/select_setting.py) | The pre-stated rule that picks the deployed setting from all data |
-| [select_setting_invaded_decisive.py](tuning/select_setting_invaded_decisive.py) | Nested estimate of an alternative selection (invaded AUC and decisive share) |
+| [select_setting.py](tuning/select_setting.py) | The pre-stated rule applied to all data (its pick was the earlier `nested_inv` setting) |
+| [select_setting_invaded_decisive.py](tuning/select_setting_invaded_decisive.py) | The rule (invaded AUC and decisive share, equal weight) that the deployed `v3_k25` setting came from, with a nested estimate |
 | [optimiser.py](tuning/optimiser.py) | The BoTorch optimiser loop |
 | [evaluator.py](tuning/evaluator.py) | Scores one setting on the folds; extends [evaluator_decisive.py](tuning/evaluator_decisive.py) → [evaluator_fast.py](tuning/evaluator_fast.py) → [evaluator_base.py](tuning/evaluator_base.py) |
 | [stage1_bioregion.py](tuning/stage1_bioregion.py), [stage2_local.py](tuning/stage2_local.py), [stage2_inputs.py](tuning/stage2_inputs.py) | Bioregion-scope and local-scope evaluation building blocks |
@@ -130,5 +130,10 @@ Data folders (see [`common/paths.py`](common/paths.py)):
 
 Environment variables change what the scoring scripts compute, for the sensitivity analyses: `DOR_CONFIG`
 (scoring configuration, default `v3_k25`), `DOR_ALL_NATURALS`, `DOR_NOADJ`, `DOR_CUT`, `DOR_NO_OLDRULE`,
-`DOR_NO_NIAPS`, `DOR_NEAR`, `DOR_INV_REF`, `DOR_GRID_FULL`, `DOR_REPORT_SCOPE`, and `DOR_RUST=0` (numpy path
+`DOR_NEAR`, `DOR_INV_REF`, `DOR_GRID_FULL`, `DOR_REPORT_SCOPE`, and `DOR_RUST=0` (numpy path
 instead of the Rust kernels). `DOR_TEST=<bioregion>` scores one bioregion only, for a quick check.
+
+`pixi run scores-sensitivity` makes the two runs that stage 5 reads (`DOR_ALL_NATURALS=1` and `DOR_NO_OLDRULE=1`).
+The other Table S2 rows (`results/extra_sensitivity.json`, committed) need four more 2022 runs of
+`scoring/score_oldfields.py`, one each with `DOR_NOADJ=1`, `DOR_CUT=0.01`, `DOR_CUT=0.02` and `DOR_INV_REF=1`,
+followed by `sensitivity/sensitivity_table.py`.

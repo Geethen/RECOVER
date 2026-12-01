@@ -69,7 +69,7 @@ PROBE_SRC = os.environ.get("DOR_PROBE_SOURCE", "")                             #
 # How the contrast-pool DoRs are combined: min by default, mean with DOR_AGG=mean
 AGG = os.environ.get("DOR_AGG", "min")
 assert AGG in ("min", "mean"), AGG
-SFX = os.environ.get("DOR_SUFFIX", "")          # sample version of the point tables ("_v3" = the final sample)
+SFX = os.environ.get("DOR_SUFFIX", "_v3")          # sample version of the point tables ("_v3" = the final sample)
 t0 = time.time()
 
 
@@ -236,7 +236,7 @@ def main():
     adj = oc.adjacency(R, ids)
     N = pd.read_parquet(paths.POINTS / f"national_points{SFX}.parquet")
     N = N.merge(pd.read_parquet(paths.POINTS / "old_field_dist_v3.parquet"), on="pid", how="left")
-    assert SFX == "_v3" and N["d_old_m"].notna().all(), "old-field distances exist for the v3 sample only (58_)"
+    assert SFX == "_v3" and N["d_old_m"].notna().all(), "old-field distances exist for the v3 sample only (inputs/oldfield_distance.py)"
     N = N.merge(pd.read_parquet(paths.POINTS / f"niaps_national{SFX}.parquet")[["pid", "niaps_frac3"]], on="pid", how="left")
     N["niaps_frac3"] = N["niaps_frac3"].fillna(0.0)
     N["core_km"] = oc.core_km(N, R, D, ids, tf)

@@ -237,8 +237,8 @@ Run from the repository root. Each stage reads the outputs of the stage before i
 | Stage | Command | Output |
 |---|---|---|
 | 1. Inputs | scripts in `workflow/inputs/` (see [Input data](#input-data); needs network, Earth Engine and Source Cooperative) | embeddings, sample points, trend inputs |
-| 2. Scores | `pixi run scores` (`scores-all-naturals` for the all-naturals sensitivity analysis) | DoR, 95% interval and class for every old-field pixel and sample point, 2022 |
-| 3. Trends | `pixi run trends` | Mann-Kendall GPP and height trends (Hamed-Rao version as a sensitivity analysis) |
+| 2. Scores | `pixi run scores`, then `pixi run scores-sensitivity` (two sensitivity runs that stage 5 reads) | DoR, 95% interval and class for every old-field pixel and sample point, 2022 |
+| 3. Trends | `pixi run trends` | Mann-Kendall GPP and height trends, and the Hamed-Rao version that later stages also read |
 | 4. Evaluation | `pixi run evaluate`, and `pixi run evaluate-expert` if you have the expert points | spatial cross-validation per bioregion, nested cross-validation, agreement with expert labels |
 | 5. Numbers | `pixi run numbers` | `results/headline_numbers.json` and the other summaries, supplementary tables |
 | 6. Figures | `pixi run -e gee python workflow/figures/example_imagery.py`, then `pixi run figures` | `results/figures/` |
@@ -285,9 +285,12 @@ vegetation-height products on Earth Engine, CHELSA V2.1, GEM-15 and MODIS burned
   They will be archived with the derived inputs.
 - Stage 2 also scores 2025, because `workflow/numbers/headline_numbers.py` reads both years. The article and the
   maps report 2022 only.
-- The expert thicket-condition points are not public. Without them, the expert-agreement results (`evaluate-expert`,
-  the expert panel of the validation figure and the expert-correlation figure) can only be compared with the
-  committed reference JSON. Every other stage runs from public data.
+- The expert thicket-condition points are not public. Without them, `evaluate-expert` cannot run, and the expert
+  panel of the validation figure stays empty; its committed reference is `results/expert_years.json`. The
+  expert-correlation figure is rebuilt from the committed log `results/tuning/nested_v3/expert_corr.jsonl`.
+  Every other stage runs from public data.
+- Table S1 reads the per-bioregion cross-validation rows from the committed
+  `results/crossval_bioregions_v3_oofw_*.json` files, so it does not need a rerun of stage 4.
 
 </details>
 

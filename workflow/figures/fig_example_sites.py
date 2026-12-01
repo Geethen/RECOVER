@@ -172,7 +172,7 @@ def dor_panel(ax, p, rng):
 
 
 def locator(ax, sites):
-    """Inset: South Africa (Natural Earth 110 m, shipped with pyogrio's test fixtures, as 44_'s Lesotho mask) with
+    """Inset: South Africa (Natural Earth 110 m, shipped with pyogrio's test fixtures, as the Lesotho mask in figures/main_figures.py) with
     the two sites; lon/lat axes scaled by cos(29 deg) so the outline is not stretched."""
     from pathlib import Path
 

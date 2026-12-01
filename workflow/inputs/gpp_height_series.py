@@ -243,7 +243,7 @@ def main():
     default_output = str(paths.EXTERNAL / "abandoned_ag_gpp_2000_2022_SA.parquet")
 
     parser = argparse.ArgumentParser(description='Extract GPP data for abandoned agriculture areas.')
-    parser.add_argument('--project', type=str, default='ee-gsingh', help='GEE Project ID')
+    parser.add_argument('--project', type=str, default=os.environ.get('EE_PROJECT', 'ee-gsingh'), help='GEE Project ID')
     parser.add_argument('--output', type=str, default=default_output, help='Output path (.parquet or .csv)')
     parser.add_argument('--start_year', type=int, default=2000, help='Start year')
     parser.add_argument('--end_year', type=int, default=2022, help='End year')

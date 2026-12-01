@@ -142,7 +142,7 @@ def main():
         description="Extract NIAPS invasive species values for recovery scores")
     parser.add_argument("--eco_id", type=int, default=None,
                         help="Single ecoregion to process")
-    parser.add_argument("--project", type=str, default="ee-gsingh")
+    parser.add_argument("--project", type=str, default=os.environ.get("EE_PROJECT", "ee-gsingh"))
     args = parser.parse_args()
 
     init_gee(args.project)

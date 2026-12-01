@@ -83,7 +83,7 @@ rt = round(time.time() - t0)
 with open(OUT + 'README_prep.md', 'a') as f:
     f.write(f"""
 # national_points.parquet
-Produced by workflow/inputs/sample_table.py from national/data/aef/sample (meta.parquet + yearly shards 2017-2025). Rows: {len(df)} (one per meta point with a 2022 embedding; expert rows excluded). Roles: {df.role.value_counts().to_dict()}.
+Produced by workflow/inputs/sample_table.py from data/extracted/aef/sample (meta.parquet + yearly shards 2017-2025). Rows: {len(df)} (one per meta point with a 2022 embedding; expert rows excluded). Roles: {df.role.value_counts().to_dict()}.
 Columns: pid, role (good/bad/unlabelled), bioregion_id, x, y (Albers m), lon, lat, cultivated_test (bool), block,
 A00..A63 (2022 embedding, float32), M00..M63 (mean of L2-unit yearly embeddings 2017-2025, float32),
 n_years, iav, iav_1721 (identical definitions to points.parquet: iav over all available years, iav_1721 over 2017-2021 only; NaN if fewer than 3 years).

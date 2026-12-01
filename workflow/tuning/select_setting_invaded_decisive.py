@@ -6,8 +6,8 @@ feasible trial (shared design + that fold's qLogNEHVI trials; floors and coverag
 setting's OUTER values are pooled over the 5 folds (median over the 30 held-out bioregions; J = mean of the 5 outer
 plot-fold pairs). Values come from the stored trials (unsnapped). Also reports the rank of the deployed setting
 (DEP below) inside each fold, as a check that it is among the best on this rule too.
-Inputs: workflow/tuning/runs/nested_v3/shared.jsonl and fold<i>.jsonl (nested_search.py).
-Outputs: workflow/tuning/runs/nested_v3/invdec_rule.json.
+Inputs: results/tuning/nested_v3/shared.jsonl and fold<i>.jsonl (nested_search.py).
+Outputs: results/tuning/nested_v3/invdec_rule.json.
 Run: cd workflow/tuning/optenv && pixi run python ../select_setting_invaded_decisive.py
 """
 import sys, json

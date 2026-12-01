@@ -1,9 +1,11 @@
 """Calculates the distance from every sample point to the nearest old-field pixel.
 
-Reference rule: an untransformed point is in the reference (good) pool only if it is more than 3 km
-(shared.EXCL_M) from every old-field pixel, so that no old field is compared with references on or next to other old
-fields. The rule applies to the reference pool only; the converted, adjacent-bioregion and invaded pools keep the
-per-probe 3 km exclusion alone. Old fields are all 35.9 M pixels of the old-field layer (fields cultivated in the
+Reference rule: an untransformed point is in the reference (good) pool only if it is more than old_km
+(scorer.CONFIGS; 2 km in the deployed setting) from every old-field pixel, so that no old field is compared with
+references on or next to other old fields. The rule applies to the reference pool only; the converted,
+adjacent-bioregion and invaded pools keep the per-probe 3 km exclusion alone. This script only computes the distance
+d_old_m; the buffer distance is applied in common/scorer.py. Old fields are all 35.9 M pixels of the old-field layer
+(fields cultivated in the
 1960s that were natural in SANLC 1990), whatever their SANLC 2022 class. Distances are capped: points farther than
 10 km from an old field get inf.
 

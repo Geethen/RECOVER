@@ -5,7 +5,7 @@ Per bioregion (with its biome): abandoned area (all pixels of the 1990 abandoned
 bioregion), with a local score, and why a bioregion is not reported (scorer.SKIP). Area in kha (0.09 ha / pixel).
 
 Inputs: data/extracted/aef/abandoned/points.parquet, results/trajectory_gpp_svh.parquet,
-        results/oldfield_scores/2022_*.parquet, data/extracted/summary_bioregion.csv
+        results/oldfield_scores/2022_*.parquet, data/bioregion_names.csv
 Outputs: results/population_table.csv (per bioregion) and results/population_table_biome.csv
 Run: pixi run python workflow/numbers/population_table.py
 """
@@ -37,7 +37,7 @@ def main():
     p["reported"] = ~p.bioregion_id.isin(list(scorer.SKIP))
     p["scored"] = p.natural & p.has_traj & p.reported
     p["local"] = p.scored & p.r_km.notna()
-    nm = pd.read_csv(paths.EXTRACTED / "summary_bioregion.csv", usecols=[0, 1])
+    nm = pd.read_csv(paths.BIOREGION_NAMES)
     nm = dict(zip(nm.bioregion_id, nm.bioregion))
     g = p.groupby("bioregion_id").agg(abandoned=("pid", "size"), still_natural=("natural", "sum"),
                                       with_trajectory=("has_traj", "sum"), scored=("scored", "sum"),

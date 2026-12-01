@@ -44,7 +44,7 @@ KARTLEGGING_GPKG = Path(
 )
 
 # SA: one layer, one forest type -- all mapped stands restricted to bioregion
-# 30 (Eastern Cape pilot AOI), see condition_sa/CHANGES_SA.md. The Norway
+# 30 (Eastern Cape pilot AOI), see condition/HISTORY.md. The Norway
 # six-layer / two-type structure is preserved as a comment for reference:
 #   MI_olivinskog, NiN5k_olivinskog, HB13_olivinskog -> olivinskog
 #   MI_kalklindeskog, NiN5k_kalklindeskog, HB13_kalklindeskog -> kalklindeskog
@@ -70,7 +70,7 @@ AEF_NODATA = -128
 # The COGs store the unit-normalised float embedding quantised to int8. A single
 # global scale factor cancels out of cosine distance (the metric both the
 # trajectory axis and the DoR score use), so nothing downstream depends on the
-# exact value -- see scripts/09_check_gee_parity.py.
+# exact value -- see scripts/09_check_gee_parity.py (an earlier pilot script on the research branch).
 AEF_INT8_SCALE = 1.0 / 127.0
 
 # One COG block on the ground: 1024 px x 10 m. Both readers address blocks in
@@ -83,7 +83,7 @@ BLOCK_M = 1024 * 10.0
 #   "linear"         v = raw / 127         what this pipeline has always applied
 #   "signed_square"  v = (raw/127.5)^2 * sign(raw)    what Earth Engine returns
 #
-# `scripts/09_check_gee_parity.py` measured both against
+# `scripts/09_check_gee_parity.py` (an earlier pilot script on the research branch) measured both against
 # GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL over 400 pixels of this AOI:
 #
 #              cosine to GEE   implied scale   ||v||     max |GEE - ours|

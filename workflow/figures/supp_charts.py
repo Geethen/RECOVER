@@ -298,7 +298,7 @@ def make_figure_2(out_dir):
         ("Trend test with autocorrelation correction", "Trend test, autocorrelation correction"),
         ("Hamed\u2013Rao test with false-discovery-rate control", "Trend test, FDR control"),
         ("All untransformed points as reference", "All untransformed points as reference"),
-        ("No 3 km rule", "No 3 km rule"),
+        ("No old-field buffer", "No old-field buffer"),
         ("No invaded contrast pool", "No invaded contrast pool"),
         ("No adjacent-bioregion contrast pool", "No adjacent-bioregion pool"),
         ("Stability cut at the 1st percentile", "Stability cut at 1st percentile"),

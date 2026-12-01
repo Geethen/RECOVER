@@ -40,7 +40,7 @@ to the k references the score uses, for the near-natural pool (d_good) and for t
 pools together (d_bad); smaller (more local) is preferred in ties.
 Inputs: workflow/tuning/nested_split_v3.json and the evaluator's inputs (data/points/,
 results/tuning/plot_twcv_weights.parquet).
-Outputs: workflow/tuning/runs/nested_v3/ (shared.jsonl, fold<i>.jsonl, fold<i>.log, report.json; NESTED_OUT
+Outputs: results/tuning/nested_v3/ (shared.jsonl, fold<i>.jsonl, fold<i>.log, report.json; NESTED_OUT
 overrides the folder, for test runs). The trial logs of the reported run are kept in results/tuning/nested_v3/.
 Run: cd workflow/tuning/optenv && pixi run python ../nested_search.py run --fast --parallel
      (commands: run | fold --fold i | report; options: --n_acq, --q, --fast, --parallel, --folds, --mc, --restarts,

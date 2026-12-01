@@ -1,8 +1,8 @@
 """Ranking metrics for the expert-labelled thicket points: class-pair AUCs per thicket type and a paired cell bootstrap.
 
 J is the mean of the three class-pair AUCs (intact/severe, intact/moderate, moderate/severe), averaged over the
-three thicket types (arid, mesic, valley). An AUC of 1 means every point of the first class scores as more
-degraded than every point of the second. The bootstrap resamples 5 km cells, not points, so that
+three thicket types (arid, mesic, valley). An AUC of 1 means every point of the first (less degraded) class has a
+higher DoR (scores as less degraded) than every point of the second. The bootstrap resamples 5 km cells, not points, so that
 spatially clustered points do not make the confidence interval too narrow.
 
 Inputs: score vectors and expert labels passed in by the caller (no files are read here).

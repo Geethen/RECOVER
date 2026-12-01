@@ -512,7 +512,7 @@ def class_shares(s):
 def bioregion_labels(d, ax, key=True):
     """Number the reported bioregions on the map (6 pt, white halo) and write the number -> name key."""
     m = _MAPX
-    names = pd.read_csv(paths.EXTRACTED / "summary_bioregion.csv", usecols=[0, 1])
+    names = pd.read_csv(paths.BIOREGION_NAMES)
     names = dict(zip(names.bioregion_id.astype(int), names.bioregion.str.replace(" Bioregion", "", regex=False)))
     ids = sorted(set(d.loc[d.reported, "bioregion_id"].astype(int)) & set(names) & set(np.unique(m["R"])),
                  key=lambda b: names[b])
