@@ -1,13 +1,15 @@
-"""Imagery for the worked-example figure (figures/fig_example_sites.py; user, 2026-10-25): dated very-high-resolution
-Esri World Imagery Wayback chips (figures/wayback.py) and Landsat 5 true-colour composites, on one Web Mercator square
-per site so that every tile has the same extent.
+"""Imagery for the worked-example figure (figures/fig_example_sites.py): dated very-high-resolution Esri World Imagery
+Wayback chips (figures/wayback.py) and Landsat 5 true-colour composites, on one Web Mercator square per site so that
+every tile has the same extent.
 
   Landsat 5 C2 L2, median of all scenes with < 30% cloud cover in a three-year window (QA cloud and shadow masked),
   bands 3-2-1, reflectance 0-0.18; 30 m, so the old field shows as a shape, not as vegetation.
   Wayback: the capture date and sensor come from the Wayback metadata service at zoom 17 (not the release date).
 
-Output: data/example_imagery/<site>_<source>_<date>.png and index.json. Needs earthengine-api (project ee-gsingh):
-run with the `geo` pixi env, e.g. ~/.pixi/envs/geo/python.exe workflow/figures/example_imagery.py
+Needs earthengine-api (Earth Engine project from env EE_PROJECT, default ee-gsingh) and internet access.
+Inputs: Earth Engine (Landsat 5), Esri Wayback tile service
+Outputs: data/points/example_imagery/<site>_<source>_<date>.png and index.json
+Run: pixi run -e gee python workflow/figures/example_imagery.py
 """
 import paths
 import os
@@ -25,7 +27,7 @@ import wayback as wf  # noqa: E402
 
 OUT = paths.POINTS / "example_imagery"
 HALF_M = 450.0                      # half-width of the square on the ground (m)
-SITES = {   # centre of the 300 m example block (picked from 2022/2025 classes and checked on the imagery)
+SITES = {   # centre of the 300 m example block (picked from the 2022/2025 classes, checked on the imagery)
     "recovered": {"lon": 25.279572, "lat": -33.834384, "wayback": ["2010-09-28", "2024-02-20"]},
     "degraded": {"lon": 26.284885, "lat": -33.447242, "wayback": ["2010-07-30", "2023-03-22"]},
 }

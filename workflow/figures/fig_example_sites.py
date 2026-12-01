@@ -1,17 +1,20 @@
-"""Worked example (user, 2026-10-25): two old fields with the same Stage 1 trajectory (GPP and height up, 2000-2022,
-not on NIAPS invasions) and opposite Stage 2 classes, shown on dated imagery.
+"""Worked example: two old fields with the same trajectory and opposite condition classes, on dated imagery.
 
+Both blocks have a positive trajectory (GPP and height up, 2000-2022, not on NIAPS invasions).
   rows       a  "recovered": Eastern Fynbos-Renosterveld near Gqeberha, near-natural in 2022 and 2025
              b  "still degraded": Albany Thicket / Sub-Escarpment Savanna, severely degraded in 2022 and 2025
              (300 m blocks picked from the national pixels: >= 90% both up, >= 90% one class in both years; then
              checked on the imagery: other near-natural candidates with strong height gains were pine stands)
   columns    Landsat 5 1988-1990 and 1999-2001 (30 m), Esri Wayback c. 2010 and latest (0.5 m); old fields of the
              1960s maps outlined in yellow, the example block dashed white
-             Stage 1: DoR of each block pixel, 2022, against its threshold (2022 only since 2026-11-07)
-             Stage 2: block mean GPP and short-vegetation height, % of their 2000-2004 mean, with Theil-Sen lines (reported class, scorer.REPORT_SCOPE:
-             bioregion class since 2026-11-12; with DOR_REPORT_SCOPE=hyb local references where the pixel has a ring,
-             else bioregion)
-Imagery from figures/example_imagery.py (data/example_imagery). Output: figures/paper/fig_example_sites.{pdf,png}
+             condition: DoR of each block pixel, 2022, against its threshold (reported class, scorer.REPORT_SCOPE:
+             bioregion class; with DOR_REPORT_SCOPE=hyb local references where the pixel has a ring, else bioregion)
+             trend: block mean GPP and short-vegetation height, % of their 2000-2004 mean, with Theil-Sen lines
+
+Inputs: data/points/example_imagery/ (figures/example_imagery.py), data/extracted/aef/abandoned/points.parquet,
+        results/oldfield_scores/, results/oldfield_scores_thresholds_<year>.json, results/trajectory_gpp_svh.parquet,
+        data/external/abandoned_ag_gpp_2000_2022_SA_filled.parquet
+Outputs: results/figures/fig_example_sites.{pdf,png}
 Run: pixi run python workflow/figures/fig_example_sites.py
 """
 import glob
@@ -29,7 +32,7 @@ import paths
 import scorer
 import shared
 
-RS = scorer.REPORT_SCOPE      # "bio" since 2026-11-12 (user); hyb = local where the pixel has a ring, else bioregion
+RS = scorer.REPORT_SCOPE      # "bio"; hyb = local where the pixel has a ring, else bioregion
 
 pf = paths.load_script("figures/main_figures.py", "pf")
 plt, MM, INK, INK2, MUTED, GRID = pf.plt, pf.MM, pf.INK, pf.INK2, pf.MUTED, pf.GRID
@@ -220,7 +223,7 @@ def main():
         for k, t in enumerate(s["tiles"]):
             ax = ax_(x0 + k * (tw + gap), yb, tw, tw)
             tile(ax, site, t, p, s["lon"], s["lat"], half, k == 0)
-        xa = x0 + 4 * (tw + gap) + 10           # since 2026-11-07: condition (Stage 1) first, then trend (Stage 2)
+        xa = x0 + 4 * (tw + gap) + 10           # condition first, then trend
         ax = ax_(xa, yb + 2, 9, tw - 4)
         ax.set_ylim(*lim)
         dor_panel(ax, p, rng)

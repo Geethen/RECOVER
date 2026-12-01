@@ -1,22 +1,29 @@
-"""Expert M vs the sub-objectives across the nested_v3 parameter settings (user, 2026-11-22).
+"""Compares the expert-point ranking (M) with the sub-objectives of the tuning search across its parameter settings.
 
 Question: the expert classification points exist only in Albany Thicket, and the optimisation never reads them.
 Do settings that score higher on the sub-objectives (training-plot M, transformed AUC, invaded AUC, adjacent AUC,
-decisive share) also give a higher M on the expert test points? One row per distinct setting of the nested_v3
-trials (shared start settings + the five outer folds' proposals).
+decisive share) also give a higher M on the expert test points? One row per distinct setting of the nested search
+trials (shared start settings + the proposals of the five outer folds).
 
-Expert M: the thicket (bioregion 20) model of the setting, built exactly as nested_eval_v3.plots_J builds it (full
-2022 sample, same whitener, stability cut, old-field rule, adjacent pool, invaded pool, power-mean combination,
-geo_s rule), scores the 1,832 expert intact / moderate / severe points; M = mean over the three thicket types of
-the three class-pair AUCs (unweighted, as evaluation/expert_points.py / a1.Evaluator.J). Also the pairwise AUCs.
-Training-plot M ("J"): the same model on all 2,353 SBAPP plots, unweighted and TWCV-weighted (per-plot weights of
-runs/plot_twcv_weights.parquet are for the search/outer/inner splits only, so the weighted all-plot value is not
-reported; the logged Jw_search value is kept). Check: J on the search plots recomputed here must equal the logged
-J_search_2022 of the trial.
-Other sub-objectives: read from the trial record (every record holds all 30 bioregions): medians over bioregions
-EXCLUDING bioregion 20 (the thicket) so that they are independent of the thicket labels, and including it.
-Output: v8/bo/runs/nested_v3/expert_corr.jsonl (resumable), then expert_corr_summary.json from --summary.
-Run (from code/condition_sa): pixi run python workflow/evaluation/expert_vs_objectives.py [--summary]
+Expert M: the thicket (bioregion 20) model of the setting, built as workflow/tuning/evaluator.plots_J builds it
+(full 2022 sample, same whitener, stability cut, old-field rule, adjacent pool, invaded pool, power-mean
+combination, geo_s rule), scores the 1,832 expert intact / moderate / severe points; M = mean over the three
+thicket types of the three class-pair AUCs (unweighted, as common/expert_metrics.Evaluator.J). The pairwise
+AUCs are also stored.
+Training-plot M ("J"): the same model on all 2,353 SBAPP plots, unweighted. The weighted all-plot value is not
+reported, because the per-plot weights (TWCV) are defined for the search/outer/inner splits only. Check: J on the
+search plots recomputed here must equal the logged J_search_2022 of the trial.
+Other sub-objectives: read from the trial record (every record holds all 30 bioregions): medians over
+bioregions excluding bioregion 20 (the thicket), so that they are independent of the thicket labels, and
+including it.
+With --deployed the deployed setting (scorer.CONFIG "v3_k25") is evaluated in the same table, to mark it in the
+figure (it is not part of the correlations). With --summary the correlations are computed.
+
+Inputs: trial logs results/tuning/nested_v3/shared.jsonl and fold0-4.jsonl (workflow/tuning/nested_search.py),
+  data/points/test_points.parquet, emb_2022.parquet.
+Outputs: results/tuning/nested_v3/expert_corr.jsonl (resumable), expert_corr_deployed.json,
+  expert_corr_table.csv and expert_corr_summary.json (from --summary).
+Run: pixi run python workflow/evaluation/expert_vs_objectives.py [--deployed | --summary]
 """
 from __future__ import annotations
 
@@ -70,7 +77,7 @@ def probes(C):
 
 
 def thicket_model(C, P):
-    """The bioregion-20 pools and whitener of nested_eval_v3.plots_J for setting P."""
+    """The bioregion-20 pools and whitener of workflow/tuning/evaluator.plots_J for setting P."""
     MIN_STABLE, MIN_NIAPS, MIN_BUILT = nv.SIZES[P.get("min_sizes", "new")]
     k = int(P["k"])
     Y = C.Y[YEAR]
@@ -158,7 +165,7 @@ def run():
 
 def deployed():
     """The deployed setting (scorer.CONFIG v3_k25) in the same table: expert M, plot M and the sub-objectives from a
-    full evaluation of all bioregions with the nested_v3 evaluator (for marking it in the figure; not in the correlations)."""
+    full evaluation of all bioregions with the tuning evaluator (to mark it in the figure; not in the correlations)."""
     C = Ctx()
     ex = probes(C)
     P = {"k": 25, "shrink": 0.625, "cut": 0.05, "old_km": 2.0, "p": -10.0, "adj_km": 28.5, "geo_s": 1.0, "excl_km": 3.0,

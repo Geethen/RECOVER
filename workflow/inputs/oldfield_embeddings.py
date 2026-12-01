@@ -1,13 +1,16 @@
-"""Extract AlphaEarth embeddings for every abandoned pixel (inputs/oldfield_points.py) in the given years.
+"""Extracts AlphaEarth embeddings for every old-field pixel (workflow/inputs/oldfield_points.py) in the given years.
 
-Same reader as inputs/embeddings_extract.py (balanced chunk profile, shared VirtualTiffReader, 4 attempts per
-shard). One shard = one year x one AEF tile, written as <year>_<cell>.parquet with columns
-pid (int64) + A00..A63 (float32, NaN for nodata); finished shards are skipped, so a re-run resumes.
-Cost is set by distinct 1024 px AEF blocks x years (~7,800 blocks hold abandoned pixels).
+It uses the same reader as workflow/inputs/embeddings_extract.py (balanced chunk profile, shared VirtualTiffReader,
+4 attempts per shard). One shard is one year x one AEF tile, written as <year>_<cell>.parquet with the columns
+pid (int64) and A00..A63 (float32, NaN for nodata). Finished shards are skipped, so a rerun resumes. Cost is set
+by the number of distinct 1024 px AEF blocks times years (about 7,800 blocks hold old-field pixels). Failed shards
+are listed in failed_shards.json and the script exits with an error; run it again to retry them.
 
-Run:  pixi run python workflow/inputs/oldfield_embeddings.py --years 2022,2025
-      re-extracted tiles: ... --points points_fill.parquet --tag fill_  (shards <year>_fill_<cell>.parquet)
-      (--cells N limits to the N smallest tiles, for a timing test)
+Inputs:  data/extracted/aef/abandoned/points.parquet (or the file named by --points)
+Outputs: data/extracted/aef/abandoned/<year>_<tag><cell>.parquet shards, failed_shards*.json
+Run:     pixi run python workflow/inputs/oldfield_embeddings.py --years 2022,2025
+         re-extracted tiles: add --points points_fill.parquet --tag fill_  (shards <year>_fill_<cell>.parquet)
+         --cells N limits the run to the N smallest tiles (for a timing test)
 """
 from __future__ import annotations
 

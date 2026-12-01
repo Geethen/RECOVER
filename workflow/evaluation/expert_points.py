@@ -1,14 +1,18 @@
-"""Deployed v8 score in 2022 and in 2025 against the thicket expert labels.
+"""Scores the thicket expert points with the deployed DoR in 2022 and 2025 and ranks them against the expert classes.
 
-Probes: the independent expert-consensus test points (intact / moderate / severe; the 305 points the
-experts called "transformed" are kept as a control) and the 2,353 SBAPP RF training plots, each with
-the embedding of the scoring year. Every probe is scored with the Albany Thicket (bioregion 20) model
-of `common/scorer.py` built from the v3 national sample in that year (contemporaneous pools); the published
-J_test = 0.724 used the older thicket-block pools, so the 2022 number here is a re-run under the
-deployed national design, not a copy of it.
-J = mean over the three thicket types of the three class-pair AUCs (20_autoresearch.Evaluator);
-2025 - 2022 difference with a paired 5 km-cell bootstrap (20_autoresearch.paired_boot).
-Output: v8/results/expert_years.json, v8/results/expert_years_scores.parquet, v8/figures/expert_years.png
+Probes: the independent expert-consensus test points (intact / moderate / severe; the 305 points the experts
+called "transformed" are kept as a control) and the 2,353 SBAPP random-forest training plots, each with the
+embedding of the scoring year. Every probe is scored with the Albany Thicket (bioregion 20) model of
+`common/scorer.py` built from the national sample of that year (contemporaneous pools), with the deployed
+settings. The value stored under "published_deployed_J_test_2022" (0.724) was obtained with the thicket-block
+pools, so the 2022 value written here is a re-run under the national design, not a copy.
+J = mean over the three thicket types of the three class-pair AUCs (common/expert_metrics.Evaluator);
+the 2025 - 2022 difference comes with a paired 5 km-cell bootstrap (common/expert_metrics.paired_boot).
+
+Inputs: data/points/test_points.parquet, points.parquet, emb_<year>.parquet, and the national sample
+  that scorer.national loads (data/points/).
+Outputs: results/expert_years.json, results/expert_years_scores.parquet, results/figures/expert_years.png
+Run: pixi run python workflow/evaluation/expert_points.py
 """
 import importlib.util
 import json

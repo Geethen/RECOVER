@@ -1,28 +1,35 @@
-"""Evaluator of the third nested run (nested_v3; user, 2026-11-21): tuning/evaluator_decisive.py with these changes.
+"""Final evaluator of the nested search: scores one candidate setting on all bioregions and on the field plots.
 
-  1. 2022 only: one national sample (2022), plot J and plots_scored from 2022 (keys J_<part>_2022,
-     Jw_<part>_2022, plots_scored_2022). The 2025 sample is not loaded.
-  2. Bioregions: stage1_eval.REGIONS without 76 (West Coast Renosterveld, scorer.SKIP).
-  3. "reportable" per bioregion (configuration-independent, fixed): the bioregion meets the reporting rule of the
-     deployed maps, i.e. it is not in scorer.SKIP and its full 2022 sample holds >= 35 stable reference points
-     under the deployed rules (untransformed "good" points with iav <= the 5% quantile of its cropland iav,
-     farther than 3 km from every old field, not invaded: niaps_frac3 = 0). The driver applies the coverage
-     constraint nat_scored >= 0.95 only to these bioregions. "n_ref_deployed" gives the count.
-  4. Combination of the per-term DoRs by the power-mean exponent "p" (combine_p; p = 1 arithmetic mean, p = 0
-     geometric mean, p -> -inf minimum; the search uses -10..1). Same formula as stage1_eval.combine
-     (agg_t = t <-> p = 1 - 51 (1 - t)), so p = 1 gives the same bits as agg_t = 1.
-  5. Minimum pool sizes 35 (MIN_STABLE, MIN_NIAPS, MIN_BUILT; were 25, 25, 20): the stable pool of a fold is used
-     only with >= max(35, k) points (as before with 25), the invaded pool enters only with >= 35 core points
-     (and, in the folds, >= k as before), the built-up AUC needs >= 35 scored built-up points.
-     "min_sizes": "old" restores 25 / 25 / 20 (test only).
+Extends evaluator_decisive.py (which extends evaluator_fast.py, evaluator_base.py and stage1_bioregion.py). One call
+evaluates one setting (k, whitener shrinkage, stability cut, old-field buffer, power-mean exponent p, adjacent-land
+distance, neighbour rule geo_s) and returns, per bioregion, the AUCs of untransformed (near-natural) points against
+cropland, built-up land, invaded land and adjacent land, the decisive share and neighbour distances, plus the plot
+J on every outer/inner plot-fold split. The search (nested_search.py) reads the inner part while it optimises an
+outer fold and the outer part only after that fold's setting is chosen.
+
+What this layer changes relative to evaluator_decisive.py:
+  1. 2022 only: one national sample (2022); plot J and plots_scored come from 2022 (keys J_<part>_2022,
+     Jw_<part>_2022, plots_scored_2022).
+  2. Bioregions: stage1_bioregion.REGIONS without 76 (West Coast Renosterveld, in scorer.SKIP).
+  3. "reportable" per bioregion (independent of the setting): the bioregion is not in scorer.SKIP and its full 2022
+     sample holds >= 35 stable reference points under the deployed rules (untransformed "good" points with
+     iav <= the 5% quantile of its cropland iav, farther than 3 km from every old field, not invaded:
+     niaps_frac3 = 0). The search applies the coverage constraint nat_scored >= 0.95 only to these bioregions.
+     "n_ref_deployed" gives the count.
+  4. The per-pool DoRs (contrast pools) are combined by a power mean with exponent "p" (combine_p; p = 1 arithmetic
+     mean, p = 0 geometric mean, p -> -inf minimum; the search uses -10..1). Same formula as
+     stage1_bioregion.combine (agg_t = t <-> p = 1 - 51 (1 - t)), so p = 1 gives the same values as agg_t = 1.
+  5. Minimum pool sizes of 35 (MIN_STABLE, MIN_NIAPS, MIN_BUILT; the earlier layers use 25, 25, 20): the stable pool
+     of a fold is used only with >= max(35, k) points, the invaded pool enters only with >= 35 core points (and,
+     in the folds, >= k), and the built-up AUC needs >= 35 scored built-up points. "min_sizes": "old" restores
+     25 / 25 / 20 (for tests only).
   6. Neighbour rule "geo_s" in [0, 1] for the stable reference pool (G) and the converted pool (B): each query
      takes the n ground-nearest pool points beyond the 3 km exclusion, then the k most similar of these in
      embedding space, with n = round(k (N / k) ** geo_s), N = pool size (so the log of n / k is linear in
-     geo_s). geo_s = 0: the k ground-nearest (pure ground neighbours, the geo<k> arm of geo_eval.py);
-     geo_s = 1 (or n >= N): every pool point is a candidate, i.e. exactly the embedding k-NN of
-     nested_eval_dec (same code path, same bits). Adjacent and invaded pools keep the embedding k-NN.
-     Applied everywhere the score is used: fold pools (AUC probes, decisive share and its threshold), the
-     neighbour distances, and the full-data bioregion-20 model for the plots.
+     geo_s). geo_s = 0: the k ground-nearest points (pure ground neighbours); geo_s = 1 (or n >= N): every pool
+     point is a candidate, i.e. exactly the embedding k-NN of evaluator_decisive.py. Adjacent and invaded pools
+     keep the embedding k-NN. The rule is used wherever the score is used: fold pools (AUC probes, decisive share
+     and its threshold), the neighbour distances, and the full-data bioregion-20 model for the plots.
      Bootstrap (decisive share) with the same rule: in each draw the pool is resampled (Poisson(1) copies);
      for n <= N_EXACT = 2000 the n ground-nearest COPIES beyond 3 km are taken in ground order, then the k most
      similar copies among them (exact); for n > 2000 the eligible points are the n ground-nearest of the
@@ -31,10 +38,14 @@
      Speed-ups that do not change the rule: the ground mask uses float32 squared distances from centred
      coordinates (a few metres of error at the 3 km edge); the exact draws search the 3k + 60 most similar
      candidates first and redo a query on all candidates when a draw finds fewer than k included copies there.
-  Everything else (folds, whitener, stability cut, old-field buffer, adjacent selection, 3 km exclusion, TWCV
-  weights, AUCs, decisive share with B = 100 and 150 + 150 query points, out-of-fold Youden threshold) as
-  tuning/evaluator_decisive.py. Check: test_nested_v3.py (geo_s = 1, p = 1, min_sizes old -> nested_eval_dec values).
+Everything else (folds, whitener, stability cut, old-field buffer, adjacent selection, 3 km exclusion, TWCV
+weights, AUCs, decisive share with B = 100 and 150 + 150 query points, out-of-fold Youden threshold) is as in
+evaluator_decisive.py.
+Inputs: data/points/points.parquet, data/points/emb_2022.parquet, results/tuning/plot_twcv_weights.parquet
+(twcv_weights.py), workflow/tuning/nested_split_v3.json (fixed outer-fold split).
+Outputs: a JSON result on stdout ("RESULT {...}"); with --serve, one result per JSON line read from stdin.
 Run: pixi run python workflow/tuning/evaluator.py '{"k": 35}'     or     ... --serve
+Imported by nested_search.py (which runs it as a --serve subprocess in the main environment).
 """
 from __future__ import annotations
 
@@ -66,9 +77,9 @@ YEAR = 2022
 
 
 def combine_p(T, p):
-    """Power mean of the per-term DoRs with exponent p (stage1_eval.combine's formula)."""
+    """Power mean of the per-term DoRs with exponent p (same formula as stage1_bioregion.combine)."""
     T = np.stack(T).astype(np.float64)
-    if p <= -1000:                                            # sentinel: the minimum (agg_t 0 of earlier runs)
+    if p <= -1000:                                            # sentinel: the minimum
         return np.min(T, axis=0)
     T = np.maximum(T, 1e-9)
     if abs(p) < 1e-9:
@@ -143,7 +154,7 @@ def means(pools, Zq, xq, k, excl, P):
 
 
 def geo_knn_km(p, Zq, xq, k, excl, n):
-    """nf.geo_knn_km with the geo rule (n None -> nf.geo_knn_km)."""
+    """evaluator_fast.geo_knn_km with the geo rule (n None -> evaluator_fast.geo_knn_km)."""
     if n is None:
         return nf.geo_knn_km(p, Zq, xq, k, excl)
     out = np.full((len(Zq), k), np.nan)
@@ -281,7 +292,7 @@ class Ctx:
         return b not in scorer.SKIP and self.n_ref[b] >= REPORT_MIN
 
 
-# --------------------------------------------------------------------------- region (nested_eval_dec.region + changes)
+# --------------------------------------------------------------------------- region (as evaluator_decisive.region)
 def region(C, R, P):
     Y = C.Y[YEAR]
     MIN_STABLE, MIN_NIAPS, MIN_BUILT = SIZES[P.get("min_sizes", "new")]

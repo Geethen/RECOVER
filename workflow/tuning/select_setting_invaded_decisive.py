@@ -1,10 +1,15 @@
-"""Nested estimate of the 2026-11-22 selection (user): settings ranked on invaded AUC and decisive share with equal
-weight (each scaled by its range over the feasible settings, summed). Per outer fold i of runs/nested_v3, the rule
-is applied to the INNER values of every feasible trial (shared design + that fold's qLogNEHVI trials; floors and
-coverage as nested_driver_v3.select); the top setting's OUTER values are pooled over the 5 folds (median over the
-30 held-out bioregions; J = mean of the 5 outer plot-fold pairs). Values come from the stored trials (unsnapped).
-Also the ranks of the deployed setting (v3_k25, the 4th on all data) inside each fold.
-Output: runs/nested_v3/invdec_rule.json. Run (optenv): pixi run python ../nested_v3_invdec.py"""
+"""Nested estimate of a selection rule that weighs invaded AUC and decisive share equally.
+
+Settings are ranked on invaded AUC and decisive share with equal weight (each scaled by its range over the feasible
+settings, then summed). For each outer fold i of the nested search, the rule is applied to the INNER values of every
+feasible trial (shared design + that fold's qLogNEHVI trials; floors and coverage as nested_search.select); the top
+setting's OUTER values are pooled over the 5 folds (median over the 30 held-out bioregions; J = mean of the 5 outer
+plot-fold pairs). Values come from the stored trials (unsnapped). Also reports the rank of the deployed setting
+(DEP below) inside each fold, as a check that it is among the best on this rule too.
+Inputs: workflow/tuning/runs/nested_v3/shared.jsonl and fold<i>.jsonl (nested_search.py).
+Outputs: workflow/tuning/runs/nested_v3/invdec_rule.json.
+Run: cd workflow/tuning/optenv && pixi run python ../select_setting_invaded_decisive.py
+"""
 import sys, json
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 import numpy as np

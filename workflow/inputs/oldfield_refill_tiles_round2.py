@@ -1,12 +1,16 @@
-"""Second round of re-extraction (2026-10-25): 50 km cells that the original extraction left empty or < 60% full.
+"""Second round of re-extraction: 50 km cells that the first extraction left empty or less than 60% full.
 
-The user saw gaps on the Fig. 2 density map (north-east and east coast). A count of the abandoned-land mask per
-50 km coveringGrid cell (asset `RECOVER/abandoned_ag` == 10, 30 m) against the extracted pixels found 42 cells with
-no pixels (Limpopo: Central Bushveld, Lowveld, Mopane; the former Transkei) and 18 with < 60% of the mask pixels
-(elsewhere the extracted/mask ratio is ~1.1, the 3x3 closing adds pixels) -- c. 0.55 Mha of mask pixels. Round 1
-(inputs/oldfield_refill_tiles.py, 2026-10-18) had recovered 7 cells. Same stack and sub-rectangle sampling as 19_; partial
-cells are re-extracted whole and 20c_ drops the pixels that already exist.
-Output: code/data/abandoned_fill2/<ix>_<iy>_<k>.parquet. Run: pixi run -e gee python workflow/inputs/oldfield_refill_tiles_round2.py
+A count of the old-field mask per 50 km coveringGrid cell (asset `RECOVER/abandoned_ag` == 10, 30 m), compared with
+the extracted pixels, found 42 cells with no pixels (Limpopo: Central Bushveld, Lowveld and Mopane; the former
+Transkei) and 18 cells with less than 60% of the mask pixels. Elsewhere the ratio of extracted to mask pixels is
+about 1.1, because the 3 x 3 closing adds pixels. Together the gaps hold about 0.55 Mha of mask pixels. The first
+round (workflow/inputs/oldfield_refill_tiles.py) had recovered 7 cells. This script uses the same stack and
+sub-rectangle sampling; partial cells are re-extracted whole, and
+workflow/inputs/oldfield_refill_merge_round2.py drops the pixels that already exist.
+
+Inputs:  Earth Engine layers (as workflow/inputs/oldfield_refill_tiles.py)
+Outputs: data/external/abandoned_fill2/<ix>_<iy>_<k>.parquet
+Run:     pixi run -e gee python workflow/inputs/oldfield_refill_tiles_round2.py
 """
 import paths
 from pathlib import Path

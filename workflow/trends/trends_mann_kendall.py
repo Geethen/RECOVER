@@ -1,21 +1,21 @@
-"""GPP + vegetation-height trajectory class for every abandoned pixel, by the existing method.
+"""Vegetation trend class of every old-field pixel from annual GPP and short-vegetation height, 2000-2022.
 
-This is `code/scripts/processing/export_classification_geotiff.py` (the method behind
-`trajectory_classification_30m.tif`): annual GPP and short-vegetation height (SVH), 2000-2022, per pixel
-Mann-Kendall test (no tie correction, continuity-corrected Z, as in that script) and Theil-Sen slope,
-alpha = 0.05, seven classes (1 both recovering = "improving", 2 GPP only, 3 SVH only, 4 stable,
-5-7 degrading). Differences from the exported raster, on purpose:
-  * NIAPS-invaded pixels are kept (the raster sets them to class 0), so invaded and not-invaded
-    improving pixels can be compared;
-  * the per-ecoregion z-scoring is skipped: it is a positive affine map of each series, which changes
-    neither the Mann-Kendall S nor the sign of the Sen slope (checked against the original functions on
-    a random sample below, identical classes).
-A series with any missing year gets p = 1 (stable), as the original does (NaN S -> Z = 0).
-Only pixels that SANLC 2022 still maps as natural or secondary natural (1, 2) are classified, as in
-the raster. Kernel: numba, parallel over pixels.
+Per pixel and per variable (annual gross primary productivity, GPP, and short-vegetation height, SVH) the script
+runs a Mann-Kendall trend test (no tie correction, continuity-corrected Z) and a Theil-Sen slope, with
+alpha = 0.05. The two variables give seven classes: 1 both recovering ("improving"), 2 GPP only, 3 SVH only,
+4 stable, 5-7 degrading (5 GPP down, 6 SVH down, 7 both down). The method is the one behind
+data/external/trajectory_classification_30m.tif (workflow/inputs/trajectory_raster.py), with two differences on purpose:
+  * pixels with mapped invasion (NIAPS) are kept (the raster sets them to class 0), so invaded and
+    not-invaded improving pixels can be compared;
+  * the per-ecoregion z-scoring is skipped: it is a positive affine map of each series, which changes neither
+    the Mann-Kendall S nor the sign of the Sen slope (check_against_original compares the classes on a sample).
+A series with any missing year gets p = 1 (stable), as in the original (NaN S -> Z = 0). Only pixels that SANLC
+2022 still maps as natural or secondary natural (codes 1, 2) are classified. Kernel: numba, parallel over pixels.
 
-Output: v8/results/trajectory_gpp_svh.parquet (lon5, lat5 = coordinates rounded to 5 decimals,
-traj_class, gpp_slope, svh_slope, gpp_p, svh_p). Run: pixi run python workflow/trends/trends_mann_kendall.py
+Inputs: data/external/abandoned_ag_gpp_2000_2022_SA_filled.parquet (GPP, SVH and SANLC 2022 per pixel).
+Outputs: results/trajectory_gpp_svh.parquet (lon5, lat5 = coordinates rounded to 5 decimals, traj_class,
+  gpp_slope, svh_slope, gpp_p, svh_p)
+Run: pixi run python workflow/trends/trends_mann_kendall.py
 """
 import math
 import time
@@ -30,7 +30,7 @@ from scipy import stats
 import paths
 import shared
 
-RAW = paths.EXTERNAL / "abandoned_ag_gpp_2000_2022_SA_filled.parquet"   # + re-extracted tiles (national/19_, 20_; 2026-10-18)
+RAW = paths.EXTERNAL / "abandoned_ag_gpp_2000_2022_SA_filled.parquet"
 YEARS = list(range(2000, 2023))
 GPP = [f"GPP_{y}" for y in YEARS]
 SVH = [f"SVH_{y}" for y in YEARS]
@@ -90,8 +90,8 @@ def classify(gs, gp, ss, sp):
 
 
 def check_against_original(n=20000):
-    """Same classes as inputs/reference_grid.mk_sen_batch + classify_combined (with its z-scoring)."""
-    ns = vars(paths.load_script("inputs/reference_grid.py", "orig"))
+    """Same classes as inputs/trajectory_raster.mk_sen_batch + classify_combined (with its z-scoring)."""
+    ns = vars(paths.load_script("inputs/trajectory_raster.py", "orig"))
     t = pq.ParquetFile(RAW).read_row_group(100, columns=["eco_id"] + GPP + SVH).to_pandas().head(n)
     g, s, eco = t[GPP].to_numpy(np.float32), t[SVH].to_numpy(np.float32), t["eco_id"].to_numpy()
     mine = classify(*mk_sen(g), *mk_sen(s))

@@ -1,18 +1,23 @@
-"""Landscape and climate covariates of the 1 km cells that hold old fields, for the post-hoc driver analysis (63_).
+"""Samples landscape and climate covariates for the 1 km cells that hold old fields, for the post-hoc driver analysis.
 
-User, 2026-10-25: the Discussion should say what is likely to drive the condition of old fields. The DoR is estimated
-first and explained afterwards with variables that are not part of it:
-  nat_2km   share of SANLC 2022 natural (class 1) within 2 km of the cell centre -- seed sources and landscape
+The degree of regeneration (DoR) is estimated first and explained afterwards with variables that are not part of it:
+  nat_2km   share of SANLC 2022 natural land (class 1) within 2 km of the cell centre; seed sources and landscape
             context (old fields themselves are mostly class 2, secondary natural)
   map_mm    mean annual precipitation, WorldClim V1 bio12 (1 km)
   mat_c     mean annual temperature, WorldClim V1 bio01 / 10
-  fire_n    number of years 2001-2022 with a MODIS MCD64A1 burn in the cell (500 m, max over the 1 km cell)
-  slope_deg mean SRTM slope in the cell (marginal, steeper fields were often abandoned first)
-Cells = the 1 km cells (cell_x, cell_y of 41_: floor(x / 1000), floor(y / 1000) in the bioregion raster CRS) of every
-old-field pixel in national/data/aef/abandoned/points.parquet. Sampled with reduceRegions in batches of 5,000.
-2026-11-21: superseded for climate and slope by 63b_ (CHELSA V2.1, GEM-15); its output is kept as data/driver_covariates_worldclim_srtm.parquet.
-Rerunning this script overwrites data/driver_covariates.parquet: rerun 63b_ afterwards.
-Output: data/driver_covariates.parquet. Resumable (data/driver_batches/). Run: pixi run -e gee python workflow/inputs/driver_covariates.py
+  fire_n    number of years 2001-2022 with a MODIS MCD64A1 burn in the cell (500 m, maximum over the 1 km cell)
+  slope_deg mean SRTM slope in the cell (marginal; steeper fields were often abandoned first)
+Cells are the 1 km cells (cell_x, cell_y = floor(x / 1000), floor(y / 1000) in the bioregion raster CRS) of every
+old-field pixel. Values are sampled with reduceRegions in batches of 5,000; the script is resumable per batch.
+
+The climate and slope columns of this output are replaced by workflow/inputs/driver_covariates_chelsa_gem.py
+(CHELSA V2.1 and GEM-15). That script reads this output from data/points/driver_covariates_worldclim_srtm.parquet, so
+copy the result to that name before running it. Running this script again overwrites
+data/points/driver_covariates.parquet, so run driver_covariates_chelsa_gem.py afterwards.
+
+Inputs:  data/extracted/aef/abandoned/points.parquet, data/external/bioregions_30m.tif, Earth Engine layers
+Outputs: data/points/driver_covariates.parquet; batches in data/points/driver_batches/
+Run:     pixi run -e gee python workflow/inputs/driver_covariates.py
 """
 import os
 import concurrent.futures as cf

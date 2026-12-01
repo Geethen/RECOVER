@@ -1,30 +1,32 @@
-"""tuning/evaluator_fast.py plus the DECISIVE SHARE (user, 2026-11-21; Methods v2 thread 5bff3053).
+"""Evaluator layer that adds the DECISIVE SHARE to evaluator_fast.py (share of points whose DoR interval is clear).
 
-Everything tuning/evaluator_fast.py returns is computed by the same code (region() below is nf.region line for line,
-with one block added after the scores of each fold; the added block draws only from its own seeded generators),
-so the four existing objectives are unchanged: test_nested_dec.py checks this against tuning/evaluator_fast.py.
-The file tuning/evaluator_fast.py itself is not modified.
+Everything evaluator_fast.py returns is computed by the same code (region() below is evaluator_fast.region line for
+line, with one block added after the scores of each fold; the added block draws only from its own seeded generators),
+so the four existing objectives are unchanged. evaluator_fast.py itself is not modified.
 
 Decisive share (per bioregion, out of fold; key "dec"): the share of query points whose DoR 95% interval lies
 clear of the bioregion's class threshold (lo > thr or hi < thr), i.e. points that are NOT "indeterminate".
-  * Query points: up to NQ_NAT = 150 untransformed natural probes (a seeded subsample of the probes; each is
+  * Query points: up to NQ_NAT = 150 untransformed near-natural probes (a seeded subsample of the probes; each is
     scored in its own k-NNDM fold, with pools from the other folds, as the AUC probes) and up to NQ_OLD = 150
     old-field sample points ("unlabelled"; never in a pool; each assigned at random to one fold and scored
     with that fold's pools). Points whose interval is not finite are left out of the share.
-  * Interval: as deployed (41_oldfield_scores): every reference pool of the fold (stable references, converted,
-    adjacent, invaded) resampled with replacement, B = N_BOOT = 100 draws (Poisson(1) multiplicities, as
-    dor_halfwidth_k.py), the DoR recomputed per draw with the same k, exclusion and aggregation;
-    interval = [dor + q2.5(boot - dor0), dor + q97.5(boot - dor0)], dor = the exact score of nf.region, dor0 =
-    the same score from the candidate lists used for the draws (equal up to float rounding). The deployed maps
-    pool the offsets per 1 km cell; here every query point has its own interval (per-point, not per cell).
+  * Interval: as deployed (workflow/scoring/score_oldfields.py): every reference pool of the fold (stable
+    references, converted, adjacent, invaded) resampled with replacement, B = N_BOOT = 100 draws (Poisson(1)
+    multiplicities), the DoR recomputed per draw with the same k, exclusion and aggregation;
+    interval = [dor + q2.5(boot - dor0), dor + q97.5(boot - dor0)], dor = the exact score of evaluator_fast.region,
+    dor0 = the same score from the candidate lists used for the draws (equal up to float rounding). The deployed
+    maps pool the offsets per 1 km cell; here every query point has its own interval (per point, not per cell).
     Draws use the min(400, 2k + 50) most similar references of each pool beyond the exclusion radius.
-  * Threshold: out of fold, Youden's J (41_oldfield_scores.youden) between the held-out natural probes that meet the
-    stable-reference rule of their fold (iav <= the fold's cropland cut quantile, beyond the old-field buffer,
-    not invaded when no_inv_ref) and the held-out converted points (cropland + built-up), as deployed but on
-    out-of-fold scores. Fewer than 10 of either -> threshold NaN -> "dec" None for that bioregion.
+  * Threshold: out of fold, Youden's J (as workflow/scoring/score_oldfields.py) between the held-out near-natural
+    probes that meet the stable-reference rule of their fold (iav <= the fold's cropland cut quantile, beyond the
+    old-field buffer, not invaded when no_inv_ref) and the held-out converted points (cropland + built-up), as
+    deployed but on out-of-fold scores. Fewer than 10 of either -> threshold NaN -> "dec" None for that bioregion.
   Also returned: dec_nat, dec_old (the two query sets separately), half_med (median half-width), thr_dec,
-  n_dec (points in the share). "dec_seed" in a configuration (default 0) offsets the bootstrap seeds (noise check).
+  n_dec (points in the share). "dec_seed" in a setting (default 0) offsets the bootstrap seeds (noise check).
+Inputs: as evaluator_fast.py.
+Outputs: a JSON result on stdout ("RESULT {...}"); with --serve, one result per JSON line read from stdin.
 Run: pixi run python workflow/tuning/evaluator_decisive.py '{"k": 35}'     or     ... --serve
+Imported by evaluator.py.
 """
 from __future__ import annotations
 
@@ -49,7 +51,7 @@ NQ_NAT, NQ_OLD, N_BOOT, L_CAND = 150, 150, 100, 400
 
 
 def youden(s, y):
-    """41_oldfield_scores.youden."""
+    """score_oldfields.youden."""
     ok = np.isfinite(s)
     s, y = s[ok], y[ok]
     if y.sum() < 10 or (~y).sum() < 10:
@@ -64,7 +66,7 @@ def youden(s, y):
 
 
 def dec_queries(R):
-    """Seeded, configuration-independent query sets of a bioregion: (nat mask, old-field rows, old-field folds)."""
+    """Seeded, setting-independent query sets of a bioregion: (nat mask, old-field rows, old-field folds)."""
     if not hasattr(R, "_dec_q"):
         gi = np.flatnonzero(R.nat_probe)
         nat = np.zeros(len(R.rows), bool)
@@ -126,12 +128,12 @@ def boot_interval(pools, Zq, xyq, k, excl, agg_t, rng):
     return d0, lo, hi
 
 
-# --------------------------------------------------------------------------- nf.region + the decisive block
+# --------------------------------------------------------------------------- evaluator_fast.region + the decisive block
 def region(C, R, P):
     Y = C.Y[2022]
     k, excl = int(P["k"]), P["excl_km"] * 1000.0
     far = s1.far_rule(R.d_old, P["old_km"])
-    if P.get("no_inv_ref"):                 # 2026-11-10: mapped invaded points are never references
+    if P.get("no_inv_ref"):                 # mapped invaded points are never references
         far = far & ~R.inv_any
     fold, xy, iav = R.fold, R.xy, R.iav
     acc = {x: [] for x in ("nat", "nat_w", "crop", "crop_w", "built", "built_w", "inv", "inv_w", "adj")}
@@ -248,7 +250,7 @@ def decisive(dacc):
 
 
 def evaluate(P, C=None, regions=None):
-    """nf.evaluate with this file's region()."""
+    """evaluator_fast.evaluate with this file's region()."""
     t0 = time.time()
     C = C or Ctx()
     P = {**s1.DEPLOYED, **P, "excl_km": 3.0}

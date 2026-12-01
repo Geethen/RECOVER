@@ -1,24 +1,26 @@
-"""Round 2 candidates drawn from the rasters, for bioregions whose candidate pool is used up.
+"""Draws round-2 candidates from the rasters, for bioregions whose candidate pool is used up.
 
-The candidate pool (notebook FSCS + ref_samples) has no more natural points in some bioregions, so
-this builds NEW candidates straight from the rasters on a regular grid (default 8 x 30 m = 240 m)
-inside the target bioregions, with the same role rules as inputs/sample_points.py EXCEPT that the
-model-derived `natural` flag does not exist for new locations:
+The candidate pool (notebook FSCS points and ref_samples) has no more natural points in some bioregions. This script
+builds new candidates straight from the rasters on a regular grid (default 8 x 30 m = 240 m) inside the target
+bioregions. The role rules are those of workflow/inputs/sample_points.py, except that the model-derived `natural` flag
+does not exist for new locations:
 
-  unlabelled = sec_nat_1990rc == 10 (abandoned)
-  good       = SANLC 2022 class 1 and not abandoned          (01_build_points also needs natural == 1)
-  bad        = SANLC class 4 (built-up) or 5 (cropland) and not abandoned; cultivated_test = class 5
+  unlabelled = sec_nat_1990rc == 10 (old field)
+  good       = SANLC 2022 class 1 and not an old field   (sample_points.py also needs natural == 1)
+  bad        = SANLC class 4 (built-up) or 5 (cropland) and not an old field; cultivated_test = class 5
 
-New points get source = "raster_sanlc1" so the difference is visible downstream.
+New points get source = "raster_sanlc1", so the difference is visible downstream.
+The scripts natural_criteria_grid.py and natural_criteria_apply.py (workflow/inputs/) later apply the natural-land
+criteria to them. Block choice mirrors workflow/inputs/sample_round_plan.py: real AEF blocks in a GRTS-type
+spatially balanced order. Blocks are added until the bioregion has enough natural points for at least 500 stable
+natural points at its measured kept share (with a x1.3 margin), at least 500 cropland and at least 200 old-field
+points, or until its blocks run out. Every grid point of the target bioregion inside a chosen block is extracted,
+because the block is read anyway.
 
-Block choice mirrors inputs/sample_round_plan.py: real AEF blocks, GRTS-type spatially balanced order,
-blocks added until the bioregion has enough natural points for >= 500 stable naturals at its
-MEASURED kept share (x1.3 margin), >= 500 cropland and >= 200 abandoned points -- or its blocks
-run out. Every grid point of the target bioregion inside a chosen block is extracted (the block is
-read anyway).
-
-Outputs (national/data/aef/sample2/): points_planned_r2.parquet, ledger_r2.parquet,
-plan_summary_r2.csv, plan_r2.json.
+Inputs:  data/external/{bioregions_30m,nlc2022_7class,sec_nat_1990rc}.tif, data/points/national_points_v2.parquet,
+         results/crossval_bioregions_v2.parquet, data/extracted/aef/sample2/ledger.parquet
+Outputs: data/extracted/aef/sample2/points_planned_r2.parquet, ledger_r2.parquet, plan_summary_r2.csv, plan_r2.json
+Run:     pixi run python workflow/inputs/sample_round_raster_candidates.py
 """
 from __future__ import annotations
 
@@ -100,7 +102,7 @@ def main() -> None:
     G = G[G["block_key"].notna()].reset_index(drop=True)
     print(G.groupby(["bioregion_id", "role"]).size().unstack().fillna(0).astype(int).to_string(), flush=True)
 
-    # current state (original + round 1) and measured kept shares
+    # current state (original sample + round 1) and the measured kept share of natural points per bioregion
     cur = pd.read_parquet(paths.POINTS / "national_points_v2.parquet",
                           columns=["pid", "role", "bioregion_id", "cultivated_test"])
     dep = pd.read_parquet(paths.RESULTS / "crossval_bioregions_v2.parquet")

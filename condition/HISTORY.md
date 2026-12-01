@@ -1,6 +1,6 @@
-# CHANGES_SA.md — every SA-specific change to the deploy pipeline, and why
+# HISTORY.md — how the `condition` package was adapted from the Norwegian pipeline to South Africa
 
-> The pilot scripts this file describes (`scripts_sa/`, `pipeline/scripts/`) are on the `research` branch; `main` keeps only the `condition` package they shared.
+> A record of the Eastern Cape pilot that first adapted this package. The pilot scripts it describes are on the `research` branch; this branch keeps only the `condition` package.
 
 This pilot adapts `condition/deploy` (Norway olivinskog/kalklindeskog) to
 abandoned agricultural land in the Eastern Cape, South Africa (AOI lat

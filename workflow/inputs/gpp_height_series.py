@@ -1,7 +1,31 @@
+"""Extracts the 2000-2022 GPP and short-vegetation-height series of every old-field pixel from Earth Engine.
+
+The old-field mask is the asset RECOVER/abandoned_ag (value 10, at 30 m). Mask pixels are cleaned by removing groups of
+fewer than 40 connected pixels (eight-neighbour connectivity), and small holes are filled by a 3 x 3 closing. For the
+pixels that remain, the script samples one stack: annual GPP (Global Pasture Watch ugpp, summed per year) and annual
+short vegetation height (gsvh, scaled by 0.1) for 2000-2022, the Biodiversity Intactness Index bands (BII, 1 km),
+SANLC 2022 land cover (7 classes), the RESOLVE ecoregion, and longitude and latitude. South Africa is covered by a
+50 km coveringGrid in EPSG:4326. Each cell is checked at 100 m for any mask pixel, then sampled in 20 random shards
+(dropNulls=True) that are written through a DuckDB buffer. Failed shards are retried up to three times.
+
+The extraction can be resumed: finished cells are recorded in <output>.checkpoint.json and skipped. Cells that the
+extraction leaves empty are filled by workflow/inputs/oldfield_refill_tiles.py and
+workflow/inputs/oldfield_refill_tiles_round2.py. The default output is
+data/external/abandoned_ag_gpp_2000_2022_SA.parquet.
+
+Inputs:  Earth Engine assets (abandoned_ag mask, GPP, vegetation height, BII, SANLC 2022, RESOLVE ecoregions)
+Outputs: abandoned_ag_gpp_2000_2022_SA.parquet (one row per pixel), <output>.checkpoint.json,
+         abandoned_ag_gpp_2000_2022_SA_summary_stats.csv (mean and standard deviation of each GPP year)
+Run:     pixi run -e gee python workflow/inputs/gpp_height_series.py
+         [--project ID] [--start_year 2000] [--end_year 2022] [--grid_size 50000] [--max_cell_workers 5]
+         [--test_mode]  (test mode runs two grid cells only)
+"""
 import ee
 import pandas as pd
 import numpy as np
 import os
+
+import paths
 import time
 import json
 import argparse
@@ -216,9 +240,7 @@ def extract_gpp_for_grid_cell(cell_index, cell_feature, gpp_image,
         return False
 
 def main():
-    # Get the project base directory (one level up from scripts)
-    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    default_output = os.path.join(base_dir, "data", "abandoned_ag_gpp_2000_2022_SA.parquet")
+    default_output = str(paths.EXTERNAL / "abandoned_ag_gpp_2000_2022_SA.parquet")
 
     parser = argparse.ArgumentParser(description='Extract GPP data for abandoned agriculture areas.')
     parser.add_argument('--project', type=str, default='ee-gsingh', help='GEE Project ID')

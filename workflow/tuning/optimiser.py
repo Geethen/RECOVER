@@ -1,15 +1,20 @@
-"""Multi-objective Bayesian optimisation driver (BoTorch qLogNEHVI) for the v8 stages (user, 2026-11-08).
+"""Multi-objective Bayesian optimisation (BoTorch qLogNEHVI) of one tuning stage, plus the selection rule.
 
-Runs in the separate optimiser environment (v8/bo/optenv, pytorch + botorch) and calls the evaluator of the
-stage in the main condition-sa environment as a subprocess, so the locked paper environment is untouched.
-Every trial is appended to v8/bo/runs/<stage>/trials.jsonl (resumable): parameters, objectives, held-back
-values, constraints, feasibility, hypervolume so far, Pareto flag.
+Runs in the separate optimiser environment (workflow/tuning/optenv: pytorch + botorch) and calls the evaluator of
+the stage (stage1_bioregion.py or stage2_local.py) in the main environment as a subprocess, so the locked paper
+environment is untouched. Every trial is appended to workflow/tuning/runs/<stage>/trials.jsonl (resumable):
+parameters, objectives, held-back values, constraints, feasibility, hypervolume so far, Pareto flag.
 
-Objectives are expressed as change from the deployed configuration in units of a tolerance per objective;
-the reference point is -1 on every axis (deployed minus one tolerance), so the deployed point alone has
-hypervolume 1 and the hypervolume ratio (HV / 1) is the reported diagnostic.
-
-Run (from code/condition_sa/v8/bo/optenv):  pixi run python ../bo_driver.py stage1 --n 120 --q 2
+Objectives are expressed as change from the deployed (starting) setting in units of a tolerance per objective;
+the reference point is -1 on every axis (starting setting minus one tolerance), so the starting point alone has
+hypervolume 1 and the hypervolume ratio (HV / 1) is the reported diagnostic. The first 16 trials are Sobol
+draws; after that each batch of q trials maximises the noisy expected hypervolume improvement of a Gaussian
+process per objective and constraint. Failed evaluations enter the model with the worst observed values.
+Selection ("pick" mode): the rule is fixed before any result is read; see pick().
+Inputs: the stage's evaluator script (STAGES below); for stage 2, --base = JSON with the stage-1 parameters.
+Outputs: workflow/tuning/runs/<stage>/trials.jsonl, front.json, pick.json, pick_params.json.
+Run: cd workflow/tuning/optenv && pixi run python ../optimiser.py stage1 --n 120 --q 2
+     cd workflow/tuning/optenv && pixi run python ../optimiser.py pick stage1
 """
 from __future__ import annotations
 
@@ -20,6 +25,8 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import paths
 
 import numpy as np
 import torch
@@ -133,7 +140,7 @@ def main():
     if a.base:
         cfg["args"] = ["--base", str(Path(a.base).resolve())]
     space = cfg["space"]
-    out = BO / "runs" / a.stage
+    out = paths.TUNING / a.stage
     out.mkdir(parents=True, exist_ok=True)
     log = out / "trials.jsonl"
     T = [json.loads(x) for x in log.read_text().splitlines()] if log.exists() else []
@@ -158,9 +165,9 @@ def main():
               f"{json.dumps(res.get('objectives', {}), default=lambda x: round(x, 4))} HV {hv:.3f} "
               f"({res['seconds']} s)", flush=True)
 
-    if not T:                                           # trial 0 = deployed (the baseline of the scaling)
+    if not T:                                           # trial 0 = the starting setting (the baseline of the scaling)
         record(run_eval(cfg, cfg["deployed"]), "deployed")
-    if a.replay:                                        # re-evaluate an earlier run's trials in order (objective changed)
+    if a.replay:                                        # re-evaluate an earlier run's trials in order
         old = [json.loads(x) for x in Path(a.replay).read_text().splitlines() if x.strip()]
         todo = [t for t in old[len(T):] if t["source"] != "deployed"]
         for i in range(0, len(todo), a.q):
@@ -215,11 +222,11 @@ def propose(cfg, T, q):
 
 
 def pick(stage):
-    """Pre-stated selection rule (2026-11-08, before any result was read): among feasible Pareto trials whose
+    """Selection rule fixed before any result was read: among feasible Pareto trials whose
     held-back value of every objective is no more than one tolerance below the deployed trial's held-back value,
     take the largest sum of scaled search-set improvements (tolerance units). Writes runs/<stage>/pick.json."""
     cfg = STAGES[stage]
-    out = BO / "runs" / stage
+    out = paths.TUNING / stage
     T = [json.loads(x) for x in (out / "trials.jsonl").read_text().splitlines()]
     front = set(json.loads((out / "front.json").read_text()))
     h0 = T[0].get("holdout") or {}

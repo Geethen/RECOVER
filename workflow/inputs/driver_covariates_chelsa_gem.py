@@ -1,18 +1,23 @@
-"""Climate and slope covariates from CHELSA V2.1 and GEM-15 for the cells of 63a_ (user, 2026-11-21).
+"""Replaces the climate and slope covariates of the driver analysis with CHELSA V2.1 climate and GEM-15 slope.
 
-Doc threads d332237c ("chelsa might have been a better choice") and 59bf09ba / c7e19809 (Google GEM-15 15 m DSM/DTM
-instead of SRTM): swap the climate and slope covariates of the post-hoc driver analysis.
-  map_mm    mean annual precipitation, CHELSA V2.1 bio12, 1981-2010 (30 arc-s; Karger et al. 2017, 2021); sampled at
-            the cell centre (nearest 30 arc-s pixel, as WorldClim in 63a_). The SA window of the global COGs
-            (https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/bio/) is cached in
-            data/chelsa_v21_sa/ (CHELSA is not on Earth Engine). Scale 0.1 (kg m-2 yr-1 = mm).
-  mat_c     mean annual temperature, CHELSA V2.1 bio1 (scale 0.1, offset -273.15 -> deg C).
+Covariates, for the 1 km cells of workflow/inputs/driver_covariates.py:
+  map_mm    mean annual precipitation, CHELSA V2.1 bio12, 1981-2010 (30 arc-s; Karger et al. 2017, 2021), sampled at
+            the cell centre (nearest 30 arc-s pixel, as WorldClim in driver_covariates.py). The South African window
+            of the global COGs (https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/bio/) is
+            read from data/points/chelsa_v21_sa/ (CHELSA is not on Earth Engine). Scale 0.1 (kg m-2 yr-1 = mm).
+  mat_c     mean annual temperature, CHELSA V2.1 bio1 (scale 0.1, offset -273.15, giving deg C).
   slope_deg mean slope of the GEM-15 bare-earth terrain model (band dtm, 15 m; Batchu et al. 2026;
-            projects/climate-and-sustainability/assets/gem-15_v1) over the 1 km cell (500 m buffer of the centre, as
-            63a_), slope computed per GEM-15 tile with ee.Terrain.slope at 15 m, then mosaicked.
-nat_2km and fire_n are copied from data/driver_covariates_worldclim_srtm.parquet (the 63a_ output).
-Output: data/driver_covariates.parquet (the file numbers/drivers.py reads; old values kept as *_wc / *_srtm columns),
-batches in data/driver_batches_gem15/. Run: pixi run -e gee python workflow/inputs/driver_covariates_chelsa_gem.py
+            projects/climate-and-sustainability/assets/gem-15_v1) over the 1 km cell (500 m buffer of the centre).
+            Slope is computed per GEM-15 tile with ee.Terrain.slope at 15 m and then mosaicked.
+nat_2km and fire_n are copied from the WorldClim/SRTM output of driver_covariates.py. The earlier WorldClim and SRTM
+values stay in the columns map_mm_wc, mat_c_wc and slope_deg_srtm. Batches are resumable.
+
+Inputs:  data/points/driver_covariates_worldclim_srtm.parquet (the output of driver_covariates.py, copied to this
+         name), data/points/chelsa_v21_sa/CHELSA_{bio1,bio12}_1981-2010_V.2.1_SA.tif, Earth Engine GEM-15 asset
+Outputs: data/points/driver_covariates.parquet (read by workflow/numbers/drivers.py);
+         batches in data/points/driver_batches_gem15/
+Run:     pixi run -e gee python workflow/inputs/driver_covariates_chelsa_gem.py [--test]
+         (--test runs one batch only)
 """
 import os
 import concurrent.futures as cf

@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""
-Sample NIAPS binary 30m raster at point locations from meta.parquet.
+"""Samples the NIAPS invasive-alien-plant raster at the thicket points.
 
-Reads ./meta.parquet, samples the single-band uint8 raster
-C:/Users/geethen.singh/projects/postdoc2/data/niaps_binary_30m.tif
-read-only at each lon/lat (nearest cell and 3x3 window fraction > 0),
-and writes ./niaps.parquet with columns: pid, niaps, niaps_frac3.
+For every point in the thicket point list the script reads the single-band uint8 raster niaps_binary_30m.tif
+(read-only) at the point's longitude and latitude. It records the value of the nearest 30 m cell (`niaps`) and the
+share of NIAPS cells in the 3 x 3 window around it (`niaps_frac3`). Points outside the raster get niaps = -1 and
+niaps_frac3 = NaN; windows that reach the raster edge count cells outside it as not invaded.
+
+Inputs:  data/extracted/aef/thicket/meta.parquet (pid, lon, lat), data/external/niaps_binary_30m.tif
+Outputs: data/points/niaps.parquet (pid, niaps, niaps_frac3)
+Run:     pixi run python workflow/inputs/niaps_thicket_points.py
 """
 
 import time

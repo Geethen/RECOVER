@@ -1,17 +1,19 @@
-"""Adopt the re-extracted natural-land criteria (inputs/natural_criteria_all.py) in the deployed point table
-(user, 2026-11-16: fix criterion 1, re-extract, adopt as the deployed result).
+"""Applies the natural-land criteria of natural_criteria_all.py to the roles in the national point table.
 
-Roles as inputs/sample_points.py / inputs/sample_round_raster_candidates.py, with `natural` now the corrected criteria 1-3 for every point
-(also the 240 m grid points, which before had SANLC only):
+Roles are those of workflow/inputs/sample_points.py and workflow/inputs/sample_round_raster_candidates.py, with
+`natural` now the criteria 1-3 for every point (also the 240 m grid points, which were first selected with SANLC only):
   good       -> stays good only if natural == 1, else "other"
   bad        -> stays bad only if natural == 0, else "other"
   unlabelled -> unchanged (old fields do not depend on the criteria)
-Points that change role are kept as "other" (they still count, e.g., in the core invaded pool), never deleted.
+Points that change role are kept as "other", never deleted, because they still count, for example in the core
+invaded pool. The table is written in place after a one-time backup; roles are always rebuilt from the backup, so a
+second run gives the same result.
 
-Writes v8/data/national_points_v3.parquet in place after a one-time backup to
-v8/data/national_points_v3_pre_crit1_2026-11-16.parquet (the roles are always rebuilt from the backup, so a rerun is
-idempotent). Summary: national/data/natural_criteria_roles.json.
-Run: pixi run python workflow/inputs/natural_criteria_apply.py
+Inputs:  data/points/national_points_v3.parquet, data/extracted/natural_criteria_all.parquet
+Outputs: data/points/national_points_v3.parquet (rewritten), backup
+         data/points/national_points_v3_pre_crit1_2026-11-16.parquet, summary
+         data/extracted/natural_criteria_roles.json
+Run:     pixi run python workflow/inputs/natural_criteria_apply.py
 """
 import paths
 import json

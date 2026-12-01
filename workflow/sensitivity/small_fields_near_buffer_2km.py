@@ -1,21 +1,28 @@
-"""Share of the filtered-out small old-field patches that lie within 3 km of the retained old-field layer
-(user, 2026-11-15: the 3 km old-field buffer is measured from the cleaned layer, but it "will likely" also cover
-the small patches that the cleaning removed).
+"""Share of the filtered-out small old-field patches that lie within 3 km and 2 km of the retained old-field layer.
 
-Same masks as inputs/oldfield_refill_tiles.py: raw = abandoned_ag == 10; cleaned = connected patches >= 40 px
-(8-connected); filled = one-pixel closing of cleaned (the old-field layer). small = raw and not filled.
+The old-field buffer is measured from the cleaned old-field layer; this check asks whether it also covers the small
+patches that the cleaning removed.
+
+Same as small_fields_near_buffer.py, plus the 2 km share. Same masks as inputs/oldfield_refill_tiles.py:
+raw = abandoned_ag == 10; cleaned = connected patches >= 40 px (8-connected); filled = one-pixel closing of
+cleaned (the old-field layer). small = raw and not filled.
 Distance to the nearest filled pixel with fastDistanceTransform at 30 m (3 km = 100 px), computed per 1-degree
 cell (a 4 km margin so edges see their neighbours), summed over South Africa.
-Output: national/data/small_fields_near_buffer.json. Run: pixi run -e gee python workflow/sensitivity/small_fields_near_buffer.py
+
+Inputs: Earth Engine asset projects/ee-gsingh/assets/RECOVER/abandoned_ag, FAO GAUL 2015 level 0
+Outputs: results/small_fields_near_buffer_2km.json
+Run: pixi run -e gee python workflow/sensitivity/small_fields_near_buffer_2km.py
 """
 import os
+
+import paths
 import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import ee
 
-OUT = Path(__file__).resolve().parent / "data" / "small_fields_near_buffer_2km.json"  # 2026-11-23: + 2 km share (v3_k25 old-field rule)
+OUT = paths.RESULTS / "small_fields_near_buffer_2km.json"  # also reports the 2 km share
 
 
 def masks():

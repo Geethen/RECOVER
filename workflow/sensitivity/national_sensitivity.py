@@ -1,20 +1,24 @@
-"""National condition shares under each sensitivity setting (user, 2026-11-07; reviewers: the headline is now the
-national share, but the sensitivity analyses were reported for positive-trend land only).
+"""National condition shares under each sensitivity setting.
 
-Same population, scope and reported bioregions as numbers/headline_numbers.py / numbers/ecology_summaries.py, 2022. No scores are
-recomputed; every run is an existing 41_ output. The scope of every row is the reported scope scorer.REPORT_SCOPE
-(2026-11-12, user: bioregion "bio"; before that the hybrid "hyb" = local score where the pixel has one, else
-bioregion; DOR_REPORT_SCOPE=hyb restores it, with the old "bioregion-wide references" row).
+The headline is the national share, so each sensitivity analysis is also reported nationally (not for positive-trend
+land only). Same population, scope and reported bioregions as numbers/headline_numbers.py and
+numbers/ecology_summaries.py, 2022. No scores are recomputed; every run is an existing output of
+scoring/score_oldfields.py. The scope of every row is the reported scope scorer.REPORT_SCOPE (bioregion "bio";
+DOR_REPORT_SCOPE=hyb gives the hybrid "local where available, else bioregion", with a "bioregion-wide references" row).
   deployed                 : stable reference, 3 km old-field rule, three contrast pools, in-sample thresholds
   bioregion-wide           : cls_bio for every pixel (no local radius); with scope bio it equals "deployed", so the
                              comparison row is then the hybrid ("local references where available")
   all untransformed ref    : DOR_ALL_NATURALS=1 run (refitted thresholds)
   no invaded pool          : DOR_NO_NIAPS run (refitted thresholds)
   no old-field rule        : DOR_NO_OLDRULE=1 run (refitted thresholds)
-  out-of-fold thresholds   : lowest / highest of the 5 block-fold thresholds per bioregion (as 57_)
+  out-of-fold thresholds   : lowest / highest of the 5 block-fold thresholds per bioregion (as in headline_numbers.py)
   threshold shift          : deployed threshold +- 0.01 / 0.02 raw DoR units
 Also: which contrast pool set the DoR (lowest sub-score), nationally and per biome.
-Output: results/national_sensitivity.json. Run: pixi run python workflow/sensitivity/national_sensitivity.py
+
+Inputs: results/oldfield_scores*/ (main and sensitivity runs), results/oldfield_scores_national_2022.parquet,
+        data/points/national_points_v3.parquet
+Outputs: results/national_sensitivity.json
+Run: pixi run python workflow/sensitivity/national_sensitivity.py
 """
 import json
 
@@ -25,7 +29,7 @@ import paths
 import scorer
 import shared
 
-RS = scorer.REPORT_SCOPE      # reported class scope (bio since 2026-11-12; hyb = sensitivity)
+RS = scorer.REPORT_SCOPE      # reported class scope (bio; hyb = sensitivity)
 R = paths.RESULTS
 es = paths.load_script("numbers/ecology_summaries.py", "es")
 hs = es.hs
@@ -39,7 +43,7 @@ def run_cls(pattern, thr_file):
 
 
 def fold_thresholds():
-    """Per bioregion and scope, the 5 block-fold Youden thresholds (copy of the 57_ procedure)."""
+    """Per bioregion and scope, the 5 block-fold Youden thresholds (same procedure as numbers/headline_numbers.py)."""
     thr = json.loads((R / "oldfield_scores_thresholds_2022.json").read_text())
     C = pd.read_parquet(R / "oldfield_scores_national_2022.parquet",
                         columns=["pid", "role", "bioregion_id", "stable"] + SC)

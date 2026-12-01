@@ -1,10 +1,19 @@
-"""Supplementary figures for the paper (2026-10-18), same style as figures/main_figures.py.
+"""Supplementary figures: calibration, persistence, invaded contrast pool, reference sample, local coverage.
 
-  S1  calibration: raw v8 DoR -> 0..1 (HCAS monotone spline), 2022 and 2025, bioregion and local scores
-  S2  persistence 2022 -> 2025: share of each group's good / poor pixels keeping their class, vs natural land
-  S3  invaded contrast pool: class shares of positive-trend land and invaded candidates with / without it, 2022
-  S4  reference sample: national points by role
-  S5  local-ring coverage: share of abandoned pixels with a local score per 10 km cell, and ring radius
+Same style as figures/main_figures.py.
+  figS1_calibration     raw DoR -> 0..1 (monotone spline), 2022, bioregion and local scores
+  figS2_persistence     2022 -> 2025: share of each group's near-natural / severely degraded pixels keeping their
+                        class, vs untransformed land
+  figS3_niaps_term      invaded contrast pool: class shares of positive-trend land and invaded candidates with /
+                        without it, 2022
+  figS4_sample          reference sample: national points by role
+  figS5_local_coverage  local-ring coverage: share of abandoned pixels with a local score per 10 km cell,
+                        and ring radius
+
+Inputs: results/oldfield_scores_calibration_2022.json, results/trend_condition_transitions.json,
+        results/headline_numbers.json, results/oldfield_scores/, data/points/national_points_v3.parquet,
+        data/extracted/aef/abandoned/points.parquet
+Outputs: results/figures/figS1_calibration ... figS5_local_coverage (.pdf, .png)
 Run: pixi run python workflow/figures/supp_figures.py
 """
 import glob
@@ -26,7 +35,7 @@ GROUPS = ["both up", "GPP only", "height only", "invaded candidate", "stable", "
 
 def s1():
     fig, axs = plt.subplots(1, 2, figsize=(120 * MM, 55 * MM), sharey=True)
-    # 2026-11-07: 2022 only, both scopes from the deployed 41_ knots (the old point_scores_calibration files are 19 Oct)
+    # 2022 only, both scopes, from the knots of the deployed old-field scoring
     k = json.loads((R / "oldfield_scores_calibration_2022.json").read_text())
     for ax, key, lab in zip(axs, ("x_values_bio", "x_values"), ("Bioregion-wide references", "Local references")):
         xv = k[key]
@@ -73,9 +82,9 @@ def s2():
 
 
 def s3():
-    """2026-11-07: reported scope (2026-11-12: scorer.REPORT_SCOPE = bioregion; before that the hybrid, headline_numbers.json
-    "hyb", local else bioregion; DOR_REPORT_SCOPE=hyb restores it), 2022; class shares of positive-trend
-    land and invaded candidates with and without the invaded contrast pool (thresholds refitted)."""
+    """Reported scope (scorer.REPORT_SCOPE: bioregion; DOR_REPORT_SCOPE=hyb gives the hybrid "local else bioregion"),
+    2022; class shares of positive-trend land and invaded candidates with and without the invaded contrast pool
+    (thresholds refitted)."""
     h = json.loads((R / "headline_numbers.json").read_text())[scorer.REPORT_SCOPE]
     rows = [("Positive-trend land", h["groups_2022"]["positive-trend land"], "With invaded pool (main analysis)"),
             ("", h["no_niaps_2022"]["positive-trend land"], "Without invaded pool"),

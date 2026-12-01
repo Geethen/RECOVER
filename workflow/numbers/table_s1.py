@@ -1,4 +1,4 @@
-"""Table S1 (user, 2026-11-07): one row per bioregion with old fields, for the supplementary file.
+"""Table S1: one row per bioregion with old fields, for the supplementary file.
 
 Columns: biome, bioregion, status (reported / caveat / not reported + reason), old-field area not re-converted and
 scored area (kha), share with local references, 2022 class shares (deployed scope), sample sizes of the national
@@ -6,10 +6,16 @@ sample (untransformed, cropland, converted, stable = below the cropland 2nd-perc
 stable and > 3 km from every old field, invaded core points and whether the invaded pool was used), thresholds
 (raw DoR, 2022, bioregion-wide and local), and the evaluation (TWCV AUC, 95% interval, normalised ESS).
 Sample counts follow scorer.build exactly (no embeddings needed). Area and class shares: results/ecology_bioregions.csv
-(61_) and population_table.csv (51_). Evaluation: crossval_bioregions_v3_oofw_reference_unoptimised (v8 rule)
-plus _caveat4 for 11 and 86.
-Also prints the A5 checks: stability pass rates, invaded-pool count, ESS of bioregion 13, opposing-trend pixels.
-Output: results/table_s1.csv, results/table_s1_checks.json. Run: pixi run python workflow/numbers/table_s1.py
+(numbers/ecology_summaries.py) and results/population_table.csv (numbers/population_table.py). Effective sample size
+(ESS): results/crossval_bioregions_*.parquet (evaluation/crossval_bioregions.py). AUC and interval: nested outer-fold
+AUC against cropland (tuning/nested_auc_outer.py).
+Also prints the supporting checks: stability pass rates, invaded-pool count, ESS of bioregion 13, opposing-trend pixels.
+
+Inputs: data/points/ national sample tables, results/ecology_bioregions.csv, results/population_table.csv,
+        results/oldfield_scores_thresholds_2022.json, results/crossval_bioregions_*.parquet,
+        results/tuning/nested_v3/fig5a_nested_outer.parquet
+Outputs: results/table_s1.csv, results/table_s1_checks.json
+Run: pixi run python workflow/numbers/table_s1.py
 """
 import json
 
@@ -52,7 +58,8 @@ def main():
     names = pd.read_csv(paths.EXTRACTED / "summary_bioregion.csv", usecols=[0, 1])
     names = dict(zip(names.bioregion_id.astype(int), names.bioregion.str.replace(" Bioregion", "", regex=False)))
     thr = json.loads((R / "oldfield_scores_thresholds_2022.json").read_text())
-    # 2026-11-13: deployed settings (bo/fig5a_eval.py); n_aband does not depend on the settings, from the October run
+    # deployed settings (tuning/auc_by_bioregion.py); n_aband does not depend on the settings, so it is
+    # taken from the unoptimised run
     ev = pd.read_parquet(R / "crossval_bioregions_v3_oofw_nested_inv.parquet").query("rule == 'dor'")
     old = pd.read_parquet(R / "crossval_bioregions_v3_oofw_reference_unoptimised.parquet")
     old = pd.concat([old, pd.read_parquet(R / "crossval_bioregions_v3_oofw_caveat4.parquet")])
@@ -60,9 +67,9 @@ def main():
     ev = ev[ev.region.astype(str).str.fullmatch(r"\d+")].copy()
     ev["bioregion_id"] = ev.region.astype(int)
     ev = ev.drop_duplicates("bioregion_id", keep="last").set_index("bioregion_id")
-    # 2026-11-23: AUC and interval = NESTED outer-fold AUC against cropland of the v3_k25 deployment (Fig. 7a;
-    # bo/fig5a_nested_v3.py); the ESS of the weights stays from the file above. Bioregions outside the nested
-    # set (30, 76, 82, 88) get no AUC.
+    # AUC and interval = NESTED outer-fold AUC against cropland of the deployed setting
+    # (evaluation/nested_auc_by_bioregion.py); the ESS of the weights stays from the file above.
+    # Bioregions outside the nested set (30, 76, 82, 88) get no AUC.
     if scorer.CONFIG == "v3_k25":
         nv = pd.read_parquet(paths.TUNING / "nested_v3" / "fig5a_nested_outer.parquet")
         nv = nv[nv.setting == "nested"].set_index("bioregion")

@@ -1,15 +1,19 @@
-"""Supplementary figure: how the reference and contrast points of the condition score are chosen (co-author request,
-2026-11-07: "illustrate the decision rules for selecting reference points ... local vs bioregion reference points vs
-close in embedding space, 8 km, 3 km buffer").
+"""Supplementary figure: how the reference and contrast points of the condition score are chosen.
 
+It illustrates the decision rules for selecting reference points (local vs bioregion reference points, closeness in
+embedding space, the 8 km ring, the 3 km buffer).
   a  the pools, built once per bioregion: the reference pool (untransformed -> stable -> > 3 km from old fields ->
      not invaded -> >= MIN_STABLE left) and the three contrast pools (converted, adjacent bioregions, invaded)
   b  the steps for one old-field pixel: bioregion scope (reported; local ring = sensitivity analysis); the 3 km
-     exclusion around the pixel; the K nearest in embedding space; mean of the DoRs; class
-  Numbers (K, cut, adjacent distance, minimum pool size) are read from common/scorer.py (2026-11-13: config nested_inv).
+     exclusion around the pixel; the K nearest in embedding space; combination of the DoRs; class
+     Numbers (K, cut, adjacent distance, minimum pool size) are read from common/scorer.py.
   c  plan view of b's spatial rules (illustrative points, not data)
-Rules as deployed (common/scorer.py, scoring/score_oldfields.py). Colours from figures/main_figures.py / figures/fig_workflow.py.
-Run: pixi run python workflow/figures/fig_reference_selection.py  -> figures/paper/figS10_reference_selection.{pdf,png}
+Rules as deployed (common/scorer.py, scoring/score_oldfields.py). Colours from figures/main_figures.py and
+figures/fig_workflow.py.
+
+Inputs: none (settings come from common/scorer.py; points are illustrative)
+Outputs: results/figures/figS10_reference_selection.{pdf,png}
+Run: pixi run python workflow/figures/fig_reference_selection.py
 """
 
 import numpy as np
@@ -28,7 +32,7 @@ C_NO = "#B23A2E"                           # "no" exits
 TINT = "#F4F3EF"                           # step boxes
 NL = "\n"
 K, PCT, ADJ, MINP = scorer.K, round(100 * scorer.CUT), f"{scorer.ADJ_KM:g}", scorer.MIN_STABLE
-OLD = scorer.OLD_M / 1000   # 2026-11-23: old-field rule (2 km under v3_k25; was hardcoded 3 km); the pixel exclusion stays 3 km
+OLD = scorer.OLD_M / 1000   # old-field rule distance (scorer.OLD_M); the pixel exclusion stays 3 km
 COMB = ("their power mean" + NL + "(exponent " + scorer.AGG[5:].replace("-", "−") + ", near the minimum) is the score") if str(scorer.AGG).startswith("pmean") else "their mean is the score"
 W, H = 183.0, 150.0
 
@@ -151,7 +155,7 @@ def panel_c(ax):
     ax.add_patch(Circle((0, 0), 3.0, fc="#ECEAE4", ec=INK2, lw=0.6, zorder=1))
     ax.add_patch(Circle((0, 0), 8.0, fc="none", ec=INK, lw=0.8, zorder=1))
     ax.add_patch(Circle((0, 0), 12.0, fc="none", ec=INK2, lw=0.6, ls=(0, (4, 2)), zorder=1))
-    # naturals: unstable (grey ring), near old field (hollow green), inside 3 km of pixel (crossed), used (green)
+    # untransformed points: unstable (grey ring), near old field (hollow green), inside 3 km of pixel (crossed), used (green)
     used = stable & ~near_old & (d_pix > 3.0)
     ax.scatter(*nat[~stable].T, s=4, facecolor="none", edgecolor="#B5B2AA", lw=0.4, zorder=3)
     ax.scatter(*nat[stable & near_old].T, s=5, facecolor="white", edgecolor=CG, lw=0.6, zorder=3)

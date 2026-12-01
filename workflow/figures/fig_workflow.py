@@ -1,19 +1,22 @@
-"""Fig. 1 workflow (2026-10-19, redesigned 2026-10-24): four illustrated panels in two rows, 183 x 128 mm, all text >= 6 pt.
+"""Workflow figure: four illustrated panels in two rows, 183 x 128 mm, all text >= 6 pt.
 
-Layout since 2026-11-07: top row a + b (Stage 1 condition), bottom row c (Stage 2 trend) + d.
-Top row
+Top row: a study population + b condition. Bottom row: c trend + d trajectory x condition table.
   a  study population: three equal-width boxes linked by arrows (real areas: old-field layer, still natural or
      semi-natural in SANLC 2022, reported bioregions; the same earthy steps as the nested bars of the extent figure)
-  b  Stage 1: productivity (GPP) and height series of one real improving pixel with Theil-Sen trend lines, the 3 x 3
+  b  condition: schematic of the reference comparison in embedding space (illustrative points, not data): the
+     old-field pixel is compared with the reference pool and three contrast pools; the DoR combines the per-pool
+     DoRs (scorer.combine; a power mean close to the minimum, so the lowest dominates); the DoR formula
+     (secondary) and the class rule (95% interval vs threshold)
+  c  trend: productivity (GPP) and height series of one real improving pixel with Theil-Sen trend lines, the 3 x 3
      trend rule that defines the trajectory groups (declining = one L-shaped region), and the NIAPS rule that turns
      a positive-trend pixel on a mapped invasion into an invaded candidate
-Bottom row
-  c  Stage 2: schematic of the reference comparison in embedding space (illustrative points, not data): the old-field
-     pixel is compared with the reference pool and three contrast pools; the DoR is the mean of the per-pool DoRs
-     (scorer.AGG, since 2026-11-12); the DoR formula (secondary) and the class rule (95% interval vs threshold)
-  d  the trajectory x condition table, with the cells the paper is about filled and outlined
+  d  the trajectory x condition table, with the cells the article is about filled and outlined
 Colours come from figures/main_figures.py (condition, trajectory, earthy steps).
-Run: pixi run python workflow/figures/fig_workflow.py   -> figures/paper/fig1a_workflow.{pdf,png}
+
+Inputs: data/extracted/aef/abandoned/points.parquet, results/population_table.csv,
+        data/external/abandoned_ag_gpp_2000_2022_SA_filled.parquet
+Outputs: results/figures/fig1a_workflow.{pdf,png}
+Run: pixi run python workflow/figures/fig_workflow.py
 """
 
 import duckdb
@@ -129,7 +132,7 @@ def panel_c(ax):
         ax.scatter(P[:, 0], P[:, 1], s=3.5, color=c, lw=0, alpha=0.9, zorder=2)
     for k, (P, c) in pools.items():
         for q in P[np.argsort(np.hypot(*(P - p).T))[:5]]:
-            hit = k == best                                           # near-minimum (2026-11-22): the lowest DoR dominates
+            hit = k == best                                           # near-minimum: the lowest DoR dominates
             ax.plot([p[0], q[0]], [p[1], q[1]], color=c, lw=1.0 if (hit or k == "ref") else 0.4,
                     alpha=0.95 if (hit or k == "ref") else 0.7, zorder=1)
     ax.scatter(*p, s=40, marker="*", color=INK, zorder=4, lw=0)
@@ -166,13 +169,13 @@ def panel_d(ax):
     rows = ["both up", "GPP only", "height only", "invaded candidate", "stable", "degrading"]
     cols = [(CG, "Near-natural"), (CI, "Indeterminate"), (CP, f"Severely{NL}degraded")]
     n = len(rows)
-    # row colour bars as thick on the page as the column bars (user, 2026-11-15): convert the column bars'
+    # row colour bars as thick on the page as the column bars: convert the column bars'
     # 0.14 y-units to x-units with the axes' mm-per-unit (axes 81 x 56 mm; limits set below)
     bw = 0.14 * (56.0 / (n + 2.7)) / (81.0 / 5.12)
     for i, g in enumerate(rows):
         y = n - 1 - i
-        # row headers styled like the column headers (2026-11-14 reviewer: read as a legend): colour bar next to
-        # the grid, label right-aligned against it
+        # row headers styled like the column headers (so they do not read as a legend): colour bar next to the
+        # grid, label right-aligned against it
         ax.add_patch(Rectangle((-0.03 - bw - 0.06, y + 0.03), bw, 0.94, fc=GROUP[g], ec="none"))
         ax.text(-0.03 - bw - 0.12, y + 0.5, pf.LABEL[g], ha="right", va="center", fontsize=6, color=INK)
         for j in range(3):
@@ -190,15 +193,14 @@ def panel_d(ax):
 
 
 def main():
-    """Layout since 2026-11-07 (condition = Stage 1, trend = Stage 2, as in the reordered Methods):
-    top row a population + b Stage 1 condition; bottom row c Stage 2 trend + d table."""
+    """Layout: top row a population + b condition; bottom row c trend + d table."""
     fig = plt.figure(figsize=(W * MM, H * MM))
     O = fig.add_axes([0, 0, 1, 1])
     O.set_xlim(0, W)
     O.set_ylim(0, H)
     O.axis("off")
     panel_a(O)
-    # b: Stage 1, condition (top right) ------------------------------
+    # b: condition (top right) ------------------------------
     bx, by = 57.0, 64.0
     O.text(bx + 1, by + 54.6, r"$\mathrm{DoR}=\dfrac{m_{\mathrm{con}}}{m_{\mathrm{ref}}+m_{\mathrm{con}}}$", fontsize=6,
            color="#8A8880", ha="left", va="center")
@@ -207,7 +209,7 @@ def main():
            va="center", linespacing=1.1)
     panel_c(axmm(fig, bx + 1, by + 2, 58, 45))
     panel_c_rule(axmm(fig, bx + 63, by + 16, 15, 24))
-    # c: Stage 2, trend (bottom left) ---------------------------------
+    # c: trend (bottom left) ---------------------------------
     gpp, svh = series()
     spark(axmm(fig, 2, 36, 33, 12), gpp, "Productivity (GPP)", ticks=False)
     spark(axmm(fig, 2, 12, 33, 12), svh, "Short-vegetation height")
@@ -228,7 +230,7 @@ def main():
         yy = 126.5 if s in "ab" else 63.5
         O.text(x, yy, s, fontsize=8.5, fontweight="bold", color=INK, va="top")
         O.text(x + 4.2, yy - 0.8, t, fontsize=7, color=INK, va="top")
-    arrow(O, (52.8, 76.3), (bx + 1.6, 76.3))         # study population (last box) -> Stage 1
+    arrow(O, (52.8, 76.3), (bx + 1.6, 76.3))         # study population (last box) -> condition
     O.plot([0, W], [65.5, 65.5], color=GRID, lw=0.6)
     pf.save(fig, "fig1a_workflow")
 

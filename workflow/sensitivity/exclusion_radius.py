@@ -1,15 +1,19 @@
-"""Exclusion radius below 3 km (user, 2026-11-06): does the DoR change sharply when references closer than
-3 km to the scored point stay in the pools?
+"""Exclusion radius test: does the DoR change sharply if references closer than 3 km stay in the pools?
 
-Same set-up as 14_sampling.py (bioregion 20, 2022 embedding, v8 whitener, k = 25), plain pools (all naturals vs
-converted) and stability pools (stable quarter vs converted + 10% most variable naturals). Radii: none (no
-exclusion at all, a point can match itself), 0 km (exact duplicates only), 0.5, 1, 2, 2.5, 3 (deployed), 5, 10,
-25 km. Three probe sets:
+Bioregion 20 (Albany Thicket), 2022 embedding, whitener fitted as in the deployed method (shared.Data), k = 25, plain
+pools (all untransformed vs converted) and stability pools (stable quarter vs converted + 10% most variable
+untransformed). Radii: none (no exclusion at all, a point can match itself), 0 km (exact duplicates only), 0.5, 1, 2,
+2.5, 3 (deployed), 5, 10, 25 km. Three probe sets:
   plots      2,353 SBAPP training plots (labelled, not in any pool) -> AUC / rho3 / bacc3
   conv       1,500 cropland probes drawn FROM the converted pool
-  self_good  2,000 stable naturals drawn FROM the good pool (the population of the calibration's upper knot)
-For conv and self_good the median DoR shows the shift the calibration knots would see.
-Output: results/exclusion_radius.json. Run: pixi run python workflow/sensitivity/exclusion_radius.py
+  self_good  2,000 stable untransformed points drawn FROM the good pool (the population of the calibration's upper
+             knot)
+For conv and self_good the median DoR shows the shift the calibration knots would see. The deployed-model version of
+this test is in sensitivity/thicket_plot_checks.py.
+
+Inputs: data/points/points.parquet, data/points/niaps.parquet (via shared.Data)
+Outputs: results/exclusion_radius.json
+Run: pixi run python workflow/sensitivity/exclusion_radius.py
 """
 import json
 import time

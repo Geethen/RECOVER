@@ -1,8 +1,16 @@
-"""Table S2 rows for the decision-defence runs of 2026-11-07 (scoring/score_oldfields.py with DOR_NOADJ=1, DOR_CUT=0.01, DOR_CUT=0.05):
-class shares of all scored old fields and of positive-trend land, 2022, reported scope (scorer.REPORT_SCOPE: bioregion
-since 2026-11-12, user; before that the hybrid "local else bioregion"; DOR_REPORT_SCOPE=hyb restores it;
-the runs' bioregion columns exist whichever scope is reported), same population and reported bioregions as sensitivity/national_sensitivity.py (light 2022 loader of 73_).
-Output: results/extra_sensitivity.json. Run: pixi run python workflow/sensitivity/sensitivity_table.py
+"""Rows of Table S2 for the extra decision-defence runs: no adjacent-bioregion pool, stability cut at 1% and 2%, invaded
+points allowed as references.
+
+Each run is scoring/score_oldfields.py with DOR_NOADJ=1, DOR_CUT=0.01, DOR_CUT=0.02 or invaded points allowed.
+Output is the class shares of all scored old fields and of positive-trend land, 2022, in the reported scope
+(scorer.REPORT_SCOPE: bioregion "bio"; DOR_REPORT_SCOPE=hyb gives the hybrid "local else bioregion"; the runs'
+bioregion columns exist whichever scope is reported). Same population and reported bioregions as
+sensitivity/national_sensitivity.py (light 2022 loader of sensitivity/trend_within_bioregion.py).
+
+Inputs: results/<run>_oldfield_scores_thresholds_2022.json and the matching score files, plus the inputs of
+        sensitivity/trend_within_bioregion.py
+Outputs: results/extra_sensitivity.json
+Run: pixi run python workflow/sensitivity/sensitivity_table.py
 """
 import json
 
@@ -18,7 +26,7 @@ hs = tw.hs
 SC = ["dor_bio", "lo_bio", "hi_bio", "dor_loc", "lo_loc", "hi_loc"]
 RUNS = {"no adjacent-bioregion pool": "noadj", "stability cut at 1% of cropland": "cut010",
         "stability cut at 2% of cropland": "cut020",
-        "invaded points allowed as references": "invref"}   # 2026-11-12: deployed cut is 5%, so 1% and 2% (and invref)
+        "invaded points allowed as references": "invref"}   # the deployed cut is 5%, so 1% and 2% are the alternatives
 
 
 def main():

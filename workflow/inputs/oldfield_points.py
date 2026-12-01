@@ -1,15 +1,21 @@
-"""Point list for scoring EVERY abandoned pixel: the 30 m pixels of the secondary-natural layer
-(`sec_nat_1990rc == 10`) as carried by `code/data/abandoned_ag_gpp_2000_2022_SA.parquet`
-(33.4 M rows, with GPP and SVH 2000-2022, SANLC 2022 class and ecoregion per pixel).
+"""Builds the point list for scoring every old-field pixel.
 
-Adds, per pixel: Albers x/y (the bioregion raster's CRS, same as the v8 points), bioregion_id
-(nearest cell of `bioregions_30m.tif`), NIAPS (`niaps_binary_30m.tif`: nearest cell `niaps` and
-3x3-window fraction `niaps_frac3`, as `workflow/inputs/niaps_thicket_points.py`), and the AEF tile key `cell` used to
-shard the extraction (`inputs/embeddings_extract.py:tile_keys`, here computed on integer codes to save memory).
-Duplicate coordinates (to 1e-5 deg) are dropped. `pid` is an int64 row number.
+Old-field pixels are the 30 m pixels of the secondary-natural layer (`sec_nat_1990rc == 10`) in
+abandoned_ag_gpp_2000_2022_SA.parquet (33.4 M rows, with GPP and vegetation height 2000-2022, SANLC 2022 class and
+ecoregion per pixel). For each pixel the script adds:
+  x, y          Albers coordinates (the CRS of the bioregion raster, as for the national points)
+  bioregion_id  nearest cell of bioregions_30m.tif
+  niaps, niaps_frac3  nearest NIAPS cell of niaps_binary_30m.tif and the share of NIAPS cells in its 3 x 3 window
+                (as in workflow/inputs/niaps_thicket_points.py)
+  cell          AEF tile key used to shard the extraction (as tile_keys in workflow/inputs/embeddings_extract.py, here
+                computed on integer codes to save memory)
+Duplicate coordinates (to 1e-5 deg) are dropped. `pid` is an int64 row number. The rasters are read in horizontal
+strips, so the 2-3 GB files never sit in memory whole.
 
-Output: national/data/aef/abandoned/points.parquet
-Run:    pixi run python workflow/inputs/oldfield_points.py
+Inputs:  data/external/abandoned_ag_gpp_2000_2022_SA.parquet, data/external/bioregions_30m.tif,
+         data/external/niaps_binary_30m.tif
+Outputs: data/extracted/aef/abandoned/points.parquet
+Run:     pixi run python workflow/inputs/oldfield_points.py
 """
 from __future__ import annotations
 

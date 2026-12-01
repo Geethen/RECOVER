@@ -1,9 +1,12 @@
-"""One year's AlphaEarth embedding for every extracted point (national sample, sample2 rounds 1-2,
-thicket scope incl. expert and RF-plot points), so v8 can be scored in years other than 2022.
+"""Collects one year's AlphaEarth embedding for every extracted point, so points can be scored in years other than 2022.
 
-Reads <scope>/<year>_*.parquet shards, keeps finite rows, one row per point_id (first shard wins;
-the same point extracted twice gives the same values). Output: v8/data/emb_<year>.parquet (pid, A00..A63).
-Run: pixi run python workflow/inputs/embeddings_by_year.py 2025
+Points come from the national sample, sample rounds 1 and 2, and the thicket scope (including expert test points).
+The script reads the <scope>/<year>_*.parquet shards, keeps finite rows and keeps one row per point_id (the first
+shard wins; a point extracted twice gives the same values).
+
+Inputs:  data/extracted/aef/{sample, sample2/r1, sample2/r2, thicket}/<year>_*.parquet
+Outputs: data/points/emb_<year>.parquet (pid, A00..A63)
+Run:     pixi run python workflow/inputs/embeddings_by_year.py <year>
 """
 import paths
 import glob

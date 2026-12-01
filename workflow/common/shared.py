@@ -1,28 +1,24 @@
-"""v8: which natural points make good "intact" references, and which scorer separates best.
+"""Shared helpers: embeddings, whitening, k-NN distances, scorers on a reference line, metrics and data loading.
 
-Shared machinery for the v8 experiments. Everything is evaluated on the SBAPP
-RF training plots (intact / moderate / severe, n ~ 2,353) out of fold, with
-geographic knndm folds matched to the national points of the thicket blocks
-(the prediction domain). The independent expert-consensus plots are not used.
+The `Data` class loads the expert-labelled plots (classes intact / moderate / severe) and the national point
+sample of one bioregion (default: Albany Thicket, bioregion 20): near-natural points (role good) and
+converted-land points (role bad: cropland and built-up). Embeddings are whitened (shrunk covariance, cosine
+space) with a whitener fitted without labels on the near-natural and abandoned points. Folds are geographic
+(kNNDM), matched to the national points. Any national reference within EXCL_M (3 km) of a probe is removed from
+every pool that probe is scored against.
 
-Reference pools come from the national point sample inside the thicket blocks
-(bioregion 20, Albany Thicket): "natural" points (role good) and converted-land
-points (role bad: SANLC cropland / built-up). A label-free selection strategy
-picks a subset of the natural points as the good end (and optionally a subset as
-a second bad end); a scorer turns (probe, good pool, bad pool) into a number.
+Scorers of a probe against a good (near-natural) and a bad (contrast) pool:
+  dor     m_bad / (m_good + m_bad), m = mean cosine distance to the k nearest references
+  mbad    m_bad alone (distance from the bad pool)
+  axis    position on the line between the two pool centroids (unit-normalised centroids, unit direction),
+          median-anchored: 0 = median bad reference, 1 = median good reference, unclipped
+  lda     as axis, but the direction is Fisher's: shrunk within-pool covariance inverse times the
+          centroid difference
+Metrics: class-pair AUCs, Cohen's d, Spearman rank correlation, out-of-fold balanced accuracy of a 3-class map.
 
-Scorers (all in shrunk-whitened cosine space, as the national run):
-  dor     m_bad / (m_good + m_bad), m = mean cosine distance to the k nearest
-  mbad    m_bad alone (distance from the bad end)
-  axis    position on the line between the two pool centroids (unit-normalised
-          centroids, unit direction), median-anchored: 0 = median bad ref,
-          1 = median good ref, unclipped (the kystlynghei / Geethen_forests
-          `axis` estimator)
-  lda     as axis, but the direction is Fisher's: shrunk within-pool covariance
-          inverse times the centroid difference
-
-Any national reference within EXCL_M of a probe is removed from every pool the
-probe is scored against.
+Inputs: data/points/points.parquet, data/points/niaps.parquet (optional).
+Outputs: none (helpers only).
+Imported by workflow/common/scorer.py, workflow/common/pools.py and the evaluation, tuning and sensitivity scripts.
 """
 from __future__ import annotations
 
@@ -57,7 +53,7 @@ def unit(x):
 
 # --------------------------------------------------------------------------- data
 class Data:
-    """Plots, national natural / converted points, whitened embeddings, folds."""
+    """Plots, national near-natural / converted points, whitened embeddings, folds."""
 
     def __init__(self, emb: str = "2022", bioregion: int | None = 20, seed: int = SEED):
         P = pd.read_parquet(paths.POINTS / "points.parquet")
@@ -158,7 +154,7 @@ MIN_GAP = 1e-6         # anchors closer than this (or inverted) -> abstain
 def _direction(mg, mb, scat, n, kind, shrink):
     """Unit direction from the bad pool to the good pool.
 
-    axis: difference of the unit-normalised centroids (Geethen_forests `axis`).
+    axis: difference of the unit-normalised centroids.
     lda : Fisher -- shrunk pooled within-pool covariance inverse times the
           centroid difference (`scat` = summed within-pool scatter, `n` = n_g + n_b).
     """

@@ -1,4 +1,4 @@
-"""Stage 2 of the v8 hyperparameter optimisation: local scores (user, 2026-11-08).
+"""Stage 2 of the tuning: scores one candidate setting of the local (1 km cell) DoR as a local-bioregion hybrid.
 
 The bioregion-scope parameters are fixed (the stage-1 pick, `--base <json>`, default deployed); stage 2 varies
   k_local  references per pool a local ring must hold, and the k of the local k-NN mean (5-100)
@@ -9,20 +9,24 @@ The ring grows (8 km ... 1,000 km) until it holds k_local stable and k_local con
 LOCAL score when its ring is found and holds fewer stable references than the whole bioregion pool (a ring that
 has swallowed the bioregion is the bioregion score).
 
-Objectives (maximised; on the fixed PPS sample of 4,000 old-field cells from tuning/stage2_inputs.py, 2022):
+Objectives (maximised; on the fixed PPS sample of 4,000 old-field cells from stage2_inputs.py, 2022):
   local_share   area share of old-field pixels with a local score
   neg_radius    minus the median ring radius (km) of the local pixels
   decisive      1 - indeterminate share of the hybrid class (local where available, else bioregion), interval
-                from N_BOOT reference bootstraps per cell as scoring/score_oldfields.py (all pools resampled), thresholds =
-                Youden per bioregion and scope on a fixed national subsample of stable references vs converted
+                from N_BOOT reference bootstraps per cell as workflow/scoring/score_oldfields.py (all pools
+                resampled), thresholds = Youden per bioregion and scope on a fixed national subsample of stable
+                references vs converted
   J_hyb         J on the search-fold training plots with the hybrid score (2022)
   neg_contam    minus the absolute contamination: |mean over national old-field sample points of
-                hybrid DoR(excl) - hybrid DoR(max(excl, 5 km))|, the shift caused by near references. Absolute
-                since 2026-11-09: with no exclusion the shift is negative (near converted references pull DoR
-                down), and the signed version rewarded that bias.
+                hybrid DoR(excl) - hybrid DoR(max(excl, 5 km))|, the shift caused by near references. The
+                absolute value is used because with no exclusion the shift is negative (near converted references
+                pull DoR down), and a signed version would reward that bias.
 Constraint: transformed AUC (stage-1 evaluator, bioregion scope, this exclusion) not more than 0.01 below
 the stage-2 start point (trial 0). Expert classification points are never read.
+Inputs: results/tuning/stage2_cells_2022.parquet (stage2_inputs.py), the national sample and plot tables.
+Outputs: one "RESULT {...}" JSON line on stdout.
 Run: pixi run python workflow/tuning/stage2_local.py '{"k_local": 15}' [--base base.json]
+Imported by evaluator_base.py (build, youden).
 """
 from __future__ import annotations
 
@@ -75,7 +79,7 @@ def build(N, b, P):
     return {"W": W, "pools": pools, "trees": trees, "df": df, "stable": st}
 
 
-# --------------------------------------------------------------------------- bootstrap pieces (41_ numpy path)
+# --------------------------------------------------------------------------- bootstrap pieces (as score_oldfields)
 def sorted_dists(Zq, xyq, Zr, xyr, excl, L=L_TOP):
     D = 1.0 - Zq @ Zr.T
     if excl > 0:
@@ -281,7 +285,7 @@ def evaluate(P2, base):
     obj = {"local_share": float(per_cell.local.mean()),
            "neg_radius": -float(loc.r_km.median()) if len(loc) else -1000.0,
            "decisive": float(per_cell.dec.mean()),
-           "neg_contam": -abs(float(np.nanmean(dc)))}    # bias in either direction is bad (fixed 2026-11-09)
+           "neg_contam": -abs(float(np.nanmean(dc)))}    # bias in either direction is bad
     # constraints: stage-1 evaluator at this exclusion (bioregion scope) + hybrid J on the training plots
     r1 = s1.evaluate({**P})
     obj["J_hyb"] = hybrid_J(N, P, excl, k_loc, pad)

@@ -1,13 +1,19 @@
-"""Contrast pools of the condition score: bioregion cores, adjacency and the k-nearest distances.
+"""Contrast pools of the condition score: bioregion edges, adjacent-bioregion points and k-nearest-neighbour distances.
 
-Used by `scorer.py` (the deployed score) and the cross-validation scripts.
-  core_grid      distance (km) from each ~1 km cell to the nearest cell of another bioregion
-                 (bioregions_30m.tif; azonal units and patches < 25 km2 are not edges); cached
+Reference (near-natural) points of other bioregions that lie well inside their own bioregion form one of the
+contrast pools of the score; this module selects them. It also holds the plain k-NN distance functions
+(references within 3 km of the probe are excluded) and DoR = m_contrast / (m_good + m_contrast), where m is the
+mean cosine distance to the k nearest references.
+  core_grid      distance (km) from each ~1 km cell to the nearest cell of another bioregion; azonal
+                 units and patches < 25 km2 do not count as edges; cached
   adjacency      which bioregions share a boundary
   core_km        that distance at each point
-  select_other   adjacent-bioregion natural points for a target bioregion (rule "D10_adj" etc.)
-  topk, mk, dor  k smallest cosine distances (references within 3 km excluded), their mean, and
-                 DoR = m_contrast / (m_good + m_contrast)
+  select_other   adjacent-bioregion near-natural points for a target bioregion (rule "D10_adj" etc.)
+  topk, mk, dor  the k smallest distances, their mean, and the DoR
+
+Inputs: data/external/bioregions_30m.tif; data/points/bioregion_core_1km.npz (cache, written on first use).
+Outputs: data/points/bioregion_core_1km.npz (cache only).
+Imported by workflow/common/scorer.py and by the cross-validation and tuning scripts.
 """
 from __future__ import annotations
 
@@ -88,8 +94,8 @@ def core_km(df, R, D, ids, tf):
 
 # --------------------------------------------------------------------------- kNN parts
 def topk(Zq, xyq, Zr, xyr, k=K, chunk=512):
-    """Sorted k smallest cosine distances per probe (refs within 3 km excluded);
-    NaN-padded rows when fewer than k valid refs."""
+    """Sorted k smallest cosine distances per probe (references within 3 km excluded);
+    padded with inf when there are fewer than k valid references."""
     out = np.full((len(Zq), k), np.inf, np.float32)
     if len(Zr) == 0:
         return out
@@ -146,7 +152,8 @@ SPECS = {
 }
 
 def select_other(target, Zt_nat, oth, Zo, adj, rng):
-    """Indices into `oth` for every spec, for target bioregion `target`."""
+    """Indices into `oth` (near-natural points of other bioregions) for every spec in SPECS, for the target
+    bioregion `target`. Zt_nat: whitened near-natural points of the target; adj: adjacency from `adjacency`."""
     bid = oth["bioregion_id"].to_numpy().astype(int)
     cz = shared.unit(Zt_nat.mean(0))
     sim_pt = Zo @ cz

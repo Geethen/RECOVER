@@ -1,8 +1,12 @@
-"""Markdown versions of Tables S1-S4 for the manuscript doc (user, 2026-11-07). Reads table_s1.csv (71_),
-population_table.csv (51_), headline_numbers.json (57_), national_sensitivity.json (70_), drivers.json (63_).
-2026-11-12 (user): the main analysis is the reported scope scorer.REPORT_SCOPE (bioregion "bio"; DOR_REPORT_SCOPE=hyb
-restores the earlier hybrid headline); the scope row of Table S2 compares with the other scope.
-Output: report/supp_tables/table_s{1..4}.md. Run: pixi run python workflow/numbers/supp_tables_markdown.py
+"""Markdown versions of Tables S1-S4 for the article's supplement.
+
+Reads results/table_s1.csv (numbers/table_s1.py), results/population_table.csv (numbers/population_table.py),
+results/headline_numbers.json (numbers/headline_numbers.py), results/national_sensitivity.json
+(sensitivity/national_sensitivity.py) and results/drivers.json (numbers/drivers.py). The main analysis is the reported
+scope scorer.REPORT_SCOPE (bioregion "bio"); the scope row of Table S2 compares it with the other scope.
+
+Outputs: results/supp_tables/table_s{1..4}.md
+Run: pixi run python workflow/numbers/supp_tables_markdown.py
 """
 import json
 

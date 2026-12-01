@@ -1,6 +1,14 @@
-"""ClassicHCAS calibrate(): monotone Hermite spline through (x_values, y_values) knots, R's
-splinefun(method = "monoH.FC") (Fritsch-Carlson), linear beyond the end knots, then clipped to [0, 1]
-(ClassicHCAS R/calibrate.R `.calib`). Checked against R 4.5 splinefun in 36_hcas_calibration.py."""
+"""Monotone spline that rescales a raw DoR to a 0-1 condition index (R splinefun "monoH.FC", Fritsch-Carlson).
+
+The spline goes through the knots (x_values, y_values), is linear beyond the end knots and is then clipped to
+[0, 1]; it keeps the ranking of the raw scores. The default y_values (0, 0.101, 0.944, 1) are those of the
+ClassicHCAS calibrate() function (R/calibrate.R, `.calib`). The Python result was checked against R 4.5
+splinefun.
+
+Inputs: none (the caller passes the values and the knots).
+Outputs: none.
+Imported by workflow/common/scorer.py (calibrate_final).
+"""
 import numpy as np
 
 Y_DEFAULT = (0.0, 0.101, 0.944, 1.0)      # ClassicHCAS default y_values

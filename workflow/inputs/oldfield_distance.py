@@ -1,14 +1,17 @@
-"""Distance from every reference-sample point to the nearest old-field pixel (user, 2026-10-24).
+"""Calculates the distance from every sample point to the nearest old-field pixel.
 
 Reference rule: an untransformed point is in the reference (good) pool only if it is more than 3 km
-(shared.EXCL_M) from every old-field pixel, so no old field is compared with references on or next to other old
-fields. The rule applies to the reference pool only; converted, adjacent-bioregion and NIAPS pools keep the
-per-probe 3 km exclusion alone. Old fields = all 35.9 M pixels of the old-field layer (1960s fields natural in
-SANLC 1990), whatever their SANLC 2022 class.
+(shared.EXCL_M) from every old-field pixel, so that no old field is compared with references on or next to other old
+fields. The rule applies to the reference pool only; the converted, adjacent-bioregion and invaded pools keep the
+per-probe 3 km exclusion alone. Old fields are all 35.9 M pixels of the old-field layer (fields cultivated in the
+1960s that were natural in SANLC 1990), whatever their SANLC 2022 class. Distances are capped: points farther than
+10 km from an old field get inf.
 
-Output: data/old_field_dist_v3.parquet (pid, d_old_m) for data/national_points_v3.parquet, and
-        data/old_field_dist_points.parquet (pid, d_old_m) for data/points.parquet (thicket blocks, SBAPP plots).
-d_old_m is capped: points farther than 10 km get inf. Run: pixi run python workflow/inputs/oldfield_distance.py
+Inputs:  data/extracted/aef/abandoned/points.parquet, data/points/national_points_v3.parquet,
+         data/points/points.parquet (thicket blocks and SBAPP plots)
+Outputs: data/points/old_field_dist_v3.parquet (pid, d_old_m) for the national points and
+         data/points/old_field_dist_points.parquet (pid, d_old_m) for the thicket points
+Run:     pixi run python workflow/inputs/oldfield_distance.py
 """
 import numpy as np
 import pandas as pd

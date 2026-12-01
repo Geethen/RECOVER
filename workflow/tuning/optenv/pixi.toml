@@ -1,7 +1,7 @@
 # Separate environment for the Bayesian optimiser only (BoTorch). The scoring runs in the main
-# condition-sa environment (../../../pixi.toml) as a subprocess, so the locked paper environment is unchanged.
+# environment (the repository-root pixi.toml) as a subprocess, so the locked paper environment is unchanged.
 [workspace]
-name = "v8-bo-optimiser"
+name = "recover-tuning"
 channels = ["conda-forge"]
 platforms = ["win-64"]
 
@@ -11,3 +11,10 @@ pytorch = "*"
 botorch = "*"
 numpy = "*"
 pandas = "*"
+
+# workflow/common (paths, shared, scorer) on the import path, as in the main environment.
+[target.win-64.activation.env]
+PYTHONPATH = "%PIXI_PROJECT_ROOT%/../../common"
+
+[target.unix.activation.env]
+PYTHONPATH = "$PIXI_PROJECT_ROOT/../../common"

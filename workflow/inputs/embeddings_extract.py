@@ -1,23 +1,25 @@
-"""Extract AlphaEarth 2017-2025 embeddings at points with aef_loader_plus.
+"""Extracts AlphaEarth embeddings for 2017-2025 at point locations, directly from the cloud-optimised GeoTIFFs.
 
-Scopes
-  thicket : every expert thicket-condition point (SBAPP_Stephni round 1+2 labels and the
-            RF training points) plus every national reference/abandoned point that falls in
-            the same 10 km AEF blocks (those supply the natural / converted pools).
-  sample  : a stratified sample of AEF blocks per bioregion (--blocks-per-bio), all
-            national points inside the chosen blocks (for national trajectories).
+Scopes:
+  thicket : every expert thicket-condition point (expert labels of rounds 1 and 2, and the random-forest training
+            points) plus every national reference or old-field point that falls in the same 10 km AEF blocks
+            (these supply the natural and converted pools).
+  sample  : a stratified sample of AEF blocks per bioregion (--blocks-per-bio) and all national points inside the
+            chosen blocks (for national trajectories).
+An AEF COG is stored as blocks of 1024 px x 64 bands, and reading one pixel costs the whole block (about 28 MB).
+Cost is therefore set by the number of distinct blocks times years, so points are chosen by block and not one by
+one. Shards are one AEF tile (81.9 km) per year, so no block is read twice. Values are float32, dequantised by the
+loader (signed square), with NaN for nodata.
 
-Why block-based: an AEF COG is stored as 1024 px x 64-band blocks, and one pixel costs
-the whole block (~28 MB). Cost is set by distinct blocks x years, so points are chosen
-by block, not individually.
+The script is resumable: shards that exist are skipped. Shards that fail four times are listed in failed_shards.json
+and the script exits with an error; run it again to retry them. Thicket scope needs the expert-label checkout
+(--sbapp-dir or $SBAPP_DIR, default data/external/SBAPP) with --expert-csv and --training-csv relative to it.
 
-Output: national/data/aef/<scope>/<year>_<cell>.parquet shards (resumable; existing
-shards are skipped), plus national/data/aef/<scope>/points.parquet (the point list).
-Values are float32, dequantised by the loader (signed square), NaN for nodata. Parity
-against the stored GEE 2022 embeddings: cosine 1.0000 on 271 points (2026-10-10).
-
-Run with the loader env:
-  .venv-aef/Scripts/python.exe workflow/inputs/embeddings_extract.py --scope thicket
+Inputs:  data/extracted/points.parquet (national point table); for scope thicket also the expert and training CSVs
+Outputs: data/extracted/aef/<scope>/<year>_<cell>.parquet shards and data/extracted/aef/<scope>/points.parquet
+         (the point list), failed_shards.json
+Run:     pixi run python workflow/inputs/embeddings_extract.py --scope thicket
+         pixi run python workflow/inputs/embeddings_extract.py --scope sample [--blocks-per-bio 30] [--years 2017-2025]
 """
 from __future__ import annotations
 
@@ -45,8 +47,8 @@ async def _open_tiles(tiles, reader, gcp_project):
     """aef_loader.extract._open_tiles with a selectable chunk profile.
 
     extract_points opens tiles at chunks="native" (64 single-band tasks per stored
-    block). "balanced" returned bit-identical values ~1.7x faster on a 16-block
-    shard here (49.7 s vs 82.7 s, 2026-10-10). Requires the shared `reader`.
+    block). "balanced" returns bit-identical values about 1.7x faster (49.7 s vs 82.7 s
+    on a 16-block shard). Requires the shared `reader`.
     """
     sem = asyncio.Semaphore(_ex._OPEN_CONCURRENCY)
 
@@ -59,7 +61,7 @@ async def _open_tiles(tiles, reader, gcp_project):
 
 _ex._open_tiles = _open_tiles
 
-# Machine-specific inputs (thicket scope only): overridable with --sbapp-dir (or $SBAPP_DIR),
+# Expert-label inputs (thicket scope only): overridable with --sbapp-dir (or $SBAPP_DIR),
 # --expert-csv, --training-csv.
 SBAPP = Path(os.environ.get("SBAPP_DIR", paths.EXTERNAL / "SBAPP"))
 EXPERT_CSV = Path("analysis") / "results" / "expert_labels_all.csv"

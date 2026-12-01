@@ -1,9 +1,13 @@
-"""
-figures/wayback.py - Fetch dated very-high-resolution Esri World Imagery Wayback chips.
+"""Fetch dated very-high-resolution Esri World Imagery Wayback chips.
 
-Self-contained module to query the Esri Wayback configuration, metadata services,
-identify distinct imagery captures over time for any coordinate, and crop square
-chips in Web Mercator projection corrected for ground latitude.
+Self-contained module (imported by figures/example_imagery.py) to query the Esri Wayback configuration and
+metadata services, identify distinct imagery captures over time for any coordinate, and crop square chips in Web
+Mercator projection corrected for ground latitude.
+
+Inputs: Esri Wayback configuration, metadata and tile services (internet access)
+Outputs: workflow/figures/wayback_cache.json (cached capture lists) and, only when out_png is given, a PNG chip
+Run: normally imported (`import wayback`); `pixi run python workflow/figures/wayback.py` runs a demo for one
+     location and writes chip_<date>.png files into the current directory
 """
 
 import datetime

@@ -1,24 +1,33 @@
-"""v8 25: the deployed v8 score in every bioregion, judged with knndm folds + TWCV (raked) weights.
+"""Cross-validates the DoR scorer in every bioregion: near-natural vs cropland AUC, out of fold, with spatial folds.
 
-Deployed v8 (see FINDINGS / memory): good = naturals quieter (`iav`) than the 2nd percentile of
-CROPLAND points; bad = mean of end-member DoRs from converted land (w = 1), adjacent-bioregion
-naturals >= 10 km from a boundary (w = 1) and core NIAPS points (w = 1; only where the region
-has >= 25 core-NIAPS points, otherwise the NIAPS term is dropped and the bad end is conv + adj).
+Question: in each bioregion, does the score rank near-natural reference points as less degraded than cropland?
+The scorer here uses the settings of the cross-validation (stability cut 0.02, adjacent-bioregion points at least
+10 km from a boundary, sub-scores combined by their minimum unless DOR_AGG=mean; the deployed score of
+common/scorer.py has other settings and is evaluated by the tuning scripts). Reference (good) pool: near-natural
+points quieter (`iav`, the 2017-2025 stability) than the 2nd percentile of the cropland points and more than 3 km
+from every old-field pixel. Contrast pool: the mean or minimum of the DoRs against converted land (cropland and
+built-up), adjacent-bioregion near-natural points and core invaded (NIAPS) points; the NIAPS term is dropped
+where the bioregion has fewer than 25 core NIAPS points.
+Validation design: kNNDM geographic folds of the labelled points (near-natural + cropland), matched to the
+region's old-field points; held-out points are weighted (knndm.twcv_weights, Brenning & Suesse 2026, shrink 0.2)
+so that their prediction-distance distribution matches that of the old-field points. For every held-out fold the
+cropland cut, the pools and the NIAPS points use the other folds only; references within 3 km of a probe are
+removed. Whitening is out of fold too: the shrunk whitener (and with it the adjacent-bioregion selection, which
+is made in the whitened space) is refitted for every held-out fold on the near-natural + old-field points outside
+that fold. Old-field points carry no fold and stay in every fit (unlabelled domain points); built-up points never
+enter the whitener. A bioregion whose fold fits would have fewer than MIN_WHITEN rows is not run.
+Rules per region: baseline (all near-natural points as references vs converted land), dor (strict; NaN where
+fewer than 25 stable references), dor_floor (as dor, but the 25 quietest references when the cut leaves fewer).
+95% intervals: bootstrap of 10 km cells (weights kept), 300 draws. Bioregions listed in SKIP are not run
+(too few cropland or old-field points, or an effective TWCV sample size below 0.3); DOR_NOSKIP=1 runs them.
 
-Judged as 08 / 23 / 24: natural vs cropland, out of fold. knndm geographic folds of the labelled
-points (natural + cropland) matched to the region's abandoned points; held-out points raked
-(knndm.twcv_weights, Brenning & Suesse 2026, shrink 0.2) so their prediction-distance distribution
-matches the abandoned points'. For every held-out fold the cropland cut, the pools and the NIAPS
-points use the other folds only; refs within 3 km of a probe are removed.
-Whitening is out of fold too: the shrunk whitener (and with it the adjacent-bioregion selection, which
-is made in the whitened space) is refitted for every held-out fold on the natural + abandoned points
-outside that fold. Abandoned points carry no fold and stay in every fit (unlabelled domain points);
-built-up points never enter the whitener. A bioregion whose fold fits would have < MIN_WHITEN rows is not run.
-Reference (good) pool of v8: stable naturals more than 3 km from every old-field pixel (2026-10-24; 58_).
-Rules per region: baseline (all natural vs converted), v8 (strict; NaN where < 100 stable
-naturals), v8_floor (as v8, but the 100 quietest naturals when the 2% cut leaves fewer).
-95% intervals: bootstrap of 10 km cells (weights kept), 300 draws.
-Output: v8/results/crossval_bioregions.parquet / .json
+Inputs: data/points/national_points_v3.parquet, old_field_dist_v3.parquet, niaps_national_v3.parquet, points.parquet,
+  niaps.parquet, old_field_dist_points.parquet; data/external/bioregions_30m.tif (via common/pools.py).
+Outputs: results/crossval_bioregions_v3_oofw.parquet and .json (per region and rule: weighted AUC, interval,
+  pool sizes); data/points/fold_cache/ (fold cache).
+Environment: DOR_SUFFIX (must be "_v3", the sample version with old-field distances), DOR_ONLY=<ids>, DOR_AGG,
+  DOR_NOSKIP, DOR_PROBE_SOURCE, DOR_TAG (output name tag).
+Run: DOR_SUFFIX=_v3 pixi run python workflow/evaluation/crossval_bioregions.py
 """
 import hashlib
 import importlib.util
@@ -44,33 +53,32 @@ from condition.whiten import fit_whitener, unit_rows      # noqa: E402
 import knndm                                   # noqa: E402
 
 OUT = paths.RESULTS
-CUT, MIN_STABLE, MIN_NIAPS, NBOOT, CELL = 0.02, 25, 25, 300, 10_000.0      # MIN_STABLE 100 -> 25 on 2026-10-24
-MIN_WHITEN = 500      # rows per fold fit: distance rank correlation with the full fit >= 0.98 (DOR_SUMMARY.md); hard minimum is 66
+CUT, MIN_STABLE, MIN_NIAPS, NBOOT, CELL = 0.02, 25, 25, 300, 10_000.0
+MIN_WHITEN = 500      # rows per fold fit: distance rank correlation with the full fit >= 0.98; hard minimum is 66
 RULES = ["baseline", "dor", "dor_floor"]
 ONLY = [int(x) for x in os.environ.get("DOR_ONLY", "").split(",") if x]     # restrict to these bioregions
-# Bioregions not run for now, with the reason, so they can be fixed later (see DOR_SUMMARY.md section 3).
-# DOR_NOSKIP=1 runs them anyway. The gate-failure group is also refused by `region()` itself.
+# Bioregions not run, with the reason. DOR_NOSKIP=1 runs them anyway. The gate-failure group is also
+# refused by `region()` itself.
 SKIP = {
     **{b: "gate: too few cropland (< 40) and/or abandoned (< 20) points" for b in (5, 17, 18, 32, 33, 38, 65, 82, 88)},
     **{b: "TWCV effective sample size < 0.3: weighted AUC unreliable" for b in (11, 30, 86)},
-}   # "expected stable naturals < 500 after the 2% cut" (28, 29, 74) dropped (user, 2026-10-24)
+}
 if os.environ.get("DOR_NOSKIP") == "1":
     SKIP = {}
 PROBE_SRC = os.environ.get("DOR_PROBE_SOURCE", "")                             # score only probes with this `source`
-# How the end-member DoRs are combined: min since 2026-10-19 (same default and override as scorer.AGG)
+# How the contrast-pool DoRs are combined: min by default, mean with DOR_AGG=mean
 AGG = os.environ.get("DOR_AGG", "min")
 assert AGG in ("min", "mean"), AGG
-SFX = os.environ.get("DOR_SUFFIX", "")          # "_v2" = original + sample2 round 1
+SFX = os.environ.get("DOR_SUFFIX", "")          # sample version of the point tables ("_v3" = the final sample)
 t0 = time.time()
 
 
 def boot_ci(y, s, w, cell, rng):
     """95% interval of the weighted AUC, bootstrapping 10 km cells.
 
-    Same draws from `rng` as the earlier version that rebuilt every resample and called sklearn's
-    `roc_auc_score` (24,000 calls, 28% of the run); here the points are sorted by score once and a
-    resample is a vector of per-cell multiplicities, so the AUC is a Mann-Whitney sum over tie groups.
-    Agrees with `oc.wauc` on the resample to floating-point noise (checked against the old loop, see DOR_SUMMARY.md).
+    The points are sorted by score once and a resample is a vector of per-cell multiplicities, so the AUC
+    is a Mann-Whitney sum over tie groups (much faster than calling sklearn's `roc_auc_score` per resample).
+    Agrees with `oc.wauc` on the resample to floating-point noise.
     """
     ok = np.isfinite(s)
     y, s, w, cell = y[ok], s[ok], w[ok], cell[ok]
@@ -153,7 +161,7 @@ def region(name, target, df, oth_all, oth_u, adj, rng):
     probe[gi if len(gi) <= oc.PROBE_CAP else rng.choice(gi, oc.PROBE_CAP, replace=False)] = True
     built = (role == "bad") & ~crop
     iav = df["iav"].to_numpy(float)
-    far = df["d_old_m"].to_numpy(float) > shared.EXCL_M     # reference pool: > 3 km from every old field (2026-10-24)
+    far = df["d_old_m"].to_numpy(float) > shared.EXCL_M     # reference pool: > 3 km from every old field
     S = {r: np.full(len(df), np.nan) for r in RULES}
     kept, floored, adj_n, niaps_f = [], 0, [], 0
     for f in range(fr_k):

@@ -1,10 +1,17 @@
-"""Supplementary charts of Tables S1, S2, S3 and S4 (2026-11-22; first draft by agy, layout fixed by hand).
-Reads results/supp_chart_tables/table_S{1..4}.csv (cell text as in the manuscript tables; exported from the doc on
-2026-11-22, i.e. BEFORE the v3_k25 rerun: re-export from the new results before the figures are used) and writes
-figures/paper/figS_forest_covariates, figS_sensitivity, figS_bioregions (.png, .pdf).
-Run: pixi run python workflow/figures/supp_charts.py"""
+"""Supplementary charts of Tables S1-S4: covariate odds ratios, sensitivity settings, per-bioregion results.
+
+Reads the table cells (text as in the supplementary tables) from results/supp_chart_tables/table_S{1..4}.csv, written
+by numbers/supp_tables_csv.py; re-export them after any rerun, before drawing the figures. The charts have their own
+style settings (not main_figures.py), with the same condition colours.
+
+Inputs: results/supp_chart_tables/table_S{1..4}.csv
+Outputs: results/figures/figS_forest_covariates, figS_sensitivity, figS_bioregions (.png, .pdf)
+Run: pixi run python workflow/figures/supp_charts.py
+"""
 import csv
 import os
+
+import paths
 import re
 import matplotlib as mpl
 import matplotlib.pyplot as plt
@@ -13,7 +20,7 @@ from matplotlib.patches import Patch
 import matplotlib.patheffects as pe
 import matplotlib.ticker as mticker
 
-# Mandatory style settings
+# Style settings
 INK = "#1a1a1a"
 SECONDARY = "#4a4945"
 AXIS_COL = "#8f8c85"
@@ -285,7 +292,7 @@ def make_figure_2(out_dir):
     col_all = "All old fields: near-natural / indeterminate / severely degraded (%)"
     col_pos = "Positive-trend land (%)"
 
-    # Map S2 settings to specified short labels in table order (Main analysis first)
+    # Map Table S2 settings to short labels in table order (Main analysis first)
     s2_label_map = [
         ("Main analysis", "Main analysis"),
         ("Trend test with autocorrelation correction", "Trend test, autocorrelation correction"),
@@ -322,7 +329,7 @@ def make_figure_2(out_dir):
             s2_all_shares.append(parse_shares(raw_all))
         s2_pos_shares.append(parse_shares(row[col_pos]))
 
-    # Order S3 rows top to bottom as specified
+    # Order Table S3 rows top to bottom
     s3_order = [
         ("Lowest out-of-fold threshold", "Lowest out-of-fold threshold"),
         ("Highest out-of-fold threshold", "Highest out-of-fold threshold"),
@@ -634,10 +641,9 @@ def make_figure_3(out_dir):
 
 
 def main():
-    here = os.path.dirname(os.path.abspath(__file__))
-    out_dir = os.path.join(here, "figures", "paper")
+    out_dir = str(paths.FIGURES)
     os.makedirs(out_dir, exist_ok=True)
-    os.chdir(os.path.join(here, "results", "supp_chart_tables"))     # table_S1..S4.csv
+    os.chdir(paths.RESULTS / "supp_chart_tables")     # table_S1..S4.csv
     make_figure_1(out_dir)
     make_figure_2(out_dir)
     make_figure_3(out_dir)

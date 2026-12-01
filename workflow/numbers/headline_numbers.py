@@ -1,25 +1,28 @@
-"""Local DoR with a bioregion fallback ("hybrid" scope) for the paper numbers (user, 2026-10-24).
+"""Headline numbers of the article for both class scopes: bioregion and hybrid (local with bioregion fallback).
 
-2026-11-12 (user): the REPORTED scope is now the bioregion scope ("bio": cls_bio, dor_bio, lo_bio, hi_bio and the
-bioregion thresholds); the hybrid ("hyb", described below) is a sensitivity analysis. scorer.REPORT_SCOPE
-(env DOR_REPORT_SCOPE, default "bio"; "hyb" restores the old reporting) names the headline scope. This script
-still computes BOTH scopes into headline_numbers.json (keys "bio" and "hyb"); the output records the headline scope
-under "report_scope", and downstream readers take [scorer.REPORT_SCOPE] instead of ["hyb"].
+The reported scope is the bioregion scope ("bio": cls_bio, dor_bio, lo_bio, hi_bio and the bioregion thresholds); the
+hybrid ("hyb") is a sensitivity analysis. scorer.REPORT_SCOPE (env DOR_REPORT_SCOPE, default "bio") names the headline
+scope. This script computes BOTH scopes into headline_numbers.json (keys "bio" and "hyb"); the output records the
+headline scope under "report_scope", and downstream readers take [scorer.REPORT_SCOPE].
 
-Rule: a pixel (or national sample point) takes its local score -- DoR, 95% interval, class against the local
-threshold of its bioregion -- when it has one (a ring of >= 25 stable naturals and >= 25 converted points within
-8-50 km, scoring/score_oldfields.py), and otherwise its bioregion score against the bioregion threshold. The rule is applied
-per year; local coverage is the same in 2022 and 2025. No scores are recomputed: everything comes from the
-41_ outputs (main, all-naturals and no-NIAPS runs).
+Hybrid rule: a pixel (or national sample point) takes its local score -- DoR, 95% interval, class against the local
+threshold of its bioregion -- when it has one (a ring of >= 25 stable untransformed and >= 25 converted points within
+8-50 km, scoring/score_oldfields.py), and otherwise its bioregion score against the bioregion threshold. The rule is
+applied per year; local coverage is the same in 2022 and 2025. No scores are recomputed: everything comes from the
+old-field scoring outputs (main, all-untransformed and no-NIAPS runs).
 
-Every manuscript number that depends on the condition class is recomputed for scope "bio" (the current text; a
-check that this script reproduces it) and "hyb" (the new rule):
+Every article number that depends on the condition class is recomputed for both scopes:
   overall class shares 2022/2025 and per biome; trajectory group x class (area and shares); unreported bioregions;
-  all-naturals reference; Hamed-Rao / FDR trend tests; out-of-fold and shifted thresholds; no-NIAPS score;
-  2022 -> 2025 transitions and the matched persistence benchmarks (as 49_ C and 56_).
-DOR_REPORT_ADD=28,29,74 also reports those scorer.SKIP bioregions (user, 2026-10-24: the "expected stable naturals
-< 500" rule is dropped) -> results/headline_numbers_add<ids>.json, with the reported area per biome.
-Output: results/headline_numbers.json. Run: pixi run python workflow/numbers/headline_numbers.py
+  all-untransformed reference; Hamed-Rao / FDR trend tests; out-of-fold and shifted thresholds; no-NIAPS score;
+  2022 -> 2025 transitions and the matched persistence benchmarks.
+DOR_REPORT_ADD=28,29,74 also reports those scorer.SKIP bioregions (the "expected stable untransformed < 500" rule is
+not applied to them) -> results/headline_numbers_add<ids>.json, with the reported area per biome.
+
+Inputs: results/oldfield_scores/, results/oldfield_scores_allnat/, results/oldfield_scores_noniaps/,
+        results/oldfield_scores_thresholds_<year>.json, results/trajectory_gpp_svh_hr.parquet,
+        data/extracted/aef/abandoned/points.parquet
+Outputs: results/headline_numbers.json
+Run: pixi run python workflow/numbers/headline_numbers.py
 """
 import glob
 import json
@@ -61,8 +64,8 @@ def thr_of(bio, thr, key):
 
 def add_hybrid(df, thr, sfx=""):
     """dor/lo/hi/thr/cls for scopes bio, loc and hyb (columns <x>_<scope><sfx>); hyb = loc where loc is scored.
-    2026-11-12: also <x>_rep<sfx> = the columns of the REPORTED scope (scorer.REPORT_SCOPE, default bio; hyb = the
-    earlier headline), which the reporting scripts use as the headline class."""
+    Also <x>_rep<sfx> = the columns of the REPORTED scope (scorer.REPORT_SCOPE, default bio), which the reporting
+    scripts use as the headline class."""
     for sc in ("bio", "loc"):
         df[f"thr_{sc}{sfx}"] = thr_of(df.bioregion_id, thr, sc)
         df[f"cls_{sc}{sfx}"] = classify(df[f"lo_{sc}{sfx}"].to_numpy(float), df[f"hi_{sc}{sfx}"].to_numpy(float),
@@ -80,7 +83,7 @@ def read_px(pattern, cols):
     return pd.concat([pd.read_parquet(f, columns=cols) for f in fs], ignore_index=True)
 
 
-def youden(sc, y):          # as 41_oldfield_scores.youden
+def youden(sc, y):          # same Youden cut-off as in scoring/score_oldfields.py
     ok = np.isfinite(sc)
     sc, y = sc[ok], y[ok]
     if y.sum() < 10 or (~y).sum() < 10:
@@ -118,7 +121,7 @@ def main():
     d["reported"] = ~d.bioregion_id.isin(SKIP)
     pos = d.traj_class.isin([1, 2, 3]) & (d.niaps == 0)
     rep = d.reported
-    out = {"report_scope": scorer.REPORT_SCOPE,   # headline scope since 2026-11-12: bio (hyb = sensitivity)
+    out = {"report_scope": scorer.REPORT_SCOPE,   # headline scope: bio (hyb = sensitivity)
            "rule": "local score where the pixel has one (8-50 km ring), else bioregion score",
            "n_pixels_reported": int(rep.sum()),
            "local_share_reported": {y: round(float(d.loc[rep, f"use_loc_{y}"].mean()), 4) for y in (2022, 2025)},
@@ -149,7 +152,7 @@ def main():
             o[f"trend_{col}"] = shares(d.loc[rep & d[col].isin([1, 2, 3]) & (d.niaps == 0), f"cls_{sc}_2022"])
         out[sc] = o
 
-    # all-naturals reference (2022)
+    # all-untransformed reference (2022)
     an = read_px("oldfield_scores_allnat/allnat_2022_*.parquet", ["pid", "bioregion_id"] + sc_cols)
     an = add_hybrid(an, json.loads((R / "allnat_oldfield_scores_thresholds_2022.json").read_text())).set_index("pid")
     for sc in SCOPES:
@@ -169,7 +172,7 @@ def main():
                                     "invaded candidate": shares(c[(rep & (d.group == "invaded candidate")).to_numpy()])}
     del nn
 
-    # thresholds: out of fold (5 folds of national 10 km blocks, as 49_) and shifted
+    # thresholds: out of fold (5 folds of national 10 km blocks) and shifted
     C = pd.read_parquet(R / "oldfield_scores_national_2022.parquet",
                         columns=["pid", "role", "bioregion_id", "cultivated_test", "stable", "reported"] + sc_cols)
     C = C.merge(pd.read_parquet(paths.POINTS / "national_points_v3.parquet", columns=["pid", "block", "iav_1721"]),
@@ -222,7 +225,7 @@ def main():
             "shift": {f"{dt:+.3f}": shares(classify(lo_, hi_, t0 + dt)) for dt in (-0.02, -0.01, -0.005, 0.0,
                                                                                    0.005, 0.01, 0.02)}}
 
-    # persistence 2022 -> 2025: transitions and matched benchmarks (49_ C, 56_)
+    # persistence 2022 -> 2025: transitions and matched benchmarks
     n25 = pd.read_parquet(R / "oldfield_scores_national_2025.parquet", columns=["pid"] + sc_cols)
     nat = C[C.role == "good"].merge(n25.rename(columns={c: f"{c}_25" for c in sc_cols}), on="pid")
     nat = add_hybrid(nat, thr[2025], "_25")

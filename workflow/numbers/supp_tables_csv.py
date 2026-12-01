@@ -1,11 +1,15 @@
-"""Tables S1-S4 as CSV for figures/supp_charts.py, from the v3_k25 results (2026-11-23; first export was the doc text of 22 Nov).
+"""Tables S1-S4 as CSV files for figures/supp_charts.py.
 
-S1, S3, S4: parsed from report/supp_tables/table_s{1,3,4}.md (numbers/supp_tables_markdown.py).
-S2: the eight rows of table_s2.md, plus the four rows that 72_ does not write (no adjacent-bioregion pool, stability cut
-at the 1st and 2nd percentile, invaded points allowed as references; results/extra_sensitivity.json, 75_), plus the
-positive-trend shares of the setting without the four caveat bioregions (72_ leaves that cell empty; computed here from the
-deployed classes, as 70_ does for the all-old-fields cell).
-Output: results/supp_chart_tables/table_S{1..4}.csv. Run: pixi run python workflow/numbers/supp_tables_csv.py
+S1, S3, S4: parsed from results/supp_tables/table_s{1,3,4}.md (numbers/supp_tables_markdown.py).
+S2: the eight rows of table_s2.md, plus the four rows that supp_tables_markdown.py does not write (no adjacent-bioregion
+pool, stability cut at the 1st and 2nd percentile, invaded points allowed as references; from
+results/extra_sensitivity.json, written by sensitivity/sensitivity_table.py), plus the positive-trend shares of the
+setting without the four caveat bioregions (supp_tables_markdown.py leaves that cell empty; computed here from the
+deployed classes, as sensitivity/national_sensitivity.py does for the all-old-fields cell).
+
+Inputs: results/supp_tables/table_s{1..4}.md, results/extra_sensitivity.json
+Outputs: results/supp_chart_tables/table_S{1..4}.csv
+Run: pixi run python workflow/numbers/supp_tables_csv.py
 """
 import csv
 import json

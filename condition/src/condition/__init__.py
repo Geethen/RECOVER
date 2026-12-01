@@ -6,13 +6,13 @@ The package behind the RECOVER article (abandoned cropland in South Africa).
               near-natural and transformed reference points in a shrunk-whitened
               metric, with a bootstrap 95% interval and a class
               (condition.core, condition.whiten; the deployed South African
-              version is v8/deploy.py). condition.core is copied unchanged from
+              version is workflow/common/scorer.py). condition.core is copied unchanged from
               DegreeofRecovery/paper_release/src/degree_of_recovery.
 
   trajectory  Theil-Sen slope and Mann-Kendall test on annual series
               (condition.trend).
 
-The package began as a forest-condition pipeline for Norway. pipeline/README.md
+The package began as a forest-condition pipeline for Norway. condition/README.md
 lists the modules the article uses and the ones it does not.
 """
 

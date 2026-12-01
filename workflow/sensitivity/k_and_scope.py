@@ -1,16 +1,19 @@
-"""k (number of nearest references) and reference scope (bioregion vs local) after the 3 km exclusion
-(user, 2026-11-06).
+"""Sensitivity to k (number of nearest references) and to reference scope (bioregion vs local) after the 3 km exclusion.
 
 The k = 25 references are the nearest in the whitened EMBEDDING space, not the nearest on the ground. Geographic
 control comes only from the pool: the whole bioregion (deployed "bio", most pixels) or a local pool around the
-point (deployed "loc": 8-50 km ring). This test, on bioregion 20 (2022, stable pools, v8 whitener):
+point (deployed "loc": 8-50 km ring). This test uses bioregion 20 (2022, stable pools, whitener fitted as in the
+deployed method):
   k   in 1, 5, 10, 25, 50, 100, 250
   scope  bio   = every reference of the bioregion beyond 3 km
-         local = good: nearest 1,920 stable naturals 3-50 km; bad: every bad-pool point 3-50 km
+         local = good: nearest 1,920 stable untransformed points 3-50 km; bad: every bad-pool point 3-50 km
 Per arm: auc_is, rho3, bacc3 on the 2,353 SBAPP plots; terrain leakage = mean over the three classes of the
 within-class Spearman of DoR with elevation (Copernicus GLO-30) and with slope (0 = score carries no terrain
 beyond what the class explains); median ground distance (km) to the k selected good references.
-Output: results/k_and_scope.json. Run: pixi run python workflow/sensitivity/k_and_scope.py
+
+Inputs: data/points/points.parquet, data/points/dem_cop30_b20.parquet (inputs/dem_covariates_albany.py)
+Outputs: results/k_and_scope.json
+Run: pixi run python workflow/sensitivity/k_and_scope.py
 """
 import json
 import time

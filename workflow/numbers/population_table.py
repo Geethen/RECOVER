@@ -1,9 +1,12 @@
-"""Population accounting table for the paper (supplementary table; reviewer round 2, 2026-10-18).
+"""Population accounting table (supplementary): how many old-field pixels enter each step of the analysis.
 
 Per bioregion (with its biome): abandoned area (all pixels of the 1990 abandoned layer), still natural in SANLC
 2022, with a trajectory class, scored (= the results population: still natural + trajectory class + reported
 bioregion), with a local score, and why a bioregion is not reported (scorer.SKIP). Area in kha (0.09 ha / pixel).
-Output: results/population_table.csv (per bioregion) and results/population_table_biome.csv
+
+Inputs: data/extracted/aef/abandoned/points.parquet, results/trajectory_gpp_svh.parquet,
+        results/oldfield_scores/2022_*.parquet, data/extracted/summary_bioregion.csv
+Outputs: results/population_table.csv (per bioregion) and results/population_table_biome.csv
 Run: pixi run python workflow/numbers/population_table.py
 """
 import glob

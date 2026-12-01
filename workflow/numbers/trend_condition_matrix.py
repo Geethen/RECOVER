@@ -1,10 +1,15 @@
-"""Trajectory x state matrix for the paper (2026-10-18): Stage 1 GPP + height trajectory (2000-2022) crossed with
-the Stage 2 condition class (scoring/score_oldfields.py) in 2022 and 2025, local and bioregion scopes.
+"""Trajectory x condition matrix: the GPP + height trajectory (2000-2022) crossed with the condition class.
+
+The trajectory is the vegetation trend class (GPP and height trends); the condition class comes from the degree of
+regeneration (DoR; scoring/score_oldfields.py) in 2022 and 2025, local and bioregion scopes.
 
 Population: abandoned pixels that SANLC 2022 still maps as natural / secondary natural (1, 2), with a trajectory
 class, in reported bioregions (not scorer.SKIP). Pixel area 30 m x 30 m = 0.09 ha.
-Groups (user, 2026-10-18): recovery candidates = both up (1), GPP only (2), height only (3); NIAPS-invaded
-candidates are moved to their own group; stable (4); degrading (5-7, any significant decline).
+Groups: recovery candidates = both up (1), GPP only (2), height only (3); NIAPS-invaded candidates are moved to their
+own group; stable (4); degrading (5-7, any significant decline).
+
+Inputs: data/extracted/aef/abandoned/points.parquet, results/trajectory_gpp_svh.parquet, results/oldfield_scores/,
+        results/oldfield_scores_thresholds_<year>.json, data/points/ national sample tables
 Outputs: results/trend_condition_matrix.json (areas and shares), results/trend_condition_matrix_bioregion.parquet,
          results/trend_condition_transitions.json (2022 -> 2025 class changes, with the national sample as the null)
 Run: pixi run python workflow/numbers/trend_condition_matrix.py
@@ -84,7 +89,7 @@ def main():
     out["local_vs_bioregion"] = agree
     (paths.RESULTS / "trend_condition_matrix.json").write_text(json.dumps(out, indent=1, default=str))
 
-    # transitions 2022 -> 2025, abandoned groups vs national stable naturals (null)
+    # transitions 2022 -> 2025, abandoned groups vs national stable untransformed points (null)
     tr = {}
     for sc in ("loc", "bio"):
         a, b = d[f"cls_{sc}_2022"].astype(str), d[f"cls_{sc}_2025"].astype(str)
@@ -111,7 +116,7 @@ def main():
             v = N.loc[m, f"cls_{sc}_2022"]
             sanity[f"{sc} {lab}"] = v[v != "no_data"].value_counts(normalize=True).round(4).to_dict()
         a, b = N[f"cls_{sc}_2022"], N[f"cls_{sc}_2025"]
-        # null = naturals that are NOT in the stable good pool (the pool is good by construction), as 49_
+        # null = untransformed points that are NOT in the stable good pool (the pool is good by construction)
         k = (a != "no_data") & (b != "no_data") & (N.role == "good") & ~N.stable
         null[sc] = {"naturals_same_class": float((a[k] == b[k]).mean()), "population": "non-stable naturals",
                     "crosstab": pd.crosstab(a[k], b[k], normalize="index").round(4).to_dict(orient="index")}

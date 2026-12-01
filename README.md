@@ -91,7 +91,7 @@ the article's study domain.
 
 <!-- TODO before submission: add the Zenodo DOI of the final layers here. -->
 **Get the files:** download them from Zenodo (DOI added on publication), or make them yourself with
-`pixi run gee-layers` (see [section 3](#3-reproduce-the-article)).
+`pixi run maps` (see [section 3](#3-reproduce-the-article)).
 
 **Open them in QGIS, R or Python:** the files are standard GeoTIFFs. Values are stored as integers to keep the
 files small, and each band carries its scale factor (for example 0.0001 for DoR) in the file. QGIS and R
@@ -100,10 +100,10 @@ integers: mask the no-data value, then multiply by `src.scales[i]`, or open the 
 `rioxarray.open_rasterio(path, mask_and_scale=True)`. Check one value: DoR must lie between 0 and 1.
 
 **Open them in Google Earth Engine:** upload each file as an image asset, then paste
-[`gee_load.js`](condition_sa/v8/results/gee_layers/gee_load.js) into the Code Editor. It names the bands, applies
+[`gee_load.js`](results/map_layers/gee_load.js) into the Code Editor. It names the bands, applies
 the scales and shows the condition classes.
 
-The [layer README](condition_sa/v8/results/gee_layers/README.md) lists every band, its scale and no-data value,
+The [layer README](results/map_layers/README.md) lists every band, its scale and no-data value,
 and the upload settings.
 
 > [!NOTE]
@@ -144,7 +144,7 @@ ee.batch.Export.table.toDrive(table, description="embeddings_2022", fileFormat="
 
 ### Step 2. Score your sites (Python)
 
-Install the environment as in [Setup](#setup), then run Python from `condition_sa/` with `pixi run python`.
+Install the environment as in [Setup](#setup), then run Python from the repository root with `pixi run python`.
 Load the 64 values of each point set into an array with one row per point (for example with pandas), then:
 
 ```python
@@ -180,7 +180,7 @@ degraded); the class table above maps the names.
 > keep out of the reference sets.
 
 This example is the core of the method. The full South African version in
-[`condition_sa/v8/deploy.py`](condition_sa/v8/deploy.py) adds the following:
+[`workflow/common/scorer.py`](workflow/common/scorer.py) adds the following:
 
 - Reference points within 3 km of the scored pixel are not used, so that a pixel is not compared with its own
   neighbours.
@@ -190,10 +190,10 @@ This example is the core of the method. The full South African version in
   invasive alien plants.
 
 The article's trend step is
-[`condition_sa/v8/30_trajectory_gpp_svh.py`](condition_sa/v8/30_trajectory_gpp_svh.py): Mann-Kendall test
+[`workflow/trends/trends_mann_kendall.py`](workflow/trends/trends_mann_kendall.py): Mann-Kendall test
 (p < 0.05, as in the original trajectory map) and Theil-Sen slope per pixel, then seven trend classes. Its
 functions `mk_sen` and `classify` work on any array with one row of annual values per pixel.
-[`50_trajectory_hamed_rao.py`](condition_sa/v8/50_trajectory_hamed_rao.py) repeats the test with a correction for
+[`trends_hamed_rao.py`](workflow/trends/trends_hamed_rao.py) repeats the test with a correction for
 serial correlation (Hamed-Rao), as a sensitivity analysis.
 
 ---
@@ -207,65 +207,68 @@ package at the exact versions used for the article, on Windows, Linux or macOS.
 
 ```bash
 git clone --recurse-submodules https://github.com/Geethen/RECOVER.git
-cd RECOVER/condition_sa
+cd RECOVER
 pixi install --locked     # the exact package set of the article runs
 pixi run test             # quick check, no network needed
 ```
 
 <details>
-<summary><b>Earth Engine and Rust set-up</b> (only for the data-extraction and stage-2 steps)</summary>
+<summary><b>Earth Engine and Rust set-up</b> (only for the data-extraction steps and a faster stage 2)</summary>
 
 - **Earth Engine.** The extraction steps use the `gee` environment (`pixi run -e gee ...`) and an authenticated
   Earth Engine account (`earthengine authenticate`). Set `EE_PROJECT` to your Earth Engine project: copy
-  `.env.example` to `.env`, fill it in and export it (`set -a; source ../.env; set +a`), because pixi does not
-  read `.env` files. Never commit `.env`. The extraction scripts read input assets under
-  `projects/ee-gsingh/assets/RECOVER/` (abandoned-cropland layer, SANLC 2022, NIAPS, bioregions). Ask for access,
-  or upload your own copies and change the asset paths.
-- **Rust kernels (optional).** Stage 2 (`v8/41_v8_local.py`) runs on Linux, macOS and Windows. On Windows it can
-  use faster Rust kernels from `pipeline/rust_kernels`: `cd pipeline/rust_kernels && pixi run build` copies
-  `condition_rs.dll` next to its Python wrapper. Without the DLL, or with `V8_RUST=0`, the script uses its
+  `.env.example` to `.env`, fill it in and export it (bash: `set -a; source .env; set +a`; PowerShell:
+  `$env:EE_PROJECT = "your-project"`), because pixi does not read `.env` files. Never commit `.env`. The extraction
+  scripts read input assets under `projects/ee-gsingh/assets/RECOVER/` (abandoned-cropland layer, SANLC 2022,
+  NIAPS, bioregions). Ask for access, or upload your own copies and change the asset paths.
+- **Rust kernels (optional).** Stage 2 runs on Linux, macOS and Windows. On Windows,
+  `workflow/scoring/score_oldfields.py` can use faster Rust kernels: `cd condition/rust_kernels && pixi run build`
+  copies `condition_rs.dll` next to its Python wrapper. Without the DLL, or with `DOR_RUST=0`, the script uses its
   numpy/numba path, which gives the same results (the kernel tests check this) but runs more slowly.
 
 </details>
 
 ### Run the stages
 
-Run from `condition_sa/`. Each stage reads the outputs of the stage before it. The committed files in
-`v8/results/` and `v8/bo/runs/nested_v3/` are the reference values: compare your rerun with them.
+Run from the repository root. Each stage reads the outputs of the stage before it. The committed files in
+`results/` and `results/tuning/nested_v3/` are the reference values: compare your rerun with them
+(`git diff results/` shows every change). [`workflow/README.md`](workflow/README.md) lists every script.
 
 | Stage | Command | Output |
 |---|---|---|
-| 1. Data | scripts in [Input data](#input-data) (needs network, Earth Engine and Source Cooperative) | embeddings, sample points, trend inputs |
-| 2. Scores | `pixi run paper-scores` (`paper-scores-allnat` for the all-naturals sensitivity analysis) | DoR, 95% interval and class for every pixel and sample point, 2022 |
-| 3. Trends | `pixi run paper-trends` | Mann-Kendall GPP and height trends (Hamed-Rao version as a sensitivity analysis) |
-| 4. Evaluation | `pixi run paper-eval` | spatial cross-validation per bioregion, agreement with expert labels, nested cross-validation |
-| 5. Numbers | `pixi run paper-numbers` | `v8/results/paper_*.json`, supplementary tables |
-| 6. Figures | `pixi run -e gee python v8/60a_example_imagery.py`, then `pixi run paper-figures` | `v8/figures/paper/` |
-| 7. Maps | `pixi run gee-layers` | `v8/results/gee_layers/` |
+| 1. Inputs | scripts in `workflow/inputs/` (see [Input data](#input-data); needs network, Earth Engine and Source Cooperative) | embeddings, sample points, trend inputs |
+| 2. Scores | `pixi run scores` (`scores-all-naturals` for the all-naturals sensitivity analysis) | DoR, 95% interval and class for every old-field pixel and sample point, 2022 |
+| 3. Trends | `pixi run trends` | Mann-Kendall GPP and height trends (Hamed-Rao version as a sensitivity analysis) |
+| 4. Evaluation | `pixi run evaluate`, and `pixi run evaluate-expert` if you have the expert points | spatial cross-validation per bioregion, nested cross-validation, agreement with expert labels |
+| 5. Numbers | `pixi run numbers` | `results/headline_numbers.json` and the other summaries, supplementary tables |
+| 6. Figures | `pixi run -e gee python workflow/figures/example_imagery.py`, then `pixi run figures` | `results/figures/` |
+| 7. Maps | `pixi run maps` | `results/map_layers/` |
 
-The deployed settings are `CONFIGS["v3_k25"]` in [`v8/deploy.py`](condition_sa/v8/deploy.py): k = 25 neighbours,
-whitening shrinkage 0.625, a 5% stability cut, a 2 km old-field buffer, a power mean (p = −10) of the three
-comparison sets, adjacent-bioregion points more than 28.5 km from the boundary, and at least 35 reference points
-per pool. These settings were tuned with nested spatial cross-validation and Bayesian optimisation
-([`v8/bo/nested_driver_v3.py`](condition_sa/v8/bo/nested_driver_v3.py), separate environment in `v8/bo/optenv/`).
-The trial logs are committed, so you do not need to rerun the tuning for stages 4–6.
+The settings are `CONFIGS["v3_k25"]` in [`workflow/common/scorer.py`](workflow/common/scorer.py): k = 25
+neighbours, whitening shrinkage 0.625, a 5% stability cut, a 2 km old-field buffer, a power mean (p = −10) of the
+three contrast pools, adjacent-bioregion points more than 28.5 km from the boundary, and at least 35 reference
+points per pool. These settings were tuned with nested spatial cross-validation and Bayesian optimisation
+([`workflow/tuning/nested_search.py`](workflow/tuning/nested_search.py), separate environment in
+`workflow/tuning/optenv/`). The trial logs are committed, so you do not need to rerun the tuning.
 
 <details>
 <summary><b>Input data</b></summary>
 
-Large inputs are not in git. The scripts expect them at these paths, relative to `condition_sa/`:
+Large inputs are not in git. The scripts expect them in `data/` ([`workflow/common/paths.py`](workflow/common/paths.py)):
 
-| Input | Path | Made by |
+| Input | Path | Made by (`workflow/inputs/`) |
 |---|---|---|
-| AlphaEarth annual embeddings 2017–2025 at every abandoned pixel and at the national sample | `national/data/aef/` | `national/14_abandoned_points.py`, `15_extract_abandoned.py`, `11_`–`13_`, `19*_`/`20*_` (fill of empty tiles) |
-| National sample with roles and natural-land criteria | `v8/data/national_points_v3.parquet` | `v8/00d_merge_sample2.py`, `national/22_`–`24_` |
-| GPP and short-vegetation height 2000–2022 per abandoned pixel | `../data/abandoned_ag_gpp_2000_2022_SA_filled.parquet` | `scripts/extraction/abandoned_ag_extract.py`, then `national/20*_fill_points*.py` |
-| NIAPS invasive-alien presence, bioregion ids (30 m) | `national/data/`, `v8/data/` | `scripts/analysis/extract_niaps_filter.py`, `scripts/extraction/extract_bioregion_ids.py`, `v8/12_other_cores.py` |
-| Expert thicket-condition points (test set) | `national/data/aef/thicket/` | supplied by the data owners; not public |
-| 30 m reference grid (geometry only) | `../data/trajectory_classification_30m.tif` | `scripts/processing/export_classification_geotiff.py` |
+| GPP and short-vegetation height 2000–2022 per old-field pixel | `data/external/abandoned_ag_gpp_2000_2022_SA_filled.parquet` | `gpp_height_series.py`, then `oldfield_refill_*.py` |
+| Bioregions, NIAPS and the 30 m grid (rasters) | `data/external/bioregions_30m.tif`, `niaps_binary_30m.tif`, `trajectory_classification_30m.tif` | national datasets; `trajectory_raster.py` |
+| AlphaEarth annual embeddings 2017–2025 at every old-field pixel and at the national sample | `data/extracted/aef/` | `oldfield_points.py`, `oldfield_embeddings.py`, `sample_points.py`, `sample_round_*.py` |
+| National sample with roles and natural-land criteria | `data/points/national_points_v3.parquet` | `sample_table.py`, `sample_table_merge_rounds.py`, `natural_criteria_*.py` |
+| Embeddings per year, NIAPS flags, old-field distances | `data/points/` | `embeddings_by_year.py`, `niaps_*_points.py`, `oldfield_distance.py` |
+| Driver covariates (CHELSA climate, GEM slope, MODIS fire, landscape) | `data/points/driver_covariates.parquet` | `driver_covariates.py`, `driver_covariates_chelsa_gem.py` |
+| Expert thicket-condition points (test set) | `data/extracted/aef/thicket/` | supplied by the data owners; not public |
 
-The public sources are AlphaEarth Foundations embeddings (Source Cooperative), SANLC 2022, NIAPS, the 2018
-national vegetation map bioregions, and annual GPP and vegetation-height products on Earth Engine.
+Bioregion names are in `data/bioregion_names.csv` (in git). The public sources are AlphaEarth Foundations
+embeddings (Source Cooperative), SANLC 2022, NIAPS, the 2018 national vegetation map bioregions, annual GPP and
+vegetation-height products on Earth Engine, CHELSA V2.1, GEM-15 and MODIS burned area.
 <!-- TODO before submission: add the Zenodo DOI of the derived input tables and the final layers. -->
 
 </details>
@@ -273,14 +276,18 @@ national vegetation map bioregions, and annual GPP and vegetation-height product
 <details>
 <summary><b>Known gaps</b></summary>
 
-- `pixi run paper-eval` writes `deploy_all_bioregions_v3_oofw_reference_unoptimised`, which Table S1 and Fig. 3
-  read. The `_caveat4` variant (bioregions 11 and 86) came from a separate run whose environment settings were not
-  recorded. The committed JSON is the reference.
-- Stage 2 also scores 2025, because `57_hybrid_scope.py` reads both years. The article and the maps report 2022
-  only. The 2025 results committed in `v8/results/` predate the deployed configuration.
-- The expert thicket-condition points are not public. Without them, you can compare the expert-agreement results
-  (stage 4, the expert panel of the validation figure and the expert-correlation supplementary figure) only with
-  the committed reference JSON. Every other stage runs from public data.
+- `pixi run evaluate` writes `results/crossval_bioregions_v3_oofw_reference_unoptimised.*`, which Table S1 and the
+  validation figure read. The `_caveat4` variant (bioregions 11 and 86) came from a separate run whose settings
+  were not recorded; the committed JSON is the reference.
+- Three inputs come from the project's earlier extraction runs, and no script here writes them: the point lists
+  `data/extracted/aef/{sample,thicket}/meta.parquet`, the expert-point table `expert_points_scored.csv`, and the
+  per-ecoregion `data/external/recovery_scores_eco*.parquet` that `bioregion_ids.py` and `niaps_filter.py` read.
+  They will be archived with the derived inputs.
+- Stage 2 also scores 2025, because `workflow/numbers/headline_numbers.py` reads both years. The article and the
+  maps report 2022 only.
+- The expert thicket-condition points are not public. Without them, the expert-agreement results (`evaluate-expert`,
+  the expert panel of the validation figure and the expert-correlation figure) can only be compared with the
+  committed reference JSON. Every other stage runs from public data.
 
 </details>
 
@@ -288,24 +295,21 @@ national vegetation map bioregions, and annual GPP and vegetation-height product
 <summary><b>Repository layout</b></summary>
 
 ```text
-condition_sa/
-├── pixi.toml, pixi.lock    # one locked conda-forge environment (Python 3.12, GDAL, NumPy, scikit-learn, ...)
-├── aef_loader_plus/        # git submodule: AlphaEarth embedding reader (Source Cooperative COGs)
-├── pipeline/               # `condition` package: whitening, k-NN DoR, trends, spatial folds, Rust kernels; tests
-├── national/               # national sample, AlphaEarth extraction for every abandoned pixel, natural-land criteria
-└── v8/                     # the deployed condition score and every analysis in the article
-    ├── deploy.py, lib.py   # deployed configuration (CONFIG "v3_k25") and shared helpers
-    ├── NN_*.py             # numbered analysis scripts (index: v8/SCRIPTS.md); docstrings give inputs, outputs, run command
-    ├── bo/                 # nested spatial cross-validation and Bayesian optimisation of the settings
-    └── results/            # reference result summaries (JSON/CSV/MD) that the article's numbers come from
-scripts/                    # upstream Earth Engine extraction (GPP/height series, NIAPS, bioregion ids, 30 m grid)
-data/                       # metadata of the 30 m grid; large inputs are not in git
+pixi.toml, pixi.lock     # one locked conda-forge environment (Python 3.12, GDAL, NumPy, scikit-learn, ...)
+condition/               # the `condition` package: whitening, DoR, spatial folds, Rust kernels; unit tests
+aef_loader_plus/         # git submodule: AlphaEarth embedding reader (Source Cooperative COGs)
+workflow/                # the article's workflow, one folder per stage (index: workflow/README.md)
+├── common/              # shared modules: paths, the scorer and its settings, contrast pools
+├── inputs/              # build the inputs (Earth Engine, AlphaEarth)
+├── scoring/  trends/  evaluation/  tuning/
+└── numbers/  sensitivity/  figures/  maps/
+data/                    # inputs (not in git, except bioregion_names.csv)
+results/                 # reference results the article's numbers come from; figures/, map_layers/, tuning/
+docs/                    # README figure, extraction notes
 ```
 
-| Branch | Content |
-|---|---|
-| `main` | Only the code, locked environment and reference results needed to reproduce the article, and the scripts that make its inputs. |
-| `research` | The full research history: exploratory analyses, superseded configurations, benchmarks and the earlier RECOVER work (deep-learning reference model, trajectory clustering). |
+The `research` branch holds the full research history (exploratory analyses, superseded settings and the earlier
+RECOVER work). You do not need it to use or reproduce anything here.
 
 </details>
 
@@ -326,7 +330,7 @@ data/                       # metadata of the 30 m grid; large inputs are not in
 ## Licence and citation
 
 - **Code:** [MIT](LICENSE).
-- **Maps** (`v8/results/gee_layers/*.tif`) and other derived data: [CC BY 4.0](LICENSE-LAYERS). Credit the
+- **Maps** (`results/map_layers/*.tif`) and other derived data: [CC BY 4.0](LICENSE-LAYERS). Credit the
   authors and cite the article when you use them.
 - **Input datasets** keep their own licences (AlphaEarth Foundations embeddings, SANLC 2022, NIAPS, the national
   vegetation map, and the GPP and vegetation-height products).

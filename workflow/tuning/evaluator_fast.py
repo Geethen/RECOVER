@@ -1,28 +1,31 @@
-"""Fast evaluator for the nested optimisation: same results as tuning/evaluator_base.py, less work (2026-11-09).
+"""Fast evaluator of the nested search: the same results as evaluator_base.py with less work per setting.
 
-tuning/evaluator_base.py (with stage1_eval.region / plots_J and stage2_eval.build) is the reference. This file computes
-the same numbers; the differences are only in how much is computed and how often:
-  1. Configuration-independent work is done once per process and kept (Ctx): the national samples of both
+Second layer of the evaluator chain. evaluator_base.py (with stage1_bioregion.region / plots_J and
+stage2_local.build) is the reference; this file computes the same numbers and differs only in how much is computed
+and how often:
+  1. Setting-independent work is done once per process and kept (Ctx): the national samples of both
      years as numpy arrays (no pandas in the loops; pandas deep-copied the adjacency dict in N.attrs on every
      filter), the knndm folds and TWCV weights, the adjacent-probe draws, the training plots with their
      embeddings, and the mean and covariance of every whitener fit set. The covariance does not depend on
-     `shrink`, so only the shrinkage and the 64 x 64 eigendecomposition are repeated per configuration.
-  2. Of the other bioregions' natural points only the adjacent ones (pool and probes) are whitened. The
+     `shrink`, so only the shrinkage and the 64 x 64 eigendecomposition are repeated per setting.
+  2. Of the other bioregions' near-natural points only the adjacent ones (pool and probes) are whitened. The
      reference whitened all ~220,000 per bioregion and fold to use a few thousand. OpenBLAS sgemm rounds a
      row differently in about 0.1-0.4% of rows when the matrix is a subset (last-bit float32 differences), so
      adjacent-pool distances can differ in the last bit; everything else is whitened exactly as the reference
      (whole bioregion; subsets where the reference used subsets).
   3. Each reference pool's KD-tree and transposed matrix are built once per fold (Pool), not once per probe
-     type; the chunks and products are those of stage1_eval.knn_mean, so the values are the same bits.
-  4. --serve: a persistent worker that reads one JSON configuration per stdin line and answers one
-     "RESULT {...}" line, so the driver pays the start-up (imports, national samples) once per worker.
-Additions for the second nested run (2026-11-09, user): TWCV-weighted invaded AUC (auc_inv_w, the TWCV weights
-of the bioregion's k-NNDM folds) and TWCV-weighted plot J (Jw_<part>_<year>, weights from tuning/twcv_weights.py);
-"no_inv_ref": true (2026-11-10, user) removes mapped invaded points (niaps_frac3 > 0) from the reference pool
-(fold pools and full-data models). "thr": false in a configuration skips the threshold-shift check (dropped as a constraint). The unweighted
-values are unchanged, so the comparison with tuning/evaluator_base.py still holds for them.
-Check: v8/bo/test_nested_fast.py compares this file with tuning/evaluator_base.py on the same configurations.
+     type; the chunks and products are those of stage1_bioregion.knn_mean, so the values are the same bits.
+  4. --serve: a persistent worker that reads one JSON setting per stdin line and answers one "RESULT {...}" line,
+     so the search pays the start-up (imports, national samples) once per worker.
+What this layer adds to the outputs: TWCV-weighted invaded AUC (auc_inv_w, the TWCV weights of the bioregion's
+k-NNDM folds) and TWCV-weighted plot J (Jw_<part>_<year>, weights from twcv_weights.py); "no_inv_ref": true
+removes mapped invaded points (niaps_frac3 > 0) from the reference pool (fold pools and full-data models);
+"thr": false in a setting skips the threshold-shift check (not used as a constraint). The unweighted values
+are unchanged, so they can be compared with evaluator_base.py.
+Inputs: as evaluator_base.py, plus results/tuning/plot_twcv_weights.parquet and data/points/emb_<year>.parquet.
+Outputs: a JSON result on stdout ("RESULT {...}"); with --serve, one result per JSON line read from stdin.
 Run: pixi run python workflow/tuning/evaluator_fast.py '{"k": 15}'      or      ... --serve
+Imported by evaluator_decisive.py and auc_by_bioregion.py.
 """
 from __future__ import annotations
 
@@ -80,7 +83,7 @@ def wrows(Xu, w):
     return unit_rows((Xu - w[0]) @ w[1])
 
 
-# --------------------------------------------------------------------------- configuration-independent context
+# --------------------------------------------------------------------------- setting-independent context
 class Year:
     def __init__(self, y):
         N = scorer.national(y)
@@ -105,7 +108,7 @@ class Year:
         return g[self.bid[g] != b]
 
     def adj_select(self, b, oth, depth_km, rng):
-        """stage1_eval.adj_select on oth given as national row indices; returns positions within oth."""
+        """stage1_bioregion.adj_select on oth given as national row indices; returns positions within oth."""
         idx = np.flatnonzero(np.isin(self.bid[oth], list(self.adj.get(int(b), set()))) & (self.core_km[oth] >= depth_km))
         if len(idx) > s1.ADJ_CAP:
             idx = np.sort(rng.choice(idx, s1.ADJ_CAP, replace=False))
@@ -113,7 +116,7 @@ class Year:
 
 
 class Region:
-    """Configuration-independent pieces of stage1_eval.region for one bioregion (2022 sample)."""
+    """Setting-independent pieces of stage1_bioregion.region for one bioregion (2022 sample)."""
 
     def __init__(self, Y, b):
         self.b = b
@@ -154,7 +157,7 @@ class Region:
             self.stats.append(cov_stats(Y.X[r][(self.good | self.aband) & (fold != f)]))
             cand = Y.adj_select(b, self.oth, s1.ADJ_PROBE_KM, np.random.default_rng([shared.SEED, b, f, 3]))
             self.ia_probe.append(cand[np.random.default_rng([shared.SEED, b, f, 4]).random(len(cand)) < s1.ADJ_PROBE])
-        self.full_stats = cov_stats(Y.X[r][self.good | self.aband])   # stage2_eval.build / model20 fit set
+        self.full_stats = cov_stats(Y.X[r][self.good | self.aband])   # stage2_local.build / model20 fit set
 
 
 class Ctx:
@@ -171,7 +174,7 @@ class Ctx:
         pl["efg"] = pl["efg"].fillna("NA")
         fmap = dict(zip(self.sp["plot_pids"], self.sp["plot_fold"]))
         pl["hold"] = pl["pid"].map(fmap).isin(self.sp["hold_plot_folds"])
-        pw = pd.read_parquet(paths.TUNING / "plot_twcv_weights.parquet")   # tuning/twcv_weights.py
+        pw = pd.read_parquet(paths.TUNING / "plot_twcv_weights.parquet")   # twcv_weights.py
         assert pw["fold"].tolist() == [fmap[p] for p in pw["pid"]], "plot TWCV weights use other folds"
         wmap = dict(zip(pw["pid"], pw["w"]))
         self.plots = {}
@@ -191,9 +194,9 @@ class Ctx:
         return r[(role == "good") | (role == "unlabelled")]
 
 
-# --------------------------------------------------------------------------- stage1_eval.knn_mean with a reusable pool
+# --------------------------------------------------------------------------- knn_mean with a reusable pool
 class Pool:
-    """A reference pool with its KD-tree and transposed rows built once; knn() is stage1_eval.knn_mean line
+    """A reference pool with its KD-tree and transposed rows built once; knn() is stage1_bioregion.knn_mean line
     for line (same chunks, same float32 products, same kernel), so it returns the same bits."""
 
     def __init__(self, Zr, xyr):
@@ -277,12 +280,12 @@ def geo_knn_km(p, Zq, xyq, k, excl):
     return out
 
 
-# --------------------------------------------------------------------------- stage1_eval.region
+# --------------------------------------------------------------------------- stage1_bioregion.region
 def region(C, R, P):
     Y = C.Y[2022]
     k, excl = int(P["k"]), P["excl_km"] * 1000.0
     far = s1.far_rule(R.d_old, P["old_km"])
-    if P.get("no_inv_ref"):                 # 2026-11-10: mapped invaded points are never references
+    if P.get("no_inv_ref"):                 # mapped invaded points are never references
         far = far & ~R.inv_any
     fold, xy, iav = R.fold, R.xy, R.iav
     acc = {x: [] for x in ("nat", "nat_w", "crop", "crop_w", "built", "built_w", "inv", "inv_w", "adj")}
@@ -359,10 +362,10 @@ def region(C, R, P):
             "d_inv_km": dm["I"]}
 
 
-# --------------------------------------------------------------------------- full-data bioregion model (stage2_eval.build / model20)
+# --------------------------------------------------------------------------- full-data bioregion model
 def build(C, y, b, P, stats, strict):
-    """Pools of the full-data model of bioregion b. strict = stage2_eval.build's size checks (thr_shift);
-    not strict = stage1_eval.model20 (no checks)."""
+    """Pools of the full-data model of bioregion b. strict = stage2_local.build's size checks (thr_shift);
+    not strict = stage1_bioregion.model20 (no checks)."""
     Y = C.Y[y]
     k = int(P["k"])
     r = np.flatnonzero(Y.bid == b)
@@ -399,7 +402,7 @@ def thr_shift(C, b, P):
     si = si if len(si) <= ne.N_THR else np.sort(rs.choice(si, ne.N_THR, replace=False))
     ci = ci if len(ci) <= ne.N_THR else np.sort(rs.choice(ci, ne.N_THR, replace=False))
     q = np.r_[si, ci]
-    Zq, xy = wrows(m["Xu"][q], m["w"]), m["xy"][q]      # whitened as a subset, as stage2_eval
+    Zq, xy = wrows(m["Xu"][q], m["w"]), m["xy"][q]      # whitened as a subset, as stage2_local
     y = np.r_[np.ones(len(si), bool), np.zeros(len(ci), bool)]
     k = int(P["k"])
     pools = {t: Pool(*v) for t, v in m["pools"].items()}       # trees and transposes shared by both radii
@@ -459,7 +462,7 @@ def evaluate(P, C=None, regions=None):
 
 
 def serve():
-    """Persistent worker: one JSON configuration per stdin line -> one RESULT line on stdout."""
+    """Persistent worker: one JSON setting per stdin line -> one RESULT line on stdout."""
     C = Ctx()
     print(f"READY {C.seconds}", flush=True)
     for line in sys.stdin:

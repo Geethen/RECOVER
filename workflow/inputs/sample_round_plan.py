@@ -1,33 +1,35 @@
-"""Plan round 1 of the adaptive national sample (no AlphaEarth reads).
+"""Plans round 1 of the adaptive national sample: which AlphaEarth blocks to read (no AlphaEarth reads here).
 
-Continues the original sampling (inputs/embeddings_extract.py --scope sample: blocks of the national
-candidate points -- notebook FSCS + ref_samples, roles from inputs/sample_points.py -- with every
-candidate inside a chosen block extracted), but:
+The plan continues the original sampling (workflow/inputs/embeddings_extract.py --scope sample: blocks of the
+national candidate points, with roles from workflow/inputs/sample_points.py, and every candidate inside a chosen
+block extracted), with these rules:
 
-  * blocks are the REAL AEF storage blocks (1024 px = 10,240 m, aligned to each 81,920 m tile's
-    origin), keyed  <zone>_<tile utm_west>_<tile utm_south>_<row>_<col>; the old keys were an
-    approximate UTM grid offset from the real one;
-  * per bioregion the not-yet-read blocks are taken in a spatially balanced (GRTS-type reverse
-    hierarchical) random order: first the original frame (blocks holding an abandoned
-    candidate, phase A), then the other candidate blocks (phase B);
-  * blocks are added until the bioregion meets the sufficiency targets, or its frame is
-    exhausted (the reason is recorded):
-      - >= 500 cropland points (2% quantile on ~10 order statistics)
-      - >= 500 naturals expected to pass the 2% cropland cut (n natural x the region's kept
-        share from v8/25; median share where unknown) -- ESTIMATE, verified after extraction
-      - >= 200 abandoned points (evaluation only; scoring natural land does not need it)
-      - >= 20 blocks with the region's points (knndm folds)
-      - reference availability: every point of a fixed check sample of the region's target
-        points (abandoned + natural candidates, whole frame) has >= 25 expected stable naturals
-        and >= 25 converted points beyond the 3 km exclusion
+  * Blocks are the real AEF storage blocks (1024 px = 10,240 m, aligned to each 81,920 m tile's origin), keyed
+    <zone>_<tile utm_west>_<tile utm_south>_<row>_<col>. The block keys of embeddings_extract.py are an approximate
+    UTM grid and are offset from the real blocks.
+  * Per bioregion, the blocks not yet read are taken in a spatially balanced random order (GRTS-type, reverse
+    hierarchical): first the original frame (blocks that hold an old-field candidate, phase A), then the other
+    candidate blocks (phase B).
+  * Blocks are added until the bioregion meets the sufficiency targets, or its frame is exhausted (the reason is
+    recorded):
+      - at least 500 cropland points (2% quantile on about 10 order statistics)
+      - at least 500 natural points expected to pass the 2% cropland cut (n natural x the region's kept share from
+        results/crossval_bioregions.parquet; the median share where unknown). This is an estimate that is verified
+        after extraction.
+      - at least 200 old-field points (evaluation only; scoring natural land does not need them)
+      - at least 20 blocks with the region's points (for the knndm folds)
+      - reference availability: every point of a fixed check sample of the region's target points (old fields and
+        natural candidates, whole frame) has at least 25 expected stable natural points and at least 25 converted
+        points beyond the 3 km exclusion
     Points of other bioregions in a chosen block count for those regions too.
-  * a candidate cropland frame under 1,000 points (500 would need half of it) triggers the
-    pre-specified fallback (cut from the bioregion + adjacent bioregions' cropland); cropland is
-    then not sampled for.
+  * A candidate cropland frame under 1,000 points (500 would need half of it) triggers the pre-specified fallback:
+    the cut is taken from the bioregion and the adjacent bioregions' cropland, and cropland is not sampled for.
 
-Outputs (national/data/aef/sample2/): ledger.parquet (one row per block: key, tile, window,
-bioregion that drew it, phase, GRTS rank, round, status), points.parquet (points to extract,
-with block_key), plan_summary.csv.
+Inputs:  data/extracted/points.parquet, data/extracted/aef/{sample,thicket}/points.parquet (blocks already read),
+         results/crossval_bioregions.parquet (kept share per bioregion), the AEF tile index (cached by aef_loader)
+Outputs: data/extracted/aef/sample2/ledger.parquet (one row per block: key, drawing bioregion, phase, GRTS rank,
+         round, status), points_planned.parquet (points to extract, with block_key), plan_summary.csv, plan.json
+Run:     pixi run python workflow/inputs/sample_round_plan.py [--seed 43] [--round 1]
 """
 from __future__ import annotations
 

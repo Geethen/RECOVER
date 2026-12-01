@@ -1,21 +1,27 @@
-"""FINAL deployed v8: score every abandoned pixel and the national sample points (controls).
+"""Scores every old-field pixel and national sample point with the deployed DoR (bioregion scope, national calibration).
 
-Score = scorer.score_final (the full v8 DoR: mean of the converted-land, adjacent-bioregion and core-NIAPS
-DoRs against the stable-natural good pool; k = 25, 3 km exclusion, per-bioregion whitener) ->
-scorer.calibrate_final (ClassicHCAS monotone spline, one national curve per year, knots fitted on the national
-sample's raw v8 scores, results/point_scores_calibration_<year>.json). See common/scorer.py and DOR_SUMMARY.md.
+Score = scorer.score_final (the full DoR: the configured combination of the converted-land, adjacent-bioregion and
+core-invaded DoRs against the stable near-natural reference pool; per-bioregion whitener, 3 km exclusion; see
+common/scorer.py) -> scorer.calibrate_final (monotone spline, one national curve per year, giving the 0-1
+condition index `cindex`). The national knots are fitted on this run's scores of the national sample points
+(results/point_scores_calibration_<year>.json). This script gives the point estimate only; the 95% interval and
+the class (near-natural / indeterminate / severely degraded) come from scoring/score_oldfields.py.
 
-Speed, value-preserving (the raw score is checked bit for bit against the stored 28_score_abandoned.py `dor`
-per shard): unit-normalised embeddings of every other-bioregion natural are computed once for all models;
-k-NN = one MKL product per pool and 2,048-row chunk + one sparse_distance_matrix for the 3 km exclusions +
-the numba top-k kernel; the calibration is a closed-form Hermite spline. Larger chunks were tested and
-rejected: they change MKL's summation order and the last bit of some distances.
-Outputs: results/point_scores/<year>_<cell>.parquet (pid, bioregion_id, dor, v8, reported),
-         results/point_scores_national_<year>.parquet (sample points, same columns + role, cultivated_test).
-`reported` is False for bioregions on scorer.SKIP (scored but left out of reported results).
-Settings: scorer.CONFIG (since 2026-11-10 the nested-BO pick: k 17, mean of the terms, ...; see common/scorer.py).
-The calibration knots are fitted on this run's national-sample scores (2026-11-10).
-Run: pixi run python workflow/scoring/score_points.py 2025 2022
+Speed, value-preserving: the unit-normalised embeddings of every other-bioregion near-natural point are
+computed once for all models; k-NN = one MKL product per pool and 2,048-row chunk + one sparse_distance_matrix
+for the 3 km exclusions + the numba top-k kernel; the calibration is a closed-form Hermite spline. Larger
+chunks change MKL's summation order and the last bit of some distances. If a shard of an earlier run exists in
+results/abandoned/, the number of pixels whose raw DoR differs from it is printed.
+
+Inputs: data/extracted/aef/abandoned/ (points.parquet and the <year>_*.parquet embedding shards), and the
+  national sample and embeddings loaded by scorer.national (data/points/).
+Outputs: results/point_scores/<year>_<shard>.parquet (pid, bioregion_id, dor, cindex, reported),
+  results/point_scores/models_<year>.json (pool sizes per bioregion, bioregions without a model),
+  results/point_scores_national_<year>.parquet (sample points, same columns + role, cultivated_test),
+  results/point_scores_calibration_<year>.json (knots).
+`reported` is False for bioregions on scorer.SKIP (scored but left out of the reported results).
+Settings: scorer.CONFIG (default "v3_k25"; DOR_CONFIG selects an earlier setting).
+Run: pixi run python workflow/scoring/score_points.py 2022 [2025]
 """
 import glob
 import json
@@ -63,7 +69,7 @@ def run(year):
     cf = paths.RESULTS / f"point_scores_national_{year}.parquet"
     t = time.time()
     conv = score(N, N[EMB].to_numpy(np.float32))
-    # knots from THIS run's national scores (since 2026-11-10; before, from 28_'s national_scored_<year>)
+    # knots from this run's national scores
     scorer.fit_final_calibration(year, pd.DataFrame({"pid": N.pid, "role": N.role, "bioregion_id": N.bioregion_id,
                                                      "cultivated_test": N.cultivated_test, "dor": conv}))
     pd.DataFrame({"pid": N.pid, "role": N.role, "bioregion_id": N.bioregion_id, "cultivated_test": N.cultivated_test,

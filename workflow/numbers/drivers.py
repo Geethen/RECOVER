@@ -1,16 +1,20 @@
-"""Post-hoc drivers of old-field condition (user, 2026-10-25): estimate first, explain afterwards.
+"""Covariates associated with old-field condition: estimate first, explain afterwards.
 
-The reported class (2022; reported bioregions; scope scorer.REPORT_SCOPE via numbers/ecology_summaries.py: the bioregion
-class since 2026-11-12, before that the hybrid "local where available, else bioregion", DOR_REPORT_SCOPE=hyb) is aggregated to the 1 km cells
-of 41_ and related to covariates that are not inputs of the DoR (inputs/driver_covariates.py): natural land within 2 km
-(seed sources, landscape context), mean annual precipitation and temperature (CHELSA V2.1 since 2026-11-21, before WorldClim V1), fire frequency 2001-2022 and slope (GEM-15 since 2026-11-21, before SRTM).
+The reported condition class (2022; reported bioregions; scope scorer.REPORT_SCOPE, see numbers/ecology_summaries.py)
+is aggregated to 1 km cells and related to covariates that are not inputs of the degree of regeneration (DoR; made by
+inputs/driver_covariates.py): natural land within 2 km (seed sources, landscape context), mean annual precipitation
+and temperature (CHELSA V2.1), fire frequency 2001-2022 and slope (GEM-15).
 Per biome (cells with >= 10 scored old-field pixels):
   1. Spearman correlation of each covariate with the cell's near-natural share;
   2. the near-natural share (pixel-weighted) in covariate quintiles;
   3. a binomial GLM (logit link; near-natural pixels of n scored pixels per cell) on the standardised covariates,
      with 95% intervals from a bootstrap of 50 km blocks (200 draws), to allow for spatial autocorrelation.
 Associations only: covariates co-vary with land-use history (when and how long a field was cultivated), which is
-unknown, and the embeddings carry some landscape context. Output: results/drivers.json, figures/paper/figS_drivers.
+unknown, and the embeddings carry some landscape context.
+
+Inputs: results/oldfield_scores/2022_*.parquet, results/trajectory_gpp_svh_hr.parquet,
+        data/extracted/aef/abandoned/points.parquet, data/points/driver_covariates.parquet
+Outputs: results/drivers.json, results/figures/figS_drivers.{pdf,png}
 Run: pixi run python workflow/numbers/drivers.py
 """
 import json
@@ -29,8 +33,8 @@ COV = ["nat_2km", "map_mm", "mat_c", "fire_n", "slope_deg"]
 LAB = {"nat_2km": "Natural land within 2 km (share)", "map_mm": "Mean annual precipitation (mm)",
        "mat_c": "Mean annual temperature (°C)", "fire_n": "Years burnt, 2001–2022", "slope_deg": "Slope (°)"}
 MIN_PX, NBOOT, BLOCK = 10, 200, 50_000.0
-# 2026-11-21 (user): climate from CHELSA V2.1 and slope from GEM-15 (63b_); DOR_DRIVER_COV=driver_covariates_worldclim_srtm
-# with DOR_DRIVER_TAG=_wc reruns the earlier WorldClim / SRTM version (results/drivers_wc.json, figS_drivers_wc).
+# Covariate table: climate from CHELSA V2.1, slope from GEM-15 (inputs/driver_covariates_chelsa_gem.py). DOR_DRIVER_COV
+# names another covariate table in data/points/; DOR_DRIVER_TAG adds a suffix to the output file names.
 COVFILE = os.environ.get("DOR_DRIVER_COV", "driver_covariates")
 TAG = os.environ.get("DOR_DRIVER_TAG", "")
 es = paths.load_script("numbers/ecology_summaries.py", "es")

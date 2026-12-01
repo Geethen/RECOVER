@@ -1,12 +1,17 @@
-"""Extract AlphaEarth 2017-2025 embeddings for the planned round of sample2 (inputs/sample_round_plan.py).
+"""Extracts AlphaEarth 2017-2025 embeddings for one planned round of the adaptive national sample.
 
-Reuses inputs/embeddings_extract.py's shard reader (retry, balanced chunks). Shards are
-<out>/<year>_<tile>.parquet, so a re-run skips finished shards (resumable). Each round gets its own
-folder (sample2/r<round>), so a later round never collides with earlier shards, and points already
-extracted in an earlier round or in sample/ are never in a later round's point list.
-After a clean run the ledger rows of the round are marked "extracted".
+The point list comes from workflow/inputs/sample_round_plan.py (round 1) or
+workflow/inputs/sample_round_raster_candidates.py (round 2). The script reuses the shard reader of
+workflow/inputs/embeddings_extract.py (retry, balanced chunks). Shards are <out>/<year>_<tile>.parquet, so a rerun
+skips finished shards. Each round has its own folder (sample2/r<round>), so a later round never collides with earlier
+shards, and points already extracted in an earlier round or in sample/ are never in a later round's point list.
+After a clean run the ledger rows of the round are marked "extracted". If shards fail, they are listed in
+failed_shards.json and the script exits with an error; run it again to retry them.
 
-Run:  pixi run python workflow/inputs/sample_round_embeddings.py --round 1
+Inputs:  data/extracted/aef/sample2/points_planned[_r<round>].parquet, ledger[_r<round>].parquet
+Outputs: data/extracted/aef/sample2/r<round>/<year>_<tile>.parquet shards, points.parquet, failed_shards.json;
+         the ledger, updated
+Run:     pixi run python workflow/inputs/sample_round_embeddings.py --round 1
 """
 from __future__ import annotations
 

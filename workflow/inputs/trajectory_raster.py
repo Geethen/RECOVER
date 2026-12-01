@@ -1,10 +1,12 @@
-"""
-Export trajectory classification (Recovering / Stable / Degrading) as a GeoTIFF.
+"""Writes the national GPP and vegetation-height trend classification of old-field pixels as a GeoTIFF.
 
-Reads the abandoned_ag_gpp_2000_2022_SA.parquet dataset (~33M pixels),
-classifies each pixel using Mann-Kendall + Theil-Sen on GPP and SVH time
-series, removes NIAPS-invaded pixels, and rasterizes the result into a
-Cloud-Optimized GeoTIFF suitable for upload to Google Earth Engine.
+The script reads abandoned_ag_gpp_2000_2022_SA.parquet (about 33 M pixels). For each pixel it standardises the GPP and
+short-vegetation-height (SVH) series 2000-2022 within each ecoregion (z-score, within each chunk of 50,000 rows) and
+tests each series with the Mann-Kendall trend test and the Theil-Sen slope (alpha = 0.05). The two results are
+combined into a class. Pixels flagged as invaded in the NIAPS columns of the recovery_scores files are set to 0. By
+default only pixels that are natural or secondary natural in SANLC 2022 (classes 1 and 2) are kept. The classes are
+rasterised to a Cloud-Optimized GeoTIFF (EPSG:4326, LZW, 256 px tiles) that can be uploaded to Google Earth Engine.
+A metadata JSON with the same name is written beside it.
 
 Classification scheme (uint8):
     0 = No data / NIAPS excluded
@@ -16,13 +18,14 @@ Classification scheme (uint8):
     6 = Degrading SVH only (SVH↓, GPP stable or recovering)
     7 = Degrading (both GPP and SVH significantly decreasing)
 
-Memory-efficient: processes data in chunks via PyArrow, rasterizes via
-windowed strip-writing (adapted from gpkg_to_binary.py pattern).
+The script is memory-efficient: it classifies the data in chunks through PyArrow, keeps the coordinates and classes in
+temporary memory-mapped files, and writes the raster in horizontal strips. Where two pixels fall in the same raster
+cell, the last one written wins.
 
-Usage:
-    python scripts/processing/export_classification_geotiff.py
-    python scripts/processing/export_classification_geotiff.py --resolution 30
-    python scripts/processing/export_classification_geotiff.py --resolution 90 --block-mb 512
+Inputs:  data/external/abandoned_ag_gpp_2000_2022_SA.parquet, data/external/recovery_scores_eco{id}.parquet
+         (niaps column; ecosystems missing from the folder are skipped)
+Outputs: data/external/trajectory_classification_30m.tif and trajectory_classification_30m.json (or --output)
+Run:     pixi run python workflow/inputs/trajectory_raster.py [--resolution 30] [--block-mb 256] [--include-transformed]
 """
 import paths
 import argparse

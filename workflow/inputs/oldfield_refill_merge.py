@@ -1,12 +1,19 @@
-"""Merge the re-extracted tiles (inputs/oldfield_refill_tiles.py) into the abandoned-pixel inputs (2026-10-18).
+"""Merges the re-extracted tiles (workflow/inputs/oldfield_refill_tiles.py) into the old-field pixel inputs.
 
-1. code/data/abandoned_ag_gpp_2000_2022_SA_filled.parquet = the original extraction + the new rows whose
-   coordinates (5 decimals) are not already in it. 30_/50_ trajectory scripts read this file.
-2. national/data/aef/abandoned/points.parquet gets the new pixels appended, with pids after the current
-   maximum (existing pids, and so the existing AEF shards and v8 scores, are unchanged). Bioregion, NIAPS and
-   AEF tile key are sampled exactly as inputs/oldfield_points.py. The pre-fill file is kept as points_prefill.parquet.
-   The new pixels are also written to points_fill.parquet for inputs/oldfield_embeddings.py --points.
-Run: pixi run python workflow/inputs/oldfield_refill_merge.py
+1. abandoned_ag_gpp_2000_2022_SA_filled.parquet is the original extraction plus the new rows whose coordinates
+   (5 decimals) are not already in it. The trend scripts (workflow/trends/trends_mann_kendall.py and
+   workflow/trends/trends_hamed_rao.py) read this file.
+2. data/extracted/aef/abandoned/points.parquet gets the new pixels appended, with pids after the current maximum, so
+   existing pids, and with them the existing AEF shards and scores, are unchanged. Bioregion, NIAPS and AEF tile
+   key are sampled as in workflow/inputs/oldfield_points.py. The file before the merge is kept as
+   points_prefill.parquet (reruns always append to that base). The new pixels are also written to
+   points_fill.parquet, for workflow/inputs/oldfield_embeddings.py --points points_fill.parquet --tag fill_.
+
+Inputs:  data/external/abandoned_ag_gpp_2000_2022_SA.parquet, data/external/abandoned_fill/*.parquet,
+         data/extracted/aef/abandoned/points.parquet
+Outputs: data/external/abandoned_ag_gpp_2000_2022_SA_filled.parquet; data/extracted/aef/abandoned/points.parquet
+         (appended), points_prefill.parquet, points_fill.parquet
+Run:     pixi run python workflow/inputs/oldfield_refill_merge.py
 """
 import paths
 import glob

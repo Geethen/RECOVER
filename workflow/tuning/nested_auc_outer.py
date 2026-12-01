@@ -1,24 +1,27 @@
-"""Per-bioregion NESTED outer-fold AUCs for Fig. 5a (2026-11-21, user: "one consistent approach").
+"""Per-bioregion NESTED outer-fold AUCs for the validation figure (AUC by bioregion), with 95% intervals.
 
-tuning/auc_by_bioregion.py scores every bioregion with the final setting, which was tuned on all data, so its AUCs are not
-nested. Here each bioregion is scored with the setting that its outer fold of the nested CV (runs/nested_crit1)
-selected without it (report.json folds[i].nested.params: the selection rule's pick, snapped when that met the
-floors). Within the held-out bioregion the design is that of tuning/auc_by_bioregion.py and nested_eval_fast.region: knndm
+auc_by_bioregion.py scores every bioregion with the final setting, which was tuned on all data, so its AUCs are not
+nested. Here each bioregion is scored with the setting that its outer fold of the nested search selected without it
+(report.json folds[i].nested.params of the run folder RUN: the selection rule's pick, snapped when that met the
+floors). Within the held-out bioregion the design is that of auc_by_bioregion.py and evaluator_fast.region: knndm
 folds, TWCV weights, per-fold whitener, built-up points in the fold of their nearest labelled point, 3 km
 exclusion, invaded points never references.
-Outputs per bioregion: cropland AUC (TWCV-weighted, the Fig. 5a metric) and the simpler score at the same
+Outputs per bioregion: cropland AUC (TWCV-weighted, the figure's metric) and the simpler score at the same
 setting; transformed AUC (mean of cropland and built-up AUCs, as auc_tr); invaded AUC (TWCV-weighted and
 unweighted); adjacent AUC (unweighted, as the evaluator). 95% intervals: 10 km cell bootstrap, 300 draws (the
 cells of all points in that AUC resampled together; for the transformed AUC both AUCs are recomputed per draw).
-Check: auc_tr / auc_inv_w / auc_adj equal report.json pooled_outer.nested.per_bioregion (asserted to 1e-6: float32 rounding), so the
-medians reproduce the reported outer medians.
---deployed also scores the final all-data setting (fig5a_eval.P) with the same code, for old -> new comparisons.
-Output: runs/nested_crit1/fig5a_nested_outer.json (+ .parquet)
-Run (from condition_sa): env PYTHONIOENCODING=utf-8 pixi run python workflow/tuning/nested_auc_outer.py [--deployed]
+Check: auc_tr / auc_inv_w / auc_adj equal report.json pooled_outer.nested.per_bioregion (asserted to 1e-6:
+float32 rounding), so the medians reproduce the reported outer medians.
+--deployed also scores the final all-data setting (auc_by_bioregion.P) with the same code, for comparison.
+Inputs: <RUN>/report.json (written by nested_search.py report) and the evaluator context of evaluator_fast.py.
+Outputs: <RUN>/fig5a_nested_outer.json and <RUN>/fig5a_nested_outer.parquet.
+Run: PYTHONIOENCODING=utf-8 pixi run python workflow/tuning/nested_auc_outer.py [--deployed]
 """
 import json
 import sys
 from pathlib import Path
+
+import paths
 
 import numpy as np
 import pandas as pd
@@ -27,8 +30,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import evaluator_fast as ne          # noqa: E402
 import auc_by_bioregion as f5                # noqa: E402
 
-lib, s1 = ne.lib, ne.s1
-RUN = Path(__file__).resolve().parent / "runs" / "nested_crit1"
+import shared  # noqa: E402
+s1 = ne.s1
+RUN = paths.TUNING / "nested_v3"
 NBOOT, CELL = 300, 10_000.0
 
 
@@ -65,8 +69,8 @@ def boot(parts, rng):
 
 
 def region(C, R, P):
-    """nested_eval_fast.region's score collection (same pools, same probes) plus the simpler score on the
-    natural probes and cropland (fig5a_eval.region), keeping the coordinates for the cell bootstrap."""
+    """evaluator_fast.region's score collection (same pools, same probes) plus the simpler score on the
+    near-natural probes and cropland (auc_by_bioregion.region), keeping the coordinates for the cell bootstrap."""
     Y = C.Y[2022]
     k, excl = int(P["k"]), P["excl_km"] * 1000.0
     far = s1.far_rule(R.d_old, P["old_km"])

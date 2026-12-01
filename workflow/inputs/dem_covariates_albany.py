@@ -1,16 +1,19 @@
-"""Copernicus GLO-30 terrain covariates for the b20 points, sampled from Google Earth Engine.
+"""Samples Copernicus GLO-30 terrain covariates at the Albany points from Google Earth Engine.
 
-Source: COPERNICUS/DEM/GLO30 (band DEM, 30 m), mosaicked and given the first tile's projection so that
-terrain operators (slope, focal windows) work. Bands sampled at every point in data/dem_points_b20.parquet:
+Source: COPERNICUS/DEM/GLO30 (band DEM, 30 m), mosaicked and given the first tile's projection so that terrain
+operators (slope, focal windows) work. Bands sampled at every point:
   elev    DEM at 30 m
   elev90  DEM focal mean, 45 m radius (about a 90 m footprint)
   slope   ee.Terrain.slope(DEM), degrees
   tpi990  DEM minus DEM focal mean at 495 m radius (990 m topographic position)
 Sampled with reduceRegions(first, scale=30, tileScale=4), in batches of 2,000 points, 8 requests in flight.
-Output: v8/data/dem_cop30_b20.parquet (pid, elev, elev90, slope, tpi990; pid keeps its input dtype).
-Resumable per batch (v8/data/dem_batches_b20/<key>/, key = hash of the point list and the band definitions, so a
-changed point list or band set never reuses old batches).
-Run with an environment that has earthengine-api (not the pixi env):  <python> workflow/inputs/dem_covariates_albany.py
+The script is resumable per batch. Batches are kept in a folder named by a hash of the point list and the band
+definitions, so a changed point list or band set never reuses old batches.
+
+Inputs:  data/points/dem_points_b20.parquet (pid, lon, lat)
+Outputs: data/points/dem_cop30_b20.parquet (pid, elev, elev90, slope, tpi990; pid keeps its input dtype);
+         batches in data/points/dem_batches_b20/<key>/
+Run:     pixi run -e gee python workflow/inputs/dem_covariates_albany.py
 """
 import paths
 import os

@@ -1,15 +1,19 @@
-"""Ecological summaries for the Discussion (user, 2026-10-25): which bioregions do well or badly, whether the
-trend-condition pattern is the same in every biome, and why invaded candidates are not more often degraded.
+"""Ecological summaries for the Discussion: which bioregions do well or badly, whether the trend-condition
+pattern is the same in every biome, and why invaded candidates are not more often degraded.
 
 Same population, scope and reported bioregions as numbers/headline_numbers.py, 2022 unless stated. The class is the
-REPORTED scope, scorer.REPORT_SCOPE (2026-11-12, user: the bioregion class "bio"; before that the hybrid "hyb" =
-local score where the pixel has one, else bioregion, which DOR_REPORT_SCOPE=hyb restores). No scores are recomputed.
+reported scope, scorer.REPORT_SCOPE (default "bio", the bioregion class; "hyb" = local score where the pixel has one,
+else bioregion, via env DOR_REPORT_SCOPE=hyb). No scores are recomputed.
   1. Per reported bioregion: scored area, trajectory shares, class shares, the restoration-relevant areas
      (positive-trend x near-natural / severely degraded, no trend x severely degraded) and 2022->2025 persistence.
   2. Per biome: class shares of each trajectory group (is the weak trend-condition link universal?).
   3. Invaded candidates: class shares by NIAPS density in the 3 x 3 window (niaps_frac3) and which contrast
      pool set the DoR (the lowest sub-score), against positive-trend land.
-Output: results/ecology_summaries.json, results/ecology_bioregions.csv. Run: pixi run python workflow/numbers/ecology_summaries.py
+
+Inputs: results/oldfield_scores/, results/trajectory_gpp_svh_hr.parquet,
+        data/extracted/aef/abandoned/points.parquet (read through numbers/headline_numbers.py)
+Outputs: results/ecology_summaries.json, results/ecology_bioregions.csv
+Run: pixi run python workflow/numbers/ecology_summaries.py
 """
 import json
 
@@ -20,7 +24,7 @@ import paths
 import scorer
 import shared
 
-RS = scorer.REPORT_SCOPE      # reported class scope (bio since 2026-11-12; hyb = sensitivity)
+RS = scorer.REPORT_SCOPE      # reported class scope (bio; hyb = sensitivity)
 R = paths.RESULTS
 HA = 0.09
 hs = paths.load_script("numbers/headline_numbers.py", "hs")

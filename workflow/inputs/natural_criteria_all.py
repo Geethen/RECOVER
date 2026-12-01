@@ -1,19 +1,19 @@
-"""Natural-land criteria 1-3 re-extracted for EVERY point of the national sample (user, 2026-11-16: "fix criterion 1
-and re-extract, then adopt").
+"""Applies the natural-land criteria 1-3 to every point of the national sample, from Earth Engine layers.
 
-Criterion 1 fix: scripts/extraction/sample_reference_points.py:get_natural_mask tested the natural-forest layer with
-nf.gte(0.52) on the raw band B0, which is stored as probability x 250 (EE catalog: "scaled to [0-250]"), so any
-pixel with B0 >= 1 passed. The documented rule is probability >= 0.52, i.e. B0 >= 130 (0.52 x 250).
+Criteria (Table 1 of the article):
+  1  SBTN natural lands 2020 == 1  OR  natural forest 2020 probability >= 0.52
+  2  global Human Modification (gHM) 2022 <= 0.1
+  3  Biodiversity Intactness Index (BII, All, 1 km) >= 0.7
+The natural-forest layer stores probability x 250 in band B0 (scaled to 0-250), so probability >= 0.52 is B0 >= 130
+(0.52 x 250). Testing B0 >= 0.52 directly would pass every pixel with B0 >= 1; that variant is kept as c1_raw and
+natural_raw only to show how many points it would have admitted. Layers and sampling are those of
+workflow/inputs/natural_criteria_grid.py (nearest pixel at 30 m, EPSG:4326). Points are sent in chunks of 2,000
+and the script resumes from the chunks already saved.
 
-Criteria (as the manuscript, Table 1):
-  1  SBTN natural lands 2020 == 1  OR  natural forest 2020 B0 / 250 >= 0.52
-  2  gHM 2022 <= 0.1
-  3  BII All (1 km) >= 0.7
-Same layers and sampling as inputs/natural_criteria_grid.py (nearest pixel at 30 m, EPSG:4326).
-
-Output: national/data/natural_criteria_all.parquet (pid, sbtn, nf, ghm, bii, c1, c1_raw, c2, c3, natural, natural_raw)
-  natural_raw = the old code's rule (B0 >= 1), kept to compare with the flags the points were selected with.
-Run:    pixi run -e gee python workflow/inputs/natural_criteria_all.py   (resumes from data/natural_criteria_parts/)
+Inputs:  data/points/national_points_v3.parquet, Earth Engine layers
+Outputs: data/extracted/natural_criteria_all.parquet (pid, sbtn, nf, ghm, bii, c1, c1_raw, c2, c3, natural,
+         natural_raw); chunks in data/extracted/natural_criteria_parts/
+Run:     pixi run -e gee python workflow/inputs/natural_criteria_all.py
 """
 import paths
 import os

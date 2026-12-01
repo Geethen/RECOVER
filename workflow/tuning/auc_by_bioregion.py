@@ -1,12 +1,16 @@
-"""Per-bioregion untransformed vs cropland AUC with 95% cell-bootstrap intervals, at the deployed settings
-(2026-11-13; replaces evaluation/crossval_bioregions.py, which hard-codes the October settings).
+"""Per-bioregion AUC of untransformed vs cropland points at the deployed settings, with 95% cell-bootstrap intervals.
 
-Same out-of-fold design as nested_eval_fast.region (knndm folds, TWCV weights, per-fold whitener, 3 km exclusion,
-invaded points never references), which reproduces the October Table S1 AUCs at the October settings (r = 0.999).
-Rules: "dor" = the deployed DoR; "baseline" = simpler score (all untransformed points > old_km from old fields vs
-converted only, same k). Interval: 10 km cells, 300 draws (as 25_.boot_ci).
-Output: v8/results/crossval_bioregions_v3_oofw_nested_inv.parquet (same columns as 25_ uses for 45_ and 71_).
-Run from v8/bo/optenv: pixi run python ../fig5a_eval.py
+Replaces workflow/evaluation/crossval_bioregions.py, which hard-codes the settings used before tuning. Same
+out-of-fold design as evaluator_fast.region: knndm folds, TWCV weights, per-fold whitener, 3 km exclusion, invaded
+points never references. Two rules are scored on the same probes: "dor" = the deployed DoR; "baseline" = a simpler
+score (all untransformed points farther than old_km from old fields against converted points only, same k).
+Interval: bootstrap over 10 km cells, 300 draws.
+Inputs: the evaluator context of evaluator_fast.py (national sample, knndm folds, TWCV weights) and the deployed
+setting P below.
+Outputs: results/crossval_bioregions_v3_oofw_nested_inv.parquet and a .json with the same rows plus the settings
+(columns as workflow/evaluation/crossval_bioregions.py, used by the validation figure and Table S1).
+Run: cd workflow/tuning/optenv && pixi run python ../auc_by_bioregion.py      (ONLY=20,28 limits the bioregions)
+Imported by nested_auc_outer.py (boot_ci, wauc, P).
 """
 import paths
 import json
@@ -19,7 +23,8 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import evaluator_fast as ne          # noqa: E402
 
-lib, s1 = ne.lib, ne.s1
+import shared  # noqa: E402
+s1 = ne.s1
 import knndm                           # noqa: E402
 
 NBOOT, CELL = 300, 10_000.0

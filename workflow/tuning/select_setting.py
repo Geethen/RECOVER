@@ -1,7 +1,16 @@
-"""All-data selection for runs/nested_v3 (pre-stated in tuning/nested_search.py): both rules over every configuration
-of the run on all 30 bioregions (J = mean of the 5 outer plot-fold-pair weighted 2022 J values, which together
-cover all 10 plot folds). Also: which neighbour rule (geo_s) and exponent (p) the search favours.
-Output: runs/nested_v3/final_pick.json. Run (optenv): pixi run python ../nested_v3_pick.py"""
+"""Chooses the deployed setting: applies the selection rule of nested_search.py to every trial on all bioregions.
+
+Takes every feasible trial of the nested search (shared design plus the acquisition and snapped trials of the 5
+folds) and evaluates both rules of nested_search.py on all 30 bioregions (J = mean of the 5 outer plot-fold-pair
+weighted 2022 J values, which together cover all 10 plot folds). Feasible = meets the floors and the coverage
+constraints. Of the settings within 0.005 of the highest invaded AUC, rule "dec" takes the highest decisive share and
+rule "dist" the smallest mean neighbour distance; each pick is snapped to the grid. It also reports which neighbour
+rule (geo_s) and exponent (p) the search favours: per fold, the Spearman correlation of geo_s, p and k with each
+objective, the median of the last 32 acquisition trials and the settings within 0.02 of the best inner invaded AUC.
+Inputs: workflow/tuning/runs/nested_v3/shared.jsonl and fold<i>.jsonl (nested_search.py).
+Outputs: workflow/tuning/runs/nested_v3/final_pick.json.
+Run: cd workflow/tuning/optenv && pixi run python ../select_setting.py
+"""
 import sys, json
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 import numpy as np

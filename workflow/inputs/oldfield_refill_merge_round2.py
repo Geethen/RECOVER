@@ -1,13 +1,19 @@
-"""Merge the round-2 re-extracted tiles (inputs/oldfield_refill_tiles_round2.py, 2026-10-25) into the abandoned-pixel inputs.
+"""Merges the second-round tiles (workflow/inputs/oldfield_refill_tiles_round2.py) into the old-field pixel inputs.
 
-As inputs/oldfield_refill_merge.py, but appended on top of the round-1 result instead of the original extraction, so that every
-existing pid (and so every existing AEF shard and score) is unchanged:
-1. code/data/abandoned_ag_gpp_2000_2022_SA_filled.parquet gets the new rows whose coordinates (5 decimals) are not
-   already in it; the round-1 file is kept as abandoned_ag_gpp_2000_2022_SA_filled_r1.parquet.
-2. national/data/aef/abandoned/points.parquet gets the new pixels appended with pids after the current maximum; the
-   round-1 file is kept as points_prefill2.parquet. The new pixels are also written to points_fill2.parquet for
-   inputs/oldfield_embeddings.py --points points_fill2.parquet --tag fill2_.
-Run: pixi run python workflow/inputs/oldfield_refill_merge_round2.py
+It works as workflow/inputs/oldfield_refill_merge.py, but appends to the result of the first round instead of the
+original extraction, so every existing pid (and so every existing AEF shard and score) is unchanged:
+1. abandoned_ag_gpp_2000_2022_SA_filled.parquet gets the new rows whose coordinates (5 decimals) are not already in
+   it. The first-round file is kept as abandoned_ag_gpp_2000_2022_SA_filled_r1.parquet.
+2. data/extracted/aef/abandoned/points.parquet gets the new pixels appended, with pids after the current maximum.
+   The file before this merge is kept as points_prefill2.parquet. The new pixels are also written to
+   points_fill2.parquet, for
+   workflow/inputs/oldfield_embeddings.py --points points_fill2.parquet --tag fill2_.
+
+Inputs:  data/external/abandoned_ag_gpp_2000_2022_SA_filled.parquet (first-round result),
+         data/external/abandoned_fill2/*.parquet, data/extracted/aef/abandoned/points.parquet
+Outputs: data/external/abandoned_ag_gpp_2000_2022_SA_filled.parquet (updated) and ..._filled_r1.parquet;
+         data/extracted/aef/abandoned/points.parquet (appended), points_prefill2.parquet, points_fill2.parquet
+Run:     pixi run python workflow/inputs/oldfield_refill_merge_round2.py
 """
 
 import paths

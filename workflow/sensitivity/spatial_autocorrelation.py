@@ -1,15 +1,19 @@
-"""Spatial autocorrelation behind the 3 km exclusion (user, 2026-11-06).
+"""Spatial autocorrelation behind the 3 km exclusion.
 
-Bioregion 20, 2022 embedding, v8 whitener (same set-up as sensitivity/exclusion_radius.py). Three views by separation
-distance (bins up to 50 km):
-  1. Correlogram of the whitened embedding: mean cosine similarity of point pairs (natural-natural,
-     cropland-cropland, natural-cropland), relative to its value at 25-50 km.
+Bioregion 20, 2022 embedding, whitener fitted as in the deployed method (shared.Data; same set-up as
+sensitivity/exclusion_radius.py). Three views by separation distance (bins up to 50 km):
+  1. Correlogram of the whitened embedding: mean cosine similarity of point pairs (untransformed-untransformed,
+     cropland-cropland, untransformed-cropland), relative to its value at 25-50 km.
   2. Neighbour enrichment: with NO exclusion, where (in km) the k = 25 embedding-nearest references of each
      probe lie, divided by where a random reference of the same pool lies. > 1 = neighbours over-drawn from
      that distance band (the contamination the exclusion removes).
-  3. Correlogram of the DoR itself (stable pools, 3 km exclusion) among the self-scored stable naturals and
-     the training plots: Moran-type correlation of pairs per distance bin.
-Output: results/spatial_autocorr.json. Run: pixi run python workflow/sensitivity/spatial_autocorrelation.py
+  3. Correlogram of the DoR itself (stable pools, 3 km exclusion) among the self-scored stable untransformed points
+     and the training plots: Moran-type correlation of pairs per distance bin.
+Its pair_sample / by_bin helpers are reused by sensitivity/decision_checks.py and sensitivity/thicket_plot_checks.py.
+
+Inputs: data/points/points.parquet, data/points/niaps.parquet (via shared.Data)
+Outputs: results/spatial_autocorr.json
+Run: pixi run python workflow/sensitivity/spatial_autocorrelation.py
 """
 import json
 

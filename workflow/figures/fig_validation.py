@@ -1,14 +1,21 @@
-"""Fig 6 of the paper (2026-10-18, redesigned 2026-10-24; polished 2026-10-24): how good is the DoR condition score (bioregion scope).
+"""Validation figure: how well the DoR separates untransformed land from cropland, and agrees with experts.
 
-  a  natural vs cropland separation per reported bioregion (horizontal dot plot, sorted by DoR AUC), out of fold
-     (knndm folds, TWCV-weighted AUC, 10 km cell bootstrap 95% CI): DoR against the simpler score;
-     evaluation/crossval_bioregions.py, results/crossval_bioregions_v3_oofw_reference_unoptimised.parquet
+  a  untransformed vs cropland separation per reported bioregion (horizontal dot plot, sorted by DoR AUC), out of
+     fold (knndm folds, TWCV-weighted AUC, 10 km cell bootstrap 95% CI): DoR against the simpler score. Each
+     bioregion is scored with the setting its outer fold of the nested tuning chose without it
+     (tuning/nested_auc_outer.py); open markers = caveat bioregions with an unreliable test (TWCV ESS < 0.3)
   b  Albany Thicket expert test points (not training plots), 2022: DoR by consensus class;
      results/expert_years_scores.parquet (evaluation/expert_points.py); neutral slate ramp (not the condition colours)
-  c  ranking of the thicket condition classes, M = mean of the three class-pair AUCs, mean over the three thicket
-     EFGs: independent test points (HCAS-style score, 2025 only; DoR) and map sample (DoR; SBAPP supervised RF
-     ceiling), 2022 and 2025 joined by a line (35_hcas.py, evaluation/expert_points.py)
-Colours and helpers come from figures/main_figures.py. Run: pixi run python workflow/figures/fig_validation.py
+  c  (optional, env FIG7_PANEL_C=1) expert M of the DoR in 2022 and 2025 against an HCAS-style score, from
+     results/hcas_2025.json
+Env FIG5A=deployed draws panel a from the deployed settings (results/crossval_bioregions_*.parquet,
+evaluation/crossval_bioregions.py) instead of the nested outer folds; FIG5A_RUN names another tuning run folder.
+Colours and helpers come from figures/main_figures.py.
+
+Inputs: results/tuning/nested_v3/fig5a_nested_outer.parquet, results/expert_years_scores.parquet,
+        results/expert_years.json, data/extracted/summary_bioregion.csv
+Outputs: results/figures/fig5_validation.{pdf,png}
+Run: pixi run python workflow/figures/fig_validation.py
 """
 import json
 
@@ -29,15 +36,14 @@ def main():
     fig = plt.figure(figsize=(183 * MM, 112 * MM))
     # a ------------------------------------------------------------------
     ax = fig.add_axes([0.205, 0.095, 0.27, 0.80])
-    # 2026-11-13: deployed settings, from bo/fig5a_eval.py (25_ hard-codes the October settings)
-    # 2026-11-21 (user, "one consistent approach"): nested outer-fold AUCs instead, each bioregion scored with the
-    # setting its outer fold of the nested CV chose without it (bo/fig5a_nested_outer.py). FIG5A=deployed: old panel.
+    # nested outer-fold AUCs: each bioregion scored with the setting its outer fold of the nested CV chose without
+    # it (tuning/nested_auc_outer.py). FIG5A=deployed uses the deployed settings instead.
     import os
     if os.environ.get("FIG5A") == "deployed":
         d = pd.read_parquet(paths.RESULTS / "crossval_bioregions_v3_oofw_nested_inv.parquet")
     else:
-        # 2026-11-22: runs/nested_v3 with the invaded AUC + decisive share rule (bo/fig5a_nested_v3.py);
-        # FIG5A_RUN=nested_crit1 restores the 21 Nov panel
+        # nested tuning run with the invaded AUC + decisive share rule (evaluation/nested_auc_by_bioregion.py);
+        # FIG5A_RUN names another run folder
         n = pd.read_parquet(paths.TUNING / os.environ.get("FIG5A_RUN", "nested_v3") / "fig5a_nested_outer.parquet")
         n = n[n.setting == "nested"]
         d = pd.concat([pd.DataFrame({"region": n.bioregion.astype(str), "rule": rule, "auc_twcv": n[c],
@@ -48,7 +54,7 @@ def main():
     lo = d.pivot(index="region", columns="rule", values="ci_lo")
     hi = d.pivot(index="region", columns="rule", values="ci_hi")
     w = w.drop(index="20-thicket-blocks", errors="ignore")                      # the reported bioregions only
-    # caveat bioregions with an (unreliable) test, TWCV ESS < 0.3 (scorer.CAVEAT; 25_ DOR_TAG=_caveat4): open markers
+    # caveat bioregions with an (unreliable) test, TWCV ESS < 0.3 (scorer.CAVEAT): open markers
     c4 = d[d.region.isin(["11", "86"])]                                        # scorer.CAVEAT, ESS < 0.3
     w, lo, hi = (x.drop(index=["11", "86"], errors="ignore") for x in (w, lo, hi))
     cw = c4.pivot(index="region", columns="rule", values="auc_twcv")[["dor", "baseline"]]
@@ -56,7 +62,7 @@ def main():
     lo = pd.concat([lo, c4.pivot(index="region", columns="rule", values="ci_lo")])
     hi = pd.concat([hi, c4.pivot(index="region", columns="rule", values="ci_hi")])
     cav = set(cw.index.astype(str))
-    med_v, med_b = w.dor.median(), w.baseline.median()      # medians over every tested bioregion, caveat ones included (2026-11-07)
+    med_v, med_b = w.dor.median(), w.baseline.median()      # medians over every tested bioregion, caveat ones included
     w = w.sort_values("dor")
     y = np.arange(len(w))                                                       # best DoR at the top
     for i, r in enumerate(w.index):
@@ -90,7 +96,7 @@ def main():
     fig.text(0.005, 0.995, "a", fontsize=8, fontweight="bold", ha="left", va="top", color=INK)
 
     # b ------------------------------------------------------------------
-    # 2026-11-28 (user): HCAS-style comparison and 2025 M dropped; panel c removed, b enlarged. FIG7_PANEL_C=1 restores
+    # without panel c (the HCAS-style comparison), panel b is enlarged; FIG7_PANEL_C=1 draws panel c
     keep_c = os.environ.get("FIG7_PANEL_C") == "1"
     ax = fig.add_axes([0.665, 0.60, 0.31, 0.30] if keep_c else [0.63, 0.16, 0.345, 0.74])
     e = pd.read_parquet(paths.RESULTS / "expert_years_scores.parquet")
@@ -98,7 +104,7 @@ def main():
     order = ["intact", "moderate", "severe", "transformed"]
     rng = np.random.default_rng(0)
     vals = [e.loc[e.consensus == c, "dor"].to_numpy() for c in order]
-    for i, (c, v) in enumerate(zip(order, vals)):          # raw points behind the boxes (user, 2026-10-25)
+    for i, (c, v) in enumerate(zip(order, vals)):          # raw points behind the boxes
         ax.scatter(i + rng.uniform(-0.3, 0.3, len(v)), v, s=1.0, color=CLS_C[c], alpha=0.45, lw=0, zorder=2)
     ax.boxplot(vals, positions=range(4), widths=0.5, whis=(2.5, 97.5), showfliers=False, patch_artist=True,
                boxprops={"facecolor": "none", "edgecolor": "black", "lw": 0.7},
@@ -121,7 +127,7 @@ def main():
     ax = fig.add_axes([0.745, 0.095, 0.23, 0.36])
     hc = json.loads((paths.RESULTS / "hcas_2025.json").read_text())["scores"]
     ext = json.loads((paths.RESULTS / "expert_years.json").read_text())
-    # option 3 (2026-11-06): random forest and map-sample rows removed; expert test points only
+    # expert test points only
     rows = [("Expert test points", None, 0),
             ("HCAS-style (2025 only)", {2025: hc["hcas"]["expert_J_test"]}, 1),
             ("DoR", {yr: ext[str(yr)]["test"]["J"] for yr in (2022, 2025)}, 2)]

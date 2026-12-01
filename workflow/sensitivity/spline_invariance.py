@@ -1,4 +1,4 @@
-"""Does the HCAS spline change anything the method decides? (user, 2026-11-21)
+"""Does the monotone spline calibration of the DoR change anything the method decides?
 
 National sample, 2022, bioregion scope, deployed DoR (dor_bio, lo_bio, hi_bio) in the reported bioregions.
 Raw DoR vs the spline-rescaled DoR (spline.calibrate with the deployed bio knots):
@@ -6,7 +6,9 @@ Raw DoR vs the spline-rescaled DoR (spline.calibrate with the deployed bio knots
     (near-natural: lo > thr, severely degraded: hi < thr, else indeterminate); decisive share
   * the threshold on the rescaled scale is the rescaled raw threshold (Youden picks the same cut)
   * spread: IQR of old fields, references, converted points on each scale
-Output: results/spline_invariance.json + figures/paper/figS_spline_invariance.png
+
+Inputs: results/oldfield_scores_national_2022.parquet, results/oldfield_scores_calibration_2022.json
+Outputs: results/spline_invariance.json, results/figures/figS_spline_invariance.png
 Run: pixi run python workflow/sensitivity/spline_invariance.py
 """
 import json
@@ -79,7 +81,8 @@ res = {"n_bioregions": len(R), "max_abs_auc_diff": float((R.auc_raw - R.auc_spli
 print(json.dumps({k: v for k, v in res.items() if k != "per_bioregion"}, indent=1))
 
 fig, ax = plt.subplots(1, 2, figsize=(7.2, 2.8))
-# paper palette (figures/main_figures.py): near-natural teal, severely degraded brown; old fields purple (old-field density)
+# article palette (figures/main_figures.py): near-natural teal, severely degraded brown;
+# old fields purple (old-field density)
 cols = {"references": "#01665E", "converted": "#A6611A", "old_fields": "#6A51A3"}
 labs = {"references": "Stable references", "converted": "Converted points", "old_fields": "Old fields"}
 for i, (a, (v, lab)) in enumerate(zip(ax, [("dor_bio", "Degree of regeneration (raw)"),

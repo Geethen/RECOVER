@@ -1,12 +1,15 @@
-"""Checks on the trajectory x state matrix (numbers/trend_condition_matrix.py), 2026-10-18.
+"""Checks on the trajectory x condition matrix (numbers/trend_condition_matrix.py).
 
   1. scope vs population: is the local score kinder because of the scope, or because the pixels that get a
      local score (near sampled blocks) are different? Compare BIOREGION classes of local-covered and
      uncovered pixels, pooled and within bioregion.
   2. biome breakdown: groups x classes per biome (VegMap bioregion -> biome, Mucina & Rutherford 2006).
-  3. NIAPS circularity: the same matrix with the two-term score (converted + adjacent; 41 with DOR_NO_NIAPS=1),
-     and the invaded-vs-not contrast under both scores. Skipped if that run is missing.
-Output: results/matrix_checks.json. Run: pixi run python workflow/numbers/matrix_checks.py
+  3. NIAPS circularity: the same matrix with the two-term score (converted + adjacent; old-field scoring run with
+     DOR_NO_NIAPS=1), and the invaded-vs-not contrast under both scores. Skipped if that run is missing.
+
+Inputs: the inputs of numbers/trend_condition_matrix.py, results/oldfield_scores_noniaps/
+Outputs: results/matrix_checks.json
+Run: pixi run python workflow/numbers/matrix_checks.py
 """
 import glob
 import json
@@ -36,7 +39,7 @@ def shares(s):
 
 def main():
     d = pm.load()
-    d = d[~d.bioregion_id.isin(list(pm.deploy.SKIP)) & d.sanlc_2022.isin([1, 2]) & d.traj_class.notna()].copy()
+    d = d[~d.bioregion_id.isin(list(pm.scorer.SKIP)) & d.sanlc_2022.isin([1, 2]) & d.traj_class.notna()].copy()
     g = d.traj_class.astype(int).map(pm.GROUPS)
     g[d.traj_class.isin([1, 2, 3]) & (d.niaps == 1)] = "invaded candidate"
     d["group"] = g

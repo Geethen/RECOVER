@@ -1,14 +1,14 @@
-"""
-Extract NIAPS (National Invasive Alien Plant Survey) binary values for all
-scored recovering pixels and filter invasive pixels from recovery scores.
+"""Flags invasive-alien-plant pixels among the scored recovering pixels, using the NIAPS binary raster on Earth Engine.
 
-Reads recovery_scores_eco{id}.parquet for each ecoregion, extracts NIAPS
-binary at 30m from GEE, adds 'niaps' column, and saves updated scores.
-Pixels with niaps=1 are flagged for exclusion from recovery analysis.
+NIAPS is the National Invasive Alien Plant Survey. For each ecosystem id the script reads
+recovery_scores_eco{id}.parquet, reads the NIAPS binary value (30 m) at each pixel's latitude and longitude, and adds
+a 'niaps' column. Pixels with niaps = 1 are flagged for exclusion from the recovery analysis. Points are sent to
+Earth Engine in batches of 5,000 with retries. Tables that already hold a complete 'niaps' column are skipped, so the
+script can be run again after an interruption. A summary of invaded pixels per ecosystem is printed at the end.
 
-Usage:
-    python scripts/analysis/extract_niaps_filter.py
-    python scripts/analysis/extract_niaps_filter.py --eco_id 81
+Inputs:  data/external/recovery_scores_eco{id}.parquet, Earth Engine asset RECOVER/niaps_binary_30m
+Outputs: the same parquet files, rewritten in place with the added column 'niaps'
+Run:     pixi run -e gee python workflow/inputs/niaps_filter.py [--eco_id ID] [--project ID]
 """
 import paths
 import sys

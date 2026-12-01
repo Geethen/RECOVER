@@ -1,15 +1,18 @@
-"""Re-extract the 50 km tiles that RECOVER's extraction left empty (2026-10-18).
+"""Re-extracts the 50 km tiles that the first extraction of old-field pixels left empty.
 
-`RECOVER/scripts/extraction/abandoned_ag_extract.py` sampled the abandoned-land mask per 50 km cell of a
-coveringGrid in EPSG:4326 (cell = 50000/111319.49 deg). Seven South African cells came back with no pixels
-although each holds 290-390 k mask pixels (3 logged in RECOVER/data/failed_cells.csv, 4 silently). Sampling
-a whole dense cell fails with "Image.sample: Computed value is too large" however finely the result is then
-split, so this samples each cell as SUB x SUB sub-rectangles instead. Same stack (mask, GPP and SVH
-2000-2022, BII, SANLC 2022, ecoregion, lon/lat; dropNulls=True); one parquet per sub-rectangle, so a re-run
-resumes. Pixels on a shared edge can appear twice; inputs/oldfield_refill_merge.py drops duplicate coordinates.
+workflow/inputs/gpp_height_series.py sampled the old-field mask per 50 km cell of a coveringGrid in EPSG:4326
+(cell = 50000/111319.49 deg). Seven South African cells came back with no pixels although each holds 290-390 k mask
+pixels (some were logged as failed, others failed without a message). Sampling a whole dense cell fails with
+"Image.sample: Computed value is too large", however finely the result is split afterwards. This script therefore
+samples each cell as SUB x SUB sub-rectangles. It uses the same stack as the original extraction (mask, GPP and
+vegetation height 2000-2022, BII, SANLC 2022, ecoregion, lon/lat; dropNulls=True) and writes one parquet per
+sub-rectangle, so a rerun resumes. Pixels on a shared edge can appear twice;
+workflow/inputs/oldfield_refill_merge.py drops duplicate coordinates.
 
-Output: code/data/abandoned_fill/<ix>_<iy>_<k>.parquet (same columns as abandoned_ag_gpp_2000_2022_SA.parquet)
-Run:    pixi run python workflow/inputs/oldfield_refill_tiles.py
+Inputs:  Earth Engine layers (old-field mask, GPP, vegetation height, BII, SANLC, ecoregions)
+Outputs: data/external/abandoned_fill/<ix>_<iy>_<k>.parquet (same columns as
+         abandoned_ag_gpp_2000_2022_SA.parquet)
+Run:     pixi run -e gee python workflow/inputs/oldfield_refill_tiles.py
 """
 import paths
 import os

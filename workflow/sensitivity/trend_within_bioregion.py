@@ -1,14 +1,18 @@
-"""Is the weak trend-condition link a biome-mix artefact? (user, 2026-11-07; Reviewer 2: pooled 30% vs 21%.)
+"""Is the weak trend-condition link a biome-mix artefact?
 
-Same population, reported class (2022; scope scorer.REPORT_SCOPE: bioregion since 2026-11-12, user; before that the
-hybrid "local else bioregion", DOR_REPORT_SCOPE=hyb restores it) and reported bioregions as 57_ / 61_. No scores are
-recomputed. Per reported bioregion: near-natural and severely degraded share of positive-trend land and of no-trend
-land. Summaries:
+A pooled comparison of positive-trend and no-trend land could reflect where each group lies rather than a real link,
+so the comparison is repeated within bioregions. Same population, reported class (2022; scope scorer.REPORT_SCOPE:
+bioregion "bio"; DOR_REPORT_SCOPE=hyb gives the hybrid "local else bioregion") and reported bioregions as
+numbers/headline_numbers.py and numbers/ecology_summaries.py. No scores are recomputed. Per reported bioregion:
+near-natural and severely degraded share of positive-trend land and of no-trend land. Summaries:
   - number of bioregions where positive-trend land has the higher near-natural share;
   - pooled shares, and no-trend land standardised to the bioregion mix of positive-trend land (direct
     standardisation: each bioregion's no-trend shares weighted by its positive-trend area);
   - median within-bioregion difference (percentage points), bioregions with >= 1 kha of each group.
-Output: results/trend_within_bioregion.json. Run: pixi run python workflow/sensitivity/trend_within_bioregion.py
+
+Inputs: data/extracted/aef/abandoned/points.parquet, results/trajectory_gpp_svh_hr.parquet, results/oldfield_scores/
+Outputs: results/trend_within_bioregion.json
+Run: pixi run python workflow/sensitivity/trend_within_bioregion.py
 """
 import json
 

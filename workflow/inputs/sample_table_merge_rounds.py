@@ -1,6 +1,19 @@
-# Merge sample2 round R into the v8 national table (new files; the originals are left untouched).
-# Same embedding/iav logic as inputs/sample_table.py, applied to the new points only, then appended.
-#   v8/data/national_points_v2.parquet, niaps_national_v2.parquet   (R = 1)
+"""Appends one extracted sample round (sample2, round R) to the national point table.
+
+The embedding and iav summaries are calculated as in workflow/inputs/sample_table.py, for the new points only, and
+the new rows are appended to the existing table. The existing files are left untouched; new files are written. The
+NIAPS flags of the new points are sampled as in workflow/inputs/niaps_thicket_points.py (nearest cell and share of
+NIAPS cells in the 3 x 3 window; cells outside the raster get niaps = -1) and appended to the NIAPS table in the same
+way. Round 1 appends to national_points.parquet and niaps_national.parquet and writes the *_v2 files; round R > 1
+appends to *_v<R> and writes *_v<R+1>. Round-2 points carry their own x and y (raster candidates); round-1 points
+take x, y and cultivated_test from the national point table.
+
+Inputs:  data/extracted/aef/sample2/r<R>/points.parquet and the yearly shards in the same folder,
+         data/extracted/points.parquet (round 1), data/points/national_points[_v<R>].parquet,
+         data/points/niaps_national[_v<R>].parquet, data/external/niaps_binary_30m.tif
+Outputs: data/points/national_points_v<R+1>.parquet, data/points/niaps_national_v<R+1>.parquet
+Run:     pixi run python workflow/inputs/sample_table_merge_rounds.py [R]    (R defaults to 1)
+"""
 import paths
 import glob, os, sys, time
 import numpy as np, pandas as pd, pyarrow.parquet as pq, rasterio
@@ -71,8 +84,8 @@ df = pd.concat([old, new[cols]], ignore_index=True)
 df.to_parquet(OUT + f'national_points{SFX_OUT}.parquet', index=False)
 print('merged rows', len(old), '+', len(new), '=', len(df), df.role.value_counts().to_dict(), flush=True)
 
-# NIAPS for the new points (same sampling as inputs/niaps_thicket_points.py)
-ds = rasterio.open(paths.EXTERNAL / "niaps_binary_30m.tif")   # same folder as 12_/13_ read
+# NIAPS for the new points (same sampling as workflow/inputs/niaps_thicket_points.py)
+ds = rasterio.open(paths.EXTERNAL / "niaps_binary_30m.tif")   # same raster as workflow/inputs/niaps_national_points.py
 a, c0, e, f0 = ds.transform.a, ds.transform.c, ds.transform.e, ds.transform.f
 cols_ = np.floor((new.lon.to_numpy() - c0) / a).astype(np.int64)
 rows_ = np.floor((new.lat.to_numpy() - f0) / e).astype(np.int64)

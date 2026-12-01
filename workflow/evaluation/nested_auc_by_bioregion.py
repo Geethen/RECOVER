@@ -1,14 +1,17 @@
-"""Per-bioregion NESTED outer-fold AUCs for Fig. 7a (old Fig. 5a), 2026-11-22, deployed setting v3_k25.
+"""Per-bioregion AUCs of the nested cross-validation (outer folds) for the evaluation figure, deployed setting v3_k25.
 
-As tuning/nested_auc_outer.py (runs/nested_crit1), now for runs/nested_v3 with the 2026-11-22 selection rule (invaded
-AUC + decisive share, each range-scaled, summed; tuning/select_setting_invaded_decisive.py): each bioregion is scored with the setting
-its outer fold picked without it (runs/nested_v3/invdec_rule.json folds[i].params), with the v3 evaluator's pools
-(nested_eval_v3.region: power mean p, ground-candidate rule geo_s, pools and built-up AUC >= 35 points).
-Same outputs and bootstrap as tuning/nested_auc_outer.py (cropland AUC + simpler score, transformed, invaded, adjacent,
-95% 10 km cell bootstrap, 300 draws). Check: auc_tr / auc_inv_w / auc_adj equal invdec_rule.json per_bioregion.
+Each bioregion is scored with the setting its outer fold picked without it (folds[i].params in
+results/tuning/nested_v3/invdec_rule.json, chosen by workflow/tuning/select_setting_invaded_decisive.py: invaded
+AUC + decisive share, each range-scaled, summed), with the pools of the tuning evaluator
+(workflow/tuning/evaluator.region: power mean p, ground-candidate rule geo_s, pools and built-up AUC of at
+least 35 points). Same outputs and bootstrap as workflow/tuning/nested_auc_outer.py: cropland AUC and a simpler
+score, transformed, invaded and adjacent AUCs, 95% intervals from a 10 km cell bootstrap (300 draws).
+Check: auc_tr / auc_inv_w / auc_adj must equal invdec_rule.json per_bioregion.
 --deployed also scores the deployed all-data setting (scorer.CONFIGS["v3_k25"]).
-Output: runs/nested_v3/fig5a_nested_outer.json (+ .parquet)
-Run (from condition_sa): env PYTHONIOENCODING=utf-8 pixi run --as-is python workflow/evaluation/nested_auc_by_bioregion.py [--deployed]
+
+Inputs: results/tuning/nested_v3/invdec_rule.json and the evaluator inputs (data/points/).
+Outputs: results/tuning/nested_v3/fig5a_nested_outer.json and .parquet
+Run: pixi run python workflow/evaluation/nested_auc_by_bioregion.py [--deployed]
 """
 import paths
 import json
@@ -22,8 +25,9 @@ sys.path.insert(0, str(paths.WORKFLOW / "tuning"))
 import evaluator as n3            # noqa: E402
 import nested_auc_outer as fo        # noqa: E402
 
-lib, s1 = n3.lib, n3.s1
-RUN = Path(__file__).resolve().parent / "runs" / "nested_v3"
+import shared  # noqa: E402
+s1 = n3.s1
+RUN = paths.TUNING / "nested_v3"
 DEP = {"k": 25, "shrink": 0.625, "cut": 0.05, "old_km": 2.0, "p": -10.0, "adj_km": 28.5, "geo_s": 1.0}
 
 

@@ -1,14 +1,15 @@
-"""
-Extract bioregion IDs from GEE raster for all recovery_scores and ref_samples.
+"""Adds the bioregion identifier of every pixel to the per-ecosystem score and reference-sample tables.
 
-Reads each recovery_scores_eco{id}.parquet and ref_samples_eco{id}.parquet,
-extracts the bioregion integer value at each pixel's lat/lon from the
-uploaded GEE asset, and adds a 'bioregion_id' column.
+For each ecosystem id the script reads recovery_scores_eco{id}.parquet and ref_samples_eco{id}.parquet, reads the
+integer value of the uploaded bioregion raster (Earth Engine asset, 30 m) at each pixel's latitude and longitude, and
+writes it as the column 'bioregion_id' (0 = no bioregion at that location). Tables that already hold a complete
+'bioregion_id' column are skipped, so the script can be run again after an interruption. Points are sent to Earth
+Engine in batches of 5,000 with retries on transient errors.
 
-Usage:
-    python scripts/extraction/extract_bioregion_ids.py
-    python scripts/extraction/extract_bioregion_ids.py --scores_only
-    python scripts/extraction/extract_bioregion_ids.py --refs_only
+Inputs:  data/external/recovery_scores_eco{id}.parquet, data/external/ref_samples_eco{id}.parquet,
+         Earth Engine asset RECOVER/bioregions_30m (project from the EE_PROJECT variable or --project)
+Outputs: the same parquet files, rewritten in place with the added column 'bioregion_id'
+Run:     pixi run -e gee python workflow/inputs/bioregion_ids.py [--scores_only | --refs_only] [--project ID]
 """
 import paths
 import sys

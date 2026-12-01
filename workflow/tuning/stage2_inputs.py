@@ -1,18 +1,22 @@
-"""One-time inputs for stage 2 of the v8 optimisation (user, 2026-11-08), and the 1 km cell rule diagnostic.
+"""One-time inputs for the local (stage 2) tuning: a fixed sample of old-field cells, and a 1 km cell-rule check.
 
-1. The reported old-field pixel population as numbers/headline_numbers.py defines it (SANLC 2022 class 1 or 2, a
-   trajectory class, reported bioregion), counted per 1 km cell.
+1. The reported old-field pixel population as workflow/numbers/headline_numbers.py defines it (SANLC 2022 class 1
+   or 2, a trajectory class, reported bioregion), counted per 1 km cell.
 2. A fixed sample of cells: 4,000 cells drawn with probability proportional to their pixel count (seeded),
-   and up to N_REP = 16 pixels per cell with their 2022 embeddings -> bo/stage2_cells_2022.parquet.
-   Each sampled pixel stands for (cell pixels / sampled pixels) pixels; the sampled cells are weighted
-   equally (PPS), so a plain mean over cells of the per-cell share is an unbiased area share.
+   and up to N_REP = 16 pixels per cell with their 2022 embeddings. Each sampled pixel stands for
+   (cell pixels / sampled pixels) pixels; the sampled cells are weighted equally (PPS), so a plain mean over
+   cells of the per-cell share is an unbiased area share.
 3. Diagnostic of the 1 km cell rule with the deployed pools (counting only, every cell of the population):
    share of pixels whose cell has a local ring (>= 25 stable and >= 25 converted references) when the ring's
    inner radius is (a) the exclusion + half the cell diagonal (deployed, every pixel of the cell keeps 25
    beyond its own 3 km) or (b) the exclusion only, measured from the cell centre; plus the share of pixels
    that under (b) would have fewer than 25 references of a pool beyond their own 3 km (they would fall back
-   to the bioregion score) -> bo/cell_rule_diagnostic.json.
-Run: pixi run python workflow/tuning/stage2_inputs.py
+   to the bioregion score).
+Inputs: data/extracted/aef/abandoned/ (points and 2022 embeddings), results/trajectory_gpp_svh_hr.parquet, the
+national sample read by scorer.national(2022).
+Outputs: results/tuning/stage2_cells_2022.parquet (the cell sample, read by stage2_local.py);
+workflow/tuning/cell_rule_diagnostic.json (the diagnostic).
+Run: pixi run python workflow/tuning/stage2_inputs.py      (options: --diag, --sample)
 """
 import glob
 import json

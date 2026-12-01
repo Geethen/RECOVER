@@ -1,58 +1,46 @@
-"""Local-ring AND bioregion v8 for every abandoned pixel, each with a 95% interval and a condition class.
+"""Scores every old-field (abandoned cropland) pixel for the degree of regeneration (DoR), with interval and class.
 
-SINCE 2026-11-22 (user): scorer.CONFIG "v3_k25" (k 25, shrink .625, cut .05, old 2 km, power mean p -10,
-adjacent >= 28.5 km, pools >= 35). 2026-11-12 .. 11-22: "nested_inv": bioregion k = scorer.K = 35, shrink 0.525, mean
-of the terms, cut 0.05, old-field buffer 3 km, adjacent >= 8.25 km, invaded points never references (scorer.ref_rule);
-2026-11-10 .. 11-12 "nested_final": k 17, cut 0.05, old-field 4 km, adjacent >= 1.25 km). Local k = scorer.K_LOCAL = 25, used for every
-local term incl. the adjacent / NIAPS terms of the local score and their bootstrap draws). The local ring now
-grows until it reaches the bioregion's extent (STEPS up to 2,000 km; the pools are the bioregion's, so a ring
-wider than the bioregion is its whole pool): every pixel of a bioregion with a model has a local score. Where
-a bioregion's local threshold cannot be fitted, the hybrid class falls back to the bioregion class (57_).
+Each pixel is scored against the reference pools of its bioregion (common/scorer.py: near-natural references,
+converted land, adjacent-bioregion near-natural points, core invaded points; k nearest neighbours in whitened
+cosine space; references within 3 km excluded; DoR = m_contrast / (m_good + m_contrast); sub-scores combined by
+the configured aggregation, a power mean with p = -10 by default).
+Two scopes are scored in one pass and both are written:
+  bioregion  the pools of the whole bioregion. This is the scope reported in the article.
+  local      the good and converted pools are only the references in a ring around the pixel's 1 km cell.
+             The ring starts at 8 km and widens (STEPS, up to 2,000 km, i.e. the whole bioregion) until it holds
+             at least k_local good and k_local converted references beyond the 3 km exclusion and the cell
+             half-diagonal. The adjacent-bioregion and invaded pools stay national. Used for the hybrid
+             sensitivity analysis; where no local score can be fitted, the bioregion class is used instead.
+Interval: bootstrap of the reference pools (every pool resampled with replacement, N_BOOT draws). The sampling
+  error is shared by the pixels that share a pool, so it is estimated once per 1 km cell on up to N_REP of its
+  pixels and applied to every pixel of the cell as a shift: [dor + q2.5(boot - point), dor + q97.5(boot - point)].
+Threshold: per bioregion and scope, Youden's J between stable near-natural references and converted points of the
+  national sample, scored with the same scope (each point's own 3 km excluded).
+Class: "good" (near-natural in the article) if the whole interval is above the threshold, "poor" (severely
+  degraded) if it is below, "indistinguishable" (indeterminate) if it straddles the threshold, "no_data" if no
+  score could be made. Pixels of bioregions on scorer.SKIP are scored but flagged reported = False.
+Condition index (cindex_bio, cindex_loc): the DoR rescaled to 0-1 by the monotone spline of common/spline.py,
+  with knots fitted on the national sample of the same scope (0.1st percentile, median converted land, median
+  stable near-natural, 99.9th percentile).
+The mean, min and harmonic-mean aggregations are scored in the same pass (columns with an _<agg> suffix), and a
+  variant without the invaded-points pool (converted + adjacent terms only) is written to its own folder.
 
-Paper design (user, 2026-10-18):
-  * Two scores per pixel, both reported.
-    - bioregion: the deployed v8 (scorer.score_final): stable-natural good pool and converted (cropland +
-      built-up) pool of the whole bioregion, plus adjacent-bioregion naturals and core NIAPS as further bad
-      ends; k = 25; 3 km exclusion.
-    - local: the same three-term v8, but the stable-natural and converted pools are only the references in
-      a ring around the pixel's 1 km cell: outer radius 8 km, widened 10, 12, 16, 20, 25, 30, 40, 50 km
-      until the ring holds >= 25 of each (v8's k) beyond 3 km + the cell half-diagonal, so every pixel of
-      the cell keeps >= 25 after its own 3 km exclusion. Bioregion pools only (the ring is clipped to the
-      bioregion by construction). Adjacent-bioregion and NIAPS pools stay national, as in deployed v8.
-      No ring within 50 km -> local score is NaN (scope "none"); the bioregion score is still there.
-  * Interval: bootstrap of the reference pools (every pool resampled with replacement, N_BOOT draws: good,
-    converted, adjacent-bioregion and NIAPS; user, 2026-10-19 -- before that the adjacent / NIAPS pools were
-    held fixed, which under min left pixels whose lowest term is adjacent or NIAPS with too narrow an
-    interval). The reference-sampling error is shared by all pixels that share a pool,
-    so it is estimated once per 1 km cell on up to N_REP of its pixels and applied to every pixel of the
-    cell as a shift: [dor + q2.5(boot - point), dor + q97.5(boot - point)] (as the SA pipeline does per
-    stand; pipeline/src/condition/score.py). Local good / converted draws are per cell; bioregion draws (and the adjacent / NIAPS draws,
-    whose pools are the same at both scales) once per bioregion.
-  * Reference pool (2026-10-24; 2026-11-12 also not invaded): stable naturals beyond the old-field buffer (scorer.ref_rule);
-    `stable` in the national output means the same (threshold positives, knots, persistence benchmark).
-  * Threshold: per bioregion and scope, Youden's J between stable naturals and converted points of the
-    national sample, scored with the same scope (each point's own 3 km excluded).
-  * Class: good if the interval is above the threshold, poor if below, indistinguishable if it straddles.
-  * 0..1 map value: ClassicHCAS spline, the deployed knot definition (scorer.fit_final_calibration) refitted
-    on the national sample's scores of the same scope and aggregation (bio and local knots).
-  * Aggregation of the per-term DoRs (2026-10-19): scorer.AGG (min; DOR_AGG overrides) gives the primary
-    columns. mean / min / harm are all scored in the same pass, intervals included (the k-NN and bootstrap
-    work is shared; only the last combine differs), and the per-term mean distances are stored, so the point
-    score of any other aggregation is post-processing (its interval is not: that needs the bootstrap draws).
-  * The no-NIAPS robustness variant (converted + adjacent terms only) comes from the same pass: the models
-    and pools are identical, only the NIAPS term is left out of the combine.
-
+Inputs: data/extracted/aef/abandoned/ (old-field points and their yearly embeddings), and the national sample
+  and embeddings loaded by scorer.national (data/points/).
 Outputs (per year; <v> = "" and "noniaps_"):
   results/oldfield_scores[_noniaps]/<v><year>_<shard>.parquet  pid, bioregion_id, cell_x, cell_y, r_km,
-       dor_loc, lo_loc, hi_loc, cls_loc, v8_loc, dor_bio, lo_bio, hi_bio, cls_bio, v8_bio, reported (primary
-       aggregation), dor_/lo_/hi_/cls_{loc,bio}_<agg> for the other aggregations; the main file also has the
-       per-term mean distances m_good_bio, m_conv_bio, m_adj, m_niaps, m_good_loc, m_conv_loc
-  results/<v>oldfield_scores_national_<year>.parquet sample points, same score columns (threshold fitting)
-  results/<v>oldfield_scores_thresholds_<year>.json  {bioregion: {loc, bio, loc_<agg>, bio_<agg>}}
-  results/<v>oldfield_scores_calibration_<year>.json local knots (x_values) and bio knots (x_values_bio)
-Run: pixi run python workflow/scoring/score_oldfields.py 2022 2025      (DOR_TEST=<bioregion> scores only one shard group;
-     DOR_ALL_NATURALS=1 uses every natural as the good pool -> results/oldfield_scores_allnat/, allnat_* files, no
-     no-NIAPS variant). Shards already written are skipped (resume).
+       dor_loc, lo_loc, hi_loc, cls_loc, cindex_loc, dor_bio, lo_bio, hi_bio, cls_bio, cindex_bio, reported;
+       dor_/lo_/hi_/cls_{loc,bio}_<agg> for the other aggregations; the main file also has the per-pool mean
+       distances m_good_bio, m_conv_bio, m_adj, m_niaps, m_good_loc, m_conv_loc
+  results/<v>oldfield_scores_national_<year>.parquet     national sample points, same score columns
+  results/<v>oldfield_scores_thresholds_<year>.json      {bioregion: {loc, bio, loc_<agg>, bio_<agg>}}
+  results/<v>oldfield_scores_calibration_<year>.json     local knots (x_values) and bioregion knots (x_values_bio)
+Environment: DOR_CONFIG (scorer setting), DOR_TEST=<bioregion> (score one bioregion only), DOR_ALL_NATURALS=1
+  (every near-natural point is a reference), DOR_CUT=<q> (stability cut), DOR_NOADJ=1 (no adjacent pool),
+  DOR_NEAR=1 (ring starts at 4 km), DOR_INV_REF=1 (invaded points may be references), DOR_NO_OLDRULE=1,
+  DOR_GRID_FULL=1, DOR_AGG, DOR_RUST=0 (numpy / numba instead of the Rust kernels). The sensitivity
+  switches write tagged files to their own folders. Shards already written are skipped (resume).
+Run: pixi run python workflow/scoring/score_oldfields.py 2022 2025
 """
 import glob
 import json
@@ -83,18 +71,18 @@ if os.environ.get("DOR_NO_NIAPS"):
 ALL_NAT = os.environ.get("DOR_ALL_NATURALS") == "1"  # robustness: good pool = all naturals (no stability cut)
 if ALL_NAT:
     scorer.CUT = 1.0          # iav <= max cropland iav: in effect every natural point (also used by stable_mask)
-# Decision-defence sensitivity runs (user, 2026-11-07): DOR_CUT=<q> moves the stability cut (cropland quantile,
-# deployed 0.02); DOR_NOADJ=1 drops the adjacent-bioregion contrast pool. Each writes its own tagged files and
-# no no-NIAPS variant.
+# Sensitivity runs: DOR_CUT=<q> moves the stability cut (cropland quantile; the deployed value is scorer.CUT);
+# DOR_NOADJ=1 drops the adjacent-bioregion contrast pool. Each writes its own tagged files and no
+# no-NIAPS variant.
 CUT_ENV = os.environ.get("DOR_CUT")
 if CUT_ENV:
     scorer.CUT = float(CUT_ENV)
 NOADJ = os.environ.get("DOR_NOADJ") == "1"
-# DOR_NEAR=1 (user, 2026-11-07): the local ring starts just beyond the 3 km exclusion (outer radius 4 km) and
-# widens until it holds >= 25 stable references and >= 25 converted points; the bioregion score is the special
-# case for cells that never reach that (ring clipped to the bioregion pools, so a very wide ring = bioregion).
+# DOR_NEAR=1: the local ring starts just beyond the 3 km exclusion (outer radius 4 km) and widens until it holds
+# >= k_local stable references and >= k_local converted points; the bioregion score is the special case for
+# cells that never reach that (ring clipped to the bioregion pools, so a very wide ring = bioregion).
 NEAR = os.environ.get("DOR_NEAR") == "1"
-INVREF = os.environ.get("DOR_INV_REF") == "1"   # 2026-11-12: invaded points allowed as references (scorer.NO_INV_REF off)
+INVREF = os.environ.get("DOR_INV_REF") == "1"   # invaded points allowed as references (scorer.NO_INV_REF off)
 EXTRA = ((f"cut{round(float(CUT_ENV) * 1000):03d}_" if CUT_ENV else "") + ("noadj_" if NOADJ else "")
          + ("near_" if NEAR else "") + ("invref_" if INVREF else "") + ("gridfull_" if scorer.GRID_FULL else ""))
 AGG = scorer.AGG
@@ -110,13 +98,13 @@ MIN_LOCAL, CELL, N_BOOT, N_REP, L_TOP = KL, 1000.0, 200, 16, 400
 INNER = scorer.EXCL + CELL * np.sqrt(2) / 2
 CLS = np.array(["poor", "indistinguishable", "good", "no_data"])
 TEST = os.environ.get("DOR_TEST")
-# Rust kernels for the per-cell interval work (pipeline/rust_kernels/src/v8.rs; bit-identical to the numpy /
-# numba path, tests/test_v8.py). DOR_RUST=0 uses the numpy / numba path.
+# Rust kernels for the per-cell interval work (condition/rust_kernels; same numbers as the numpy / numba
+# path). DOR_RUST=0 uses the numpy / numba path.
 RUST = os.environ.get("DOR_RUST", "1") == "1" and rs.AVAILABLE
 
 
 def pfx(v):
-    """File prefix of variant `v` (same order as before: test_, noniaps_, allnat_)."""
+    """File prefix of variant `v` (order: test_, noold_, sensitivity tags, noniaps_, allnat_)."""
     return (("test_" if TEST else "") + ("noold_" if scorer.NO_OLDRULE else "") + EXTRA + v
             + ("allnat_" if ALL_NAT else ""))
 
@@ -137,7 +125,7 @@ def done(f):
 
 
 def col(name, sc, a):
-    """Column name: the primary aggregation keeps the old names (dor_bio), the others get a suffix."""
+    """Column name: the primary aggregation has no suffix (dor_bio), the others get one (dor_bio_min)."""
     return f"{name}_{sc}" if a == AGG else f"{name}_{sc}_{a}"
 
 
@@ -160,7 +148,7 @@ def sorted_dists(Zq, tq, Zr, tr, L=L_TOP):
     return np.ascontiguousarray(np.take_along_axis(Ds, o, 1), np.float64), np.ascontiguousarray(np.take_along_axis(I, o, 1))
 
 
-@njit(parallel=True, cache=True)    # parallel over draws: 3.5x faster than serial here (tested 2026-10-19)
+@njit(parallel=True, cache=True)    # parallel over draws: about 3.5x faster than serial
 def boot_topk(D, I, mult, k):
     """(n_boot, n_rep): mean of the k smallest distances when pool row j appears mult[b, j] times.
     NaN where the stored prefix (or the finite distances) cannot supply k."""
@@ -241,7 +229,7 @@ def knn_local(Zq, xyq, pool):
 def cell_shifts(bG, bB, point):
     """(n_combos, 2) interval shifts from bootstrap m_good bG and m_bad per term bB, point = {combo: dor at rep}."""
     if RUST:
-        # the Rust kernel knows mean / min / harm; power means ("pmean<p>", since 2026-11-22) take the numpy path
+        # the Rust kernel knows mean / min / harm; power means ("pmean<p>") take the numpy path
         T = [t for t in scorer.TERMS if t in bB]
         keys = list(point)
         rk = [k for k in keys if k[1] in rs._AGG_CODE]
@@ -296,7 +284,7 @@ def score_group(m, X, xy, boot_bio, seed):
     (variant, agg, scope): (dor, lo, hi)}."""
     n = len(X)
     Zq = np.ascontiguousarray(m.whiten(X), np.float32)
-    # bioregion score: the deployed v8, term by term (same calls as scorer.score)
+    # bioregion score: term by term, with the same calls as scorer.score
     mG_bio = scorer.knn_mean(Zq, xy, m.pools["good"])
     mB = {t: scorer.knn_mean(Zq, xy, m.pools[t]) for t in scorer.TERMS if t in m.pools}
     fixed = {t: v for t, v in mB.items() if t != "conv"}
@@ -483,7 +471,7 @@ def run(year):
              "y_values": list(spline.Y_DEFAULT), "n_points": int(R.dor_loc.notna().sum()),
              "n_points_bio": int(R.dor_bio.notna().sum()), "aggregation": AGG, "knots_all": knots_all, "terms": list(VARIANTS[v]),
              "score": f"local-ring (x_values) and bioregion (x_values_bio) DoR, {AGG} of the terms"}, indent=1))
-        if not v and AGG == "mean" and not ALL_NAT:   # the bio knots must reproduce the deployed ones
+        if not v and AGG == "mean" and not ALL_NAT:   # the bioregion knots must reproduce the deployed ones
             dep = json.loads((paths.RESULTS / f"point_scores_calibration_{year}.json").read_text())["x_values"]
             print(f"  bio knots vs deployed (mean): max |diff| {np.max(np.abs(np.subtract(knots[v]['bio'], dep))):.2e}",
                   flush=True)

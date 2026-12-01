@@ -1,11 +1,11 @@
 # `condition`: the scoring package
 
-This folder is the Python package `condition`. The article's scripts in [`../v8/`](../v8/) and
-[`../national/`](../national/) import from it. pixi installs it automatically (`pixi install` in `condition_sa/`),
+This folder is the Python package `condition`. The article's scripts in [`../workflow/`](../workflow/)
+import from it. pixi installs it automatically (`pixi install` in the repository root),
 so `import condition` works in every `pixi run python ...` command.
 
 For a short example that scores your own sites with this package, see
-[Use the method in your own area](../../README.md#2-use-the-method-in-your-own-area) in the main README.
+[Use the method in your own area](../README.md#2-use-the-method-in-your-own-area) in the main README.
 
 ## Modules the article uses
 
@@ -15,9 +15,9 @@ For a short example that scores your own sites with this package, see
 | [`_kernels.py`](src/condition/_kernels.py) | Fast (numba) version of the k-nearest mean, used to score millions of pixels | `topk_mean_rows` |
 | [`folds.py`](src/condition/folds.py) | Spatial cross-validation folds (k-fold nearest-neighbour distance matching, knndm) | `knndm_folds` |
 
-The deployed South African score is built from these parts in [`../v8/deploy.py`](../v8/deploy.py). That file
+The deployed South African score is built from these parts in [`../workflow/common/scorer.py`](../workflow/common/scorer.py). That file
 adds the reference-point rules, the three contrast pools and the deployed settings (`CONFIGS["v3_k25"]`). The trend
-classes come from [`../v8/30_trajectory_gpp_svh.py`](../v8/30_trajectory_gpp_svh.py), not from `trend.py`.
+classes come from [`../workflow/trends/trends_mann_kendall.py`](../workflow/trends/trends_mann_kendall.py), not from `trend.py`.
 
 ## Module for your own sites
 
@@ -31,25 +31,25 @@ with the same inputs, reference points and settings.
 ## Tests
 
 ```bash
-cd condition_sa
+cd RECOVER          # repository root
 pixi run test        # unit tests, no data and no network
 pixi run test-all    # also the slow and network tests
 ```
 
-[`tests/test_v8_paper.py`](tests/test_v8_paper.py) checks that every script of the article's pixi tasks compiles,
+[`tests/test_workflow.py`](tests/test_workflow.py) checks that every workflow script compiles, runs the README example,
 and checks the map-layer writer on a small synthetic image.
 
 ## Optional Rust kernels
 
-[`rust_kernels/`](rust_kernels/) holds compiled inner loops that stage 2 of the article (`v8/41_v8_local.py`)
+[`rust_kernels/`](rust_kernels/) holds compiled inner loops that stage 2 of the article (`workflow/scoring/score_oldfields.py`)
 uses when they are built. They build for Windows only; see [`rust_kernels/README.md`](rust_kernels/README.md).
-Without them (or with `V8_RUST=0`) the script uses its numpy/numba path, which gives the same results more
+Without them (or with `DOR_RUST=0`) the script uses its numpy/numba path, which gives the same results more
 slowly, so stage 2 also runs on Linux and macOS.
 
 ## Other code in this folder
 
 The package began as a pipeline for forest condition in Norway (olivinskog and kalklindeskog stands). It was then
-adapted to an Eastern Cape pilot study; [`../CHANGES_SA.md`](../CHANGES_SA.md) lists those changes. The following
+adapted to an Eastern Cape pilot study; [`HISTORY.md`](HISTORY.md) lists those changes. The following
 modules come from that earlier work. **The article does not use them**:
 `trend.py`, `score.py`, `axis.py`, `refs.py`, `worldcover.py`, `membership.py`, `blocks.py`, `crs.py`, `aef.py`,
 `aef_backend.py` and `paths.py`.

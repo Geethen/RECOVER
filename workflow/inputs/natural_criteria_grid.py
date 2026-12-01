@@ -1,12 +1,16 @@
-"""Natural-land criteria 1-3 for the 240 m grid points (pid ras_*, inputs/sample_round_raster_candidates.py).
+"""Samples the natural-land criteria 1-3 at the 240 m grid points (pid ras_*).
 
-The grid points in bioregions 15, 23, 68, 73, 76, 77 got their role from SANLC 2022 alone; the other points also
-needed the `natural` flag of scripts/extraction/sample_reference_points.py:get_natural_mask:
+Grid points in bioregions 15, 23, 68, 73, 76 and 77 get their role from SANLC 2022 alone
+(workflow/inputs/sample_round_raster_candidates.py). All other points also need the `natural` flag:
 (SBTN natural lands 2020 OR natural forest 2020 >= 0.52) AND gHM 2022 <= 0.1 AND BII All >= 0.7.
-This samples the same layers at every grid point (nearest pixel at 30 m) so the rerun can apply them.
+This script samples the same layers at every grid point (nearest pixel at 30 m), so that the flag can be applied to
+them as well. The natural_criteria_all.py script reuses its sampling function. The `natural` column written here
+compares the raw natural-forest band B0 (probability x 250) with 0.52; the corrected rule (B0 >= 130) is in
+natural_criteria_all.py.
 
-Output: national/data/grid_natural_flags.parquet (pid, sbtn, nf, ghm, bii, natural)
-Run:    pixi run -e gee python workflow/inputs/natural_criteria_grid.py
+Inputs:  data/points/national_points_v3.parquet, Earth Engine layers
+Outputs: data/extracted/grid_natural_flags.parquet (pid, sbtn, nf, ghm, bii, natural)
+Run:     pixi run -e gee python workflow/inputs/natural_criteria_grid.py
 """
 import paths
 import os

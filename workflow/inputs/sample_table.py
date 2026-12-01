@@ -1,5 +1,18 @@
-# National sample prep (meta.parquet in aef/sample). Same embedding/iav logic as inputs/thicket_plot_points.py
-# (inputs/thicket_plot_points.py is a top-level script and not importable, so the logic is replicated verbatim).
+"""Builds the analysis table of the national sample (one row per point) from the extracted AlphaEarth shards.
+
+For each point of the national sample the table holds its role, bioregion, coordinates and block, the 2022 embedding
+(A00..A63), the mean of the unit-length yearly embeddings 2017-2025 (M00..M63), the number of years available, and the
+interannual variability iav = mean(1 - cosine(yearly embedding, M)). iav is NaN when a point has fewer than three
+years; iav_1721 is the same quantity over 2017-2021 only. Point-years with any non-finite embedding value are dropped
+before aggregation, duplicate (point_id, year) rows are dropped, and only points with a 2022 embedding are kept.
+Expert points are excluded. The embedding and iav calculation is the same as in
+workflow/inputs/thicket_plot_points.py; both are top-level scripts that cannot be imported, so the logic is repeated.
+
+Inputs:  data/extracted/aef/sample/meta.parquet (point list with roles) and the yearly shards
+         data/extracted/aef/sample/<year>_*.parquet (2017-2025)
+Outputs: data/points/national_points.parquet; a description is appended to data/points/README_prep.md
+Run:     pixi run python workflow/inputs/sample_table.py
+"""
 import paths
 import glob, time, os
 import numpy as np, pandas as pd, pyarrow.parquet as pq

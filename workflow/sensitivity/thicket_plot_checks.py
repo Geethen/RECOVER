@@ -1,22 +1,27 @@
-"""Supplementary Methods S3 thicket-plot checks with the DEPLOYED model (2026-11-21; after the criterion-1 fix).
+"""Thicket-plot checks with the deployed model: exclusion radius, DoR correlogram, k sweep, geographic neighbours.
 
-Replaces, for the paper text, the pre-selection versions in sensitivity/exclusion_radius.py (radius), sensitivity/spatial_autocorrelation.py
-(part 3, DoR correlogram), sensitivity/k_and_scope.py (bio k sweep) and 68_geo_nearest.py (geographic neighbours), which used
-the old two-pool thicket set-up (shared.Data: k 25, shrink 0.2, stable quarter vs converted + variable naturals).
+These are the deployed-model versions of the tests in sensitivity/exclusion_radius.py (radius),
+sensitivity/spatial_autocorrelation.py (part 3, DoR correlogram) and sensitivity/k_and_scope.py (k sweep), and add a
+geographic-neighbour test. Those scripts use a simpler two-pool set-up (shared.Data: k 25, shrink 0.2, stable quarter
+vs converted + variable untransformed points).
 
-Here every arm uses scorer.build(N, 20, 2022) (current national_points_v3, deployed CONFIG: k 35, shrink .525,
-cut .05, old-field rule 3 km, invaded never references, adjacent >= 8.25 km, MEAN of the available sub-scores
-conv / adj / niaps). Probes: the 2,353 SBAPP training plots of the thicket condition map (points.parquet set
-"plot"), whitened with the bioregion-20 whitener; and the stable reference points themselves (self-scored).
+Here every arm uses scorer.build(N, 20, 2022) (national_points_v3 and the deployed scorer.CONFIG: k, shrinkage,
+stability cut, 3 km old-field rule, invaded points never references, adjacent-bioregion pool, deployed combination of
+the available sub-scores conv / adj / niaps). Probes: the 2,353 SBAPP training plots of the thicket condition map
+(points.parquet set "plot"), whitened with the bioregion-20 whitener; and the stable reference points themselves
+(self-scored).
   A. exclusion radius: none (self-matches allowed), 0 (exact duplicates only), 0.5, 1, 2, 3 (deployed), 5, 10 km,
      applied to every pool -> plot AUC intact vs severe, rho3; median self-scored DoR of the reference points.
-  B. DoR correlogram (3 km, deployed): Moran-type pair correlation per distance bin (66_ pair_sample / by_bin)
-     among the self-scored reference points and among the plots.
+  B. DoR correlogram (3 km, deployed): Moran-type pair correlation per distance bin (pair_sample / by_bin of
+     sensitivity/spatial_autocorrelation.py) among the self-scored reference points and among the plots.
   C. k sweep (embedding neighbours, 3 km): k = 1, 5, 10, 17, 25, 35, 50, 100.
   D. geographic neighbours, same rule for every pool: "geo 35" = the 35 ground-nearest points beyond 3 km;
      "geo 500 -> emb 35" = the 35 embedding-nearest among the 500 ground-nearest beyond 3 km; with the median
      ground distance of the selected reference neighbours (and of the deployed embedding neighbours).
-Output: results/s3_thicket_deployed.json. Run: pixi run python workflow/sensitivity/thicket_plot_checks.py
+
+Inputs: data/points/points.parquet, data/points/national_points_v3.parquet, data/points/niaps_national_v3.parquet
+Outputs: results/s3_thicket_deployed.json
+Run: pixi run python workflow/sensitivity/thicket_plot_checks.py
 """
 import json
 import time
@@ -76,7 +81,7 @@ def geo_m(Zq, xq, pool, k, n):
 def full_dor(m, f):
     """Deployed combination (mean of the available sub-scores) with the m-function f(pool) -> m per probe."""
     mg = f(m.pools["good"])
-    # 2026-11-23: deployed combination scorer.combine (power mean -10 under v3_k25; was always the mean)
+    # deployed combination scorer.combine
     return scorer.combine({t: (lambda mc: mc / (mg + mc + shared.EPS))(f(m.pools[t])) for t in scorer.TERMS if t in m.pools})
 
 

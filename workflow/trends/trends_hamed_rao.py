@@ -1,17 +1,22 @@
-"""Stage 1 trajectory with serial-correlation-aware trend tests (reviewer round 2, 2026-10-18).
+"""Vegetation trend classes with a Hamed-Rao correction for serial correlation and a false-discovery-rate rule.
 
-Same inputs, population and class rules as trends/trends_mann_kendall.py (annual GPP and short-vegetation height
-2000-2022, pixels SANLC 2022 still maps as natural / secondary natural; Theil-Sen slope; seven classes), but the
+Same inputs, population and seven class rules as trends/trends_mann_kendall.py (annual GPP and short-vegetation
+height 2000-2022, pixels that SANLC 2022 still maps as natural or secondary natural, Theil-Sen slope), but the
 Mann-Kendall variance is corrected for autocorrelation (Hamed & Rao 1998, as pymannkendall.hamed_rao_modification_test:
 ranks of the Sen-detrended series, lag-k autocorrelations kept only where |r_k| > 1.96/sqrt(n), variance scaled
-by n/n* = 1 + 2/(n(n-1)(n-2)) * sum_k (n-k)(n-k-1)(n-k-2) r_k), floored at 1 so the correction can only make the
-test more conservative (unfloored, chance negative r_k at n = 23 lift the white-noise false-positive rate from
-4.2% to 7.9%; floored it stays 4.2%, and AR(1) rho = 0.8 noise drops from 41% to ~33%). Two rules are written:
+by n/n* = 1 + 2/(n(n-1)(n-2)) * sum_k (n-k)(n-k-1)(n-k-2) r_k). The scaling factor is floored at 1 so that the
+correction can only make the test more conservative: unfloored, chance negative r_k at n = 23 lift the
+white-noise false-positive rate from 4.2% to 7.9%; floored it stays 4.2%, and AR(1) rho = 0.8 noise drops
+from 41% to about 33%. Three class columns are written:
+  traj_class   plain Mann-Kendall p < 0.05 (as trends_mann_kendall.py)
   traj_hr      Hamed-Rao p < 0.05
-  traj_hr_fdr  Hamed-Rao p, Benjamini-Hochberg q < 0.05 across all pixels, per variable (GPP, height)
-Class precedence (unchanged from the original): a significant decline in either variable overrides a rise in the
-other (GPP up + height down -> class 6 "height down"), so opposite-sign pixels count as declining.
-Output: results/trajectory_gpp_svh_hr.parquet (lon5, lat5, traj_class, traj_hr, traj_hr_fdr, gpp_p_hr, svh_p_hr)
+  traj_hr_fdr  Hamed-Rao p with Benjamini-Hochberg q < 0.05 across all pixels, per variable (GPP, height)
+Class precedence: a significant decline in either variable overrides a rise in the other (GPP up + height down
+-> class 6 "height down"), so pixels with opposite-sign trends count as declining.
+
+Inputs: data/external/abandoned_ag_gpp_2000_2022_SA_filled.parquet;
+  results/trajectory_gpp_svh.parquet (from trends_mann_kendall.py, for the agreement check printed at the end)
+Outputs: results/trajectory_gpp_svh_hr.parquet (lon5, lat5, traj_class, traj_hr, traj_hr_fdr, gpp_p_hr, svh_p_hr)
 Run: pixi run python workflow/trends/trends_hamed_rao.py
 """
 import math
@@ -144,7 +149,7 @@ def main():
                                                            index=False)
     old = pd.read_parquet(paths.RESULTS / "trajectory_gpp_svh.parquet", columns=["lon5", "lat5", "traj_class"])
     m = d[["lon5", "lat5", "traj_class"]].merge(old, on=["lon5", "lat5"], suffixes=("", "_30"))
-    print(f"plain-MK classes equal to 30_trajectory_gpp_svh: {(m.traj_class == m.traj_class_30).mean():.6f} "
+    print(f"plain-MK classes equal to trends_mann_kendall: {(m.traj_class == m.traj_class_30).mean():.6f} "
           f"({len(m):,} pixels)")
     for c in ("traj_class", "traj_hr", "traj_hr_fdr"):
         print(c, (np.bincount(d[c], minlength=8)[1:] / len(d)).round(4).tolist())

@@ -1,16 +1,26 @@
-"""Evaluator for the nested optimisation of the v8 bioregion-scope score (user, 2026-11-09).
+"""Base evaluator of the nested search: scores one candidate setting on all bioregions and on the field plots.
 
-One call = one configuration. Computes everything for ALL bioregions and plot folds; the driver
-(nested_driver.py) reads only the inner part during the search of an outer fold and reads the outer part
-only after that fold's selection.
+First layer of the evaluator chain (evaluator_base -> evaluator_fast -> evaluator_decisive -> evaluator). It is the
+slow reference implementation; the later layers return the same numbers faster or add objectives.
+One call = one setting. It computes everything for ALL bioregions and plot folds; the search (nested_search.py)
+reads only the inner part while it optimises an outer fold and reads the outer part only after that fold's
+setting is chosen.
 
-Per bioregion (stage1_eval.region, out-of-fold knndm + TWCV): auc_tr, auc_inv, auc_adj, nat_scored; plus
+Per bioregion (stage1_bioregion.region, out-of-fold knndm folds + TWCV weights): auc_tr, auc_inv, auc_adj,
+nat_scored; plus
   thr_shift  bioregion-scope Youden threshold (stable references vs converted points, <= 600 each, full-data
              model) scored with the 3 km exclusion minus the same scored with 5 km. Thresholds are fitted on pool
              members, the only points that can match themselves, so this is the contamination that reaches the
-             classes (contamination fix, 2026-11-09; the exclusion itself is fixed at 3 km).
-Plots: J on each outer plot-fold pair and on the other 8 folds (mean of 2022 and 2025 done by the driver).
+             classes (the exclusion itself is fixed at 3 km).
+Plots: J on each outer plot-fold pair and on the other 8 folds (the search averages 2022 and 2025).
+This file also defines the fixed split used by the search: 5 outer folds of bioregions (dealt round-robin within
+biome, bioregions with invaded test points first) and the 10 knndm plot folds in 5 pairs. The split is drawn once,
+before any result of the search is read, and stored in nested_split.json.
+Inputs: results/ecology_bioregions.csv, results/tuning/stage1/trials.jsonl (to see which bioregions have invaded
+points), the national and plot tables read by stage1_bioregion / stage2_local.
+Outputs: a JSON result on stdout ("RESULT {...}"); nested_split.json (first call only).
 Run: pixi run python workflow/tuning/evaluator_base.py '{"k": 15}'
+Imported by evaluator_fast.py.
 """
 import paths
 import json

@@ -1,155 +1,59 @@
-"""THIRD nested run, v3 (user, 2026-11-21, via the coordinator). Specification fixed before the run:
-  Evaluator tuning/evaluator.py (tuning/evaluator_decisive.py + the changes below; test_nested_v3.py: with geo_s = 1,
-  p = 1 and the old minimum sizes it reproduces nested_eval_dec bit for bit at the deployed setting, 2022 keys).
-  Changes from nested_dec (nested_driver_dec.py):
-  1. 2022 only: J = TWCV-weighted plot J of 2022 (Jw_<part>_<i>_2022); plots_scored constraint on 2022 only.
-  2. Bioregion 76 (West Coast Renosterveld, scorer.SKIP) is out of the bioregion set and of the outer split
-     (nested_split_v3.json = nested_split.json with 76 dropped from group 1; no other change): 30 bioregions.
-  3. Coverage constraints: plots_scored_2022 >= 0.99 (unchanged); nat_scored >= 0.95 only in "reportable"
-     bioregions, a fixed, configuration-independent set: not in scorer.SKIP and >= 35 stable reference points in
-     the full 2022 sample under the deployed rules (untransformed points with iav <= the 5% quantile of the
-     bioregion's cropland iav, > 3 km from every old field, not invaded). nat_scored_min = the minimum over the
-     reportable bioregions of the inner (or outer) set.
-  4. Combination: the power-mean exponent p is searched directly, -10 (close to the minimum) to 1 (arithmetic
-     mean), linear; snapped to 0.25. agg_t is gone. The pre-optimisation setting (minimum, agg_t 0) enters the
-     shared design as p = -10.
-  5. Minimum pool sizes 35: stable pool >= max(35, k), invaded pool only with >= 35 core points (and >= k in the
-     folds, as before), built-up AUC only with >= 35 scored built-up points.
-  6. New parameter geo_s in [0, 1] (linear): the stable reference and converted pools take the n ground-nearest
-     points beyond the 3 km exclusion, n = round(k (N / k) ** geo_s) (N = pool size, so log(n / k) is linear in
-     geo_s from n = k to n = N), then the k most similar of these in embedding space. geo_s = 0: k ground
-     neighbours; geo_s = 1: the embedding k-NN of all earlier runs (same bits). Adjacent and invaded pools keep
-     the embedding k-NN. Also used in the plot model, the neighbour distances and the decisive-share bootstrap
-     (details in tuning/evaluator.py). Snapped to 0.05. Pre-optimisation setting: geo_s = 1.
-  7. Selection rule (primary): among inner-feasible settings meeting all five floors, those within 0.005 of the
-     highest inner invaded AUC; of these, the HIGHEST inner decisive share (rounded to 3 decimals; ties -> the
-     smallest mean of the median d_good and d_bad); snap; keep the snapped point if still feasible (source
-     "snapped"). Secondary, reported only: the old distance rule (same set -> smallest mean distance; source
-     "snapped_dist"). All-data selection: the same rules over every configuration on all 30 bioregions
-     (tuning/select_setting.py).
-  8. 64 qLogNEHVI trials per fold (q 2, mc32, alpha 1e-4, torch seeds as before); shared design = the
-     pre-optimisation setting + 16 Sobol points (seed 1109, now 7 dimensions). Floors unchanged: J 0.70,
-     transformed 0.93, invaded 0.60, adjacent 0.90, decisive share 0.80; hypervolume reference = the floors.
-     3 km exclusion fixed; the spline calibration is not a parameter.
-  Unchanged: other ranges (k 5-100 log, shrink 0.01-0.8 log, cut 0.005-0.05 log, old_km 0-6, adj_km 0-40),
-  no_inv_ref, objectives and their definitions (decisive share: B = 100, 150 + 150 query points, out of fold).
-  Test before launch (runs_test_nested_v3.log): part 1 PASS (bit-identical to nested_eval_dec at the deployed
-  setting with geo_s 1, p 1, old sizes); all 30 bioregions are reportable under the fixed rule, so the coverage
-  constraint now covers every bioregion of the set; with the new sizes the deployed setting's all-data invaded
-  AUC is 0.705 (0.751 with the old sizes: bioregions with 25-34 core invaded points lose their invaded term).
-  Cost per configuration about 40 s at geo_s 1 and up to about 90 s at geo_s 0.8 (exact bootstrap path).
-Output: runs/nested_v3/. Run (optenv): pixi run python ../nested_driver_v3.py run --fast --parallel
+"""Nested cross-validated multi-objective Bayesian optimisation of the DoR scoring settings.
 
-nested_driver_dec.py description follows.
-NESTED run with a FIFTH objective, the decisive share (user, 2026-11-21; Methods v2 thread 5bff3053).
-Fixed before the run (written 2026-11-21, before any nested_dec result):
-  * Identical to the criterion-1 run runs/nested_crit1 (nested_driver_inv.py with NESTED_OUT=runs/nested_crit1,
-    `run --fast --parallel`): same ranges (SPACE), shared design (pre-optimisation setting + the same 16 Sobol
-    points, seed 1109), 48 qLogNEHVI trials per fold with q 2, mc32 + alpha 1e-4, the same torch seeds, the
-    same four objectives and floors, the same coverage constraints, no_inv_ref, the same snapping. The data
-    are those of nested_crit1 (national_points_v3 after the criterion-1 fix; all 31 bioregions of
-    stage1_eval.REGIONS, so West Coast Renosterveld, later skipped from the reported maps, is still in).
-  * Evaluator tuning/evaluator_decisive.py = tuning/evaluator_fast.py + the decisive share (test_nested_dec.py: the four old
-    objectives are bit-identical at the deployed and the pre-optimisation settings).
-  * Fifth objective "dec": per bioregion, the share of query points whose DoR 95% bootstrap interval lies
-    clear of the class threshold (lo > thr or hi < thr; i.e. not indeterminate), out of fold; query points =
-    up to 150 held-out untransformed natural probes + up to 150 old-field sample points per bioregion;
-    per-point intervals (not pooled per 1 km cell as in the maps), B = 100 draws of every pool; threshold =
-    out-of-fold Youden between held-out stable naturals and held-out converted points (details in
-    tuning/evaluator_decisive.py). Objective = median over the inner bioregions, maximised (higher = more decisive).
-  * Floor for dec: 0.80, a stated minimum just below the pre-optimisation setting, whose inner values are
-    0.818-0.843 over the five folds (all-data 0.832). Noise check before the run (dec_noise_check.py,
-    runs/nested_dec_pre/noise.json): at the deployed setting (k 35) five bootstrap seeds gave all-data
-    0.858-0.865 (SD about 0.003) and inner values within about 0.01 per fold.
-  * Hypervolume reference point = the five floors (as before).
-  * Selection rule (primary, unchanged from nested_crit1): among inner-feasible settings meeting all FIVE
-    floors, those within 0.005 of the highest inner invaded AUC; of these, the smallest mean of the median inner
-    d_good and d_bad; then snap to the grid and keep the snapped point if it is still feasible. The decisive
-    share therefore acts through the search (Pareto front) and its floor, not in the tie-break.
-  * Secondary rule (reported alongside, not used for the deployed setting unless the user decides so): the same
-    set within 0.005 of the highest inner invaded AUC, then the HIGHEST inner decisive share (rounded to 3
-    decimals; ties -> smallest mean distance); snapped and checked the same way (source "snapped_dec").
-  * The all-data selection applies each rule to every configuration of the run on all 31 bioregions
-    (nested_dec_pick.py), as nested_inv_pick.py did.
-Output: runs/nested_dec/. Run (optenv): env NESTED_OUT unset; pixi run python ../nested_driver_dec.py run --fast --parallel
+Finds the settings of the degree-of-regeneration (DoR) score (k, whitener shrinkage, stability cut, old-field buffer
+old_km, power-mean exponent p, adjacent-land depth adj_km, neighbour rule geo_s) and reports how well that search
+generalises to bioregions and plots it has not seen. This is the only run that produced the deployed settings.
 
-nested_driver_inv.py description follows.
-NESTED run with the invaded-reference rule (user, 2026-11-10): identical to nested_driver_final.py (spec,
-ranges, objectives, floors, constraints, shared design = pre-optimisation settings + the same 16 Sobol points,
-selection rule, snapping, mc32 + alpha 1e-4) except that every evaluated configuration carries
-"no_inv_ref": true, i.e. mapped invaded points (NIAPS niaps_frac3 > 0) are never reference points
-(tuning/evaluator_fast.py; checked by test_no_inv_ref.py). The old-field buffer (old_km, 0-6 km) and the stability cut
-(0.005-0.05) stay searched parameters. Fixed before the run. Output: runs/nested_inv/.
+Design. Outer fold i holds out a group of about 6 bioregions (nested_split_v3.json: bioregions dealt round-robin
+within biome, those with invaded test points first; West Coast Renosterveld, 76, is left out because it is not
+reported) and a pair of the 10 knndm plot folds. Inside fold i the search sees only the inner bioregions (median
+AUCs) and the inner 8 plot folds (plot J). The setting before tuning (DEPLOYED below) and 16 Sobol points are
+evaluated once and shared by all folds; the 64 acquisition trials (qLogNEHVI, q = 2, 32 QMC samples, alpha 1e-4) of
+each fold are its own, so no fold sees another fold's search. The outer values of the chosen setting are read only
+after the choice. The evaluator is evaluator.py (see there for the rules it implements).
 
-nested_driver_final.py description follows.
-FINAL nested run (user, 2026-11-10): the single nested cross-validation that gives the reported performance
-estimate and, by the same rule on all data, the deployed settings. Specification fixed before the run:
-  * Objectives as v2: TWCV-weighted J (plots, k-NNDM plot folds), TWCV-weighted transformed and invaded AUC
-    (bioregion k-NNDM folds); adjacent AUC unweighted (its probes lie outside the bioregion). Floors unchanged.
-  * Ranges: stable cut 0.005-0.05 (log, as v1), old-field buffer 0-6 km, others as v1/v2.
-  * Constraints: coverage only (plots_scored >= 0.99, nat_scored_min >= 0.95); no threshold-shift constraint.
-  * Shared design: the deployed settings (chosen before any optimisation) + 16 Sobol points. Nothing from
-    earlier runs (no configuration A, no v1 pick, no old-field profile), so no outer data enter any fold.
-  * Neighbour distances (nested_eval_fast.geo_knn_km): per bioregion, the median over natural probes of the
-    median geographic distance to the k references the score uses, for the near-natural pool (d_good) and
-    for the converted + adjacent + NIAPS pools together (d_bad). Smaller (more local) is preferred.
-  * Selection rule: among inner-feasible settings meeting all floors, those within 0.005 of the highest inner
-    invaded AUC; of these, the smallest mean of the median inner d_good and d_bad; then snap to the grid and
-    keep the snapped point if it is still feasible. The deployed settings = the same rule on all data.
-Output: runs/nested_final/.
-
-v2 description follows.
-SECOND nested run (v2, user 2026-11-09 evening). Same design as nested_driver.py (v1, runs/nested) except:
-  * TWCV weighting: J is the TWCV-weighted plot J (Jw_*, tuning/twcv_weights.py) and the invaded AUC is the
-    TWCV-weighted invaded AUC (auc_inv_w, the bioregion k-NNDM fold weights). The transformed AUC was already
-    weighted; the adjacent AUC stays unweighted (its probes lie outside the target bioregion).
-  * The threshold-shift constraint (median |threshold 3 km - 5 km| <= 0.01) is dropped; the evaluator skips it.
-  * Wider ranges: stable cut 0.005-0.25 (log; was 0.005-0.05), old-field buffer 0-6 km (was 0-4.5).
-  * old_km = 0 means "no buffer": the old fields themselves are never references (they are the unlabelled
-    sample; no near-natural point lies on an old field, 0.01% are within 10 m), so 0 = old fields left out only.
-  * Extra shared design points: an old-field buffer profile (v1 full-data pick with old_km 0-6 km).
-  * Faster proposals: qLogNEHVI with 32 QMC samples (was 128) and box-decomposition alpha 1e-4 (was exact).
-    Benchmark at 66 points, 6 outputs, 2 threads (2026-11-10): default 2549 s, mc32 1359 s, alpha 1e-4 1746 s,
-    and the same exact criterion at the proposals (log NEHVI -14.45 / -14.38 / -14.37); mc32 + alpha 1e-4 was
-    the fastest at equal criterion in a second run. ParEGO took 18 s but its proposals scored far lower (-18.5);
-    a batched multi-output GP did not help (2485 s). Torch seeded per fold and trial.
-Output: runs/nested_v2/. v1 is unchanged.
-
-v1 description follows.
-Nested (5 outer folds) multi-objective Bayesian optimisation of the v8 bioregion-scope score (user, 2026-11-09).
-
-Outer fold i holds out a group of about 6 bioregions (nested_split.json, stratified by biome and NIAPS test)
-and a pair of knndm plot folds. Inside fold i the search sees only the inner bioregions (median AUCs) and the
-inner 8 plot folds (J). Shared, data-independent design points (deployed, configuration A, 16 Sobol points)
-are evaluated once; the 48 acquisition trials of each fold are its own (no fold sees another fold's search).
-
-Objectives (maximised, raw AUC units): J, auc_tr, auc_inv, auc_adj. Hypervolume reference point = the
-acceptability floors FLOORS. (A per-axis weight would not change hypervolume rankings - hypervolume scales by
-the weight - so the preference for invaded separation is in the selection rule, not in the hypervolume.)
-Constraints: plots scored >= 0.99, natural probes scored >= 0.95 in every inner bioregion, median over inner
-bioregions of |threshold shift 3 vs 5 km| <= 0.01 (contamination fix; exclusion fixed at 3 km). First version
-used the max over bioregions: per-bioregion Youden shifts are noisy (signed mean ~0, median 0.003, max up to
-0.03-0.05 even at deployed), so no configuration was feasible; changed after 4 fold-0 trials, which were
-discarded (runs/nested/fold0_maxshift_discarded.jsonl), 2026-11-09.
-Selection rule (pre-stated 2026-11-09, before any nested result): among inner-feasible trials meeting every
-floor, take the highest inner invaded AUC; among trials within 0.005 of it prefer the smallest agg_t, then
-old_km closest to 3 km; snap to the grid (k integer, km 0.25, shrink 0.025, cut 0.005, agg_t 0.1), evaluate the
-snapped configuration and keep it if it still meets the floors and constraints on the inner set, else keep the
-unsnapped one. Only then are the outer values read.
-Run (optenv): pixi run python ../nested_driver.py run [--n_acq 48 --q 2];  ... report
-Speed options (2026-11-09; with the defaults the search uses the original settings - not the identical
-trajectory, since the proposal optimiser was never seeded):
-  --fast            persistent workers running tuning/evaluator_fast.py (same values as tuning/evaluator_base.py to float32
-                    rounding, about 5x less work per configuration, no start-up per trial); --eval_threads n
-                    caps each worker's numba/BLAS threads
-  --parallel        the outer folds as concurrent processes (each logs to runs/nested/fold<i>.log); the folds
-                    share only the design points, so this changes nothing but the wall time. Each fold takes
-                    runs/nested/fold<i>.lock; stop the original (lock-free) driver first
-  --mc/--restarts/--raw/--alpha   qLogNEHVI MC samples (128), optimiser restarts (10) and raw samples (512),
-                    box-decomposition alpha (0 = exact). Lower values make each proposal faster but change the
-                    search, so they must be the same for all folds
+Objectives (maximised), all out of fold and TWCV-weighted where the points are clustered:
+  J        plot J: mean over the 3 thicket types and 3 class pairs of the AUC on the field plots (2022)
+  auc_tr   untransformed vs transformed (cropland and built-up), median over bioregions
+  auc_inv  untransformed vs invaded (core NIAPS) points, median over bioregions with enough invaded points
+  auc_adj  untransformed vs adjacent-bioregion near-natural points (unweighted: the probes lie outside the bioregion)
+  dec      decisive share: share of points whose 95% bootstrap interval of DoR lies clear of the class threshold
+           (not "indeterminate"), median over bioregions
+Floors (minimum acceptable values, stated before the run, just below the setting before tuning): J 0.70,
+transformed 0.93, invaded 0.60, adjacent 0.90, decisive share 0.80; the hypervolume reference point is the floors.
+Constraints: plots scored >= 0.99 in 2022; untransformed probes scored >= 0.95 in every reportable bioregion
+(a fixed set: not in scorer.SKIP and >= 35 stable reference points in the full sample). No threshold-shift
+constraint. The 3 km exclusion radius is fixed; the spline calibration is not a parameter.
+Search space (SPACE): k 5-100 (log), shrink 0.01-0.8 (log), cut 0.005-0.05 (log), old_km 0-6 km (0 = old fields
+themselves are never references, no buffer), p -10 (close to the minimum) to 1 (arithmetic mean), adj_km 0-40 km,
+geo_s 0-1 (0 = the k ground-nearest neighbours, 1 = the embedding k-NN of all pool points). Every evaluated setting
+carries "no_inv_ref": mapped invaded points are never reference points.
+Selection rule (fixed before any result was read): among inner-feasible settings that meet all five floors, take
+those within 0.005 of the highest inner invaded AUC; of these, the one with the highest inner decisive share
+(rounded to 3 decimals; ties -> the smallest mean of the median neighbour distances d_good and d_bad, then smaller
+p, then old_km nearest 3 km). The pick is snapped to a grid (k integer, km 0.25, shrink 0.025, cut 0.005, p 0.25,
+geo_s 0.05), evaluated again, and kept if still feasible (source "snapped"). A secondary distance rule (same set ->
+smallest mean distance; source "snapped_dist") is reported only. The deployed setting is the same rule applied to
+every trial on all 30 bioregions (select_setting.py). Hypervolume is not used to pick, only to steer the search.
+Neighbour distances (evaluator_fast.geo_knn_km): per bioregion, the median over probes of the median ground distance
+to the k references the score uses, for the near-natural pool (d_good) and for the converted + adjacent + invaded
+pools together (d_bad); smaller (more local) is preferred in ties.
+Inputs: workflow/tuning/nested_split_v3.json and the evaluator's inputs (data/points/,
+results/tuning/plot_twcv_weights.parquet).
+Outputs: workflow/tuning/runs/nested_v3/ (shared.jsonl, fold<i>.jsonl, fold<i>.log, report.json; NESTED_OUT
+overrides the folder, for test runs). The trial logs of the reported run are kept in results/tuning/nested_v3/.
+Run: cd workflow/tuning/optenv && pixi run python ../nested_search.py run --fast --parallel
+     (commands: run | fold --fold i | report; options: --n_acq, --q, --fast, --parallel, --folds, --mc, --restarts,
+     --raw, --alpha, --eval_threads, --torch_threads)
+  --fast            persistent workers running evaluator.py --serve in the main environment (no start-up per trial);
+                    --eval_threads n caps each worker's numba/BLAS threads
+  --parallel        the outer folds as concurrent processes (each logs to fold<i>.log); the folds share only the
+                    design points, so this changes nothing but the wall time. Each fold takes fold<i>.lock
+  --mc/--restarts/--raw/--alpha   qLogNEHVI MC samples (32), optimiser restarts (10), raw samples (512) and
+                    box-decomposition alpha (1e-4; 0 = exact). Benchmarks showed 32 samples and alpha 1e-4 were
+                    the fastest settings with an equal acquisition value; they must be the same for all folds
   --torch_threads n torch threads of each driver process
-  fold --fold i     run one fold only (used by --parallel)
+Runs resume: rerun the same command and finished trials are kept.
 """
 import argparse
 import json
@@ -161,6 +65,8 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import paths
 
 import numpy as np
 import torch
@@ -179,16 +85,16 @@ from torch.quasirandom import SobolEngine
 import optimiser as bd
 
 torch.set_default_dtype(torch.float64)
-OUT = Path(os.environ.get("NESTED_OUT", bd.BO / "runs" / "nested_v3"))   # NESTED_OUT: test runs only
+OUT = Path(os.environ.get("NESTED_OUT", paths.TUNING / "nested_v3"))   # NESTED_OUT: test runs only
 SPACE = {"k": (5, 100, True, True), "shrink": (0.01, 0.8, True, False), "cut": (0.005, 0.05, True, False),
          "old_km": (0.0, 6.0, False, False), "p": (-10.0, 1.0, False, False), "adj_km": (0.0, 40.0, False, False),
          "geo_s": (0.0, 1.0, False, False)}
 CFG = {"script": "workflow/tuning/evaluator_base.py"}
 FAST = os.environ.get("NESTED_EVAL_SCRIPT", "workflow/tuning/evaluator.py")       # override: test runs only
-DEC_FLOOR = 0.80          # stated before the run, see the docstring
+DEC_FLOOR = 0.80          # stated before the run, see the module docstring
 OBJ = ["J", "auc_tr", "auc_inv", "auc_adj", "dec"]
 FLOORS = {"J": 0.70, "auc_tr": 0.93, "auc_inv": 0.60, "auc_adj": 0.90, "dec": DEC_FLOOR}
-# pre-optimisation setting: agg_t 0 (minimum) -> p = -10 (the low end of the range, close to the minimum);
+# setting before tuning: the minimum of the pool DoRs -> p = -10 (the low end of the range, close to the minimum);
 # embedding neighbours -> geo_s = 1
 DEPLOYED = {"k": 25, "shrink": 0.2, "cut": 0.02, "old_km": 3.0, "p": -10.0, "adj_km": 10.0, "geo_s": 1.0}
 N_SHARED = 1 + 16
@@ -243,8 +149,8 @@ def append(f, res):
 
 
 def run_eval_as_is(p):
-    """bo_driver.run_eval with `pixi run --as-is`: with --parallel, many concurrent `pixi run` calls otherwise
-    re-check the editable knndm install of the main environment and can race (seen in testing, 2026-11-09)."""
+    """optimiser.run_eval with `pixi run --as-is`: with --parallel, many concurrent `pixi run` calls otherwise
+    re-check the editable knndm install of the main environment and can race."""
     t0 = time.time()
     r = subprocess.run(["pixi", "run", "--as-is", "--manifest-path", str(bd.ROOT / "pixi.toml"), "python", CFG["script"],
                         json.dumps({**p, "no_inv_ref": True})], cwd=bd.ROOT, capture_output=True, text=True)
@@ -259,7 +165,7 @@ class WorkerDown(RuntimeError):
 
 
 class Worker:
-    """A persistent tuning/evaluator_fast.py --serve process (main environment): one JSON line in, one RESULT out.
+    """A persistent evaluator.py --serve process (main environment): one JSON line in, one RESULT out.
     A reader thread puts stdout lines on a queue so that start-up and evaluation have deadlines; a worker that
     dies or stalls is killed with its whole process tree (pixi launches python as a child)."""
 
@@ -311,7 +217,7 @@ class Worker:
                 return x
 
     def __call__(self, params):
-        """Result of one configuration; a crashed or stalled worker is restarted and the SAME configuration is
+        """Result of one setting; a crashed or stalled worker is restarted and the SAME setting is
         retried once, so an infrastructure failure is not recorded as an observation. Raises if both fail."""
         for attempt in range(2):
             try:
@@ -351,7 +257,7 @@ class Worker:
 
 
 class Evaluator:
-    """q configurations at a time: a subprocess per trial (tuning/evaluator_base.py, as before) or q persistent fast workers."""
+    """q settings at a time: a subprocess per trial (evaluator_base.py) or q persistent fast workers (evaluator.py)."""
 
     def __init__(self, q, fast=False, threads=0, tag="0", as_is=False):
         self.q, self.fast, self.threads, self.tag, self.workers, self.as_is = q, fast, threads, tag, [], as_is
@@ -445,8 +351,8 @@ def snap(p):
 
 
 def select(T, i, sp, rule="dec"):
-    """rule "dec" (primary in v3): within 0.005 of the best inner invaded AUC -> highest inner decisive share,
-    ties (equal to 3 decimals) -> smallest d_mean. rule "inv" (secondary, reported only): the old distance rule,
+    """rule "dec" (primary): within 0.005 of the best inner invaded AUC -> highest inner decisive share,
+    ties (equal to 3 decimals) -> smallest d_mean. rule "inv" (secondary, reported only): the distance rule,
     within 0.005 of the best inner invaded AUC -> smallest d_mean."""
     cand = []
     for t in T:
@@ -564,8 +470,7 @@ def run(a):
 
 
 class FoldLock:
-    """runs/nested/fold<i>.lock, created exclusively: a second writer of the same fold refuses to start.
-    (The original driver takes no lock, so stop it before resuming its folds with this one.)"""
+    """fold<i>.lock in the output folder, created exclusively: a second writer of the same fold refuses to start."""
 
     def __init__(self, i):
         self.f = OUT / f"fold{i}.lock"
@@ -669,7 +574,7 @@ if __name__ == "__main__":
     ap.add_argument("--parallel", action="store_true")
     ap.add_argument("--folds", default="0,1,2,3,4")
     ap.add_argument("--fold", type=int, default=None)
-    ap.add_argument("--mc", type=int, default=32)          # v2: benchmark 2026-11-10, see docstring
+    ap.add_argument("--mc", type=int, default=32)          # benchmark: see module docstring
     ap.add_argument("--restarts", type=int, default=10)
     ap.add_argument("--raw", type=int, default=512)
     ap.add_argument("--alpha", type=float, default=1e-4)

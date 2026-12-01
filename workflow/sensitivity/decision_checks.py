@@ -1,22 +1,28 @@
-"""Decision checks in more bioregions (user, 2026-11-07: analyses that make existing choices defensible, no new
-method). Deployed models (scorer.build, 2022), national sample, four bioregions from four biomes plus bioregion 20
-(where 66_ / 68_ were run on the thicket plots):
+"""Decision checks in more bioregions: do the 3 km exclusion and embedding-based reference neighbours hold up elsewhere?
+
+Deployed models (scorer.build, 2022), national sample, four bioregions from four biomes plus bioregion 20 (the
+thicket, where the plot-based checks of sensitivity/thicket_plot_checks.py were run):
   10 Dry Highveld Grassland, 6 Central Bushveld (Savanna), 70 Southwest Fynbos, 64 Upper Karoo (Nama-Karoo), 20.
 
 A. 3 km exclusion: correlogram of the deployed DoR (3 km exclusion, all three contrast pools) among stable
    reference points and among old-field sample points: Moran-type correlation of standardised DoR per distance bin
    (pair sampling and bins as sensitivity/spatial_autocorrelation.py).
-B. Embedding vs geographic reference neighbours (68_geo_nearest.py beyond thicket, where no condition labels exist):
+B. Embedding vs geographic reference neighbours (outside the thicket, where no condition labels exist):
    converted-land DoR m_conv / (m_ref + m_conv) with
-     emb   : the 25 embedding-nearest references of the whole bioregion beyond 3 km (deployed choice)
-     geo   : the 25 ground-nearest references beyond 3 km (no embedding selection)
-   (the same rule for the reference and the converted pool). For each arm: AUC stable references vs cropland
-   (self-scored, 3 km exclusion), Youden threshold, and the share of old-field sample points above it. Zander's
-   circularity concern predicts that embedding neighbours make old fields look better than geographic ones.
-   2026-11-21: k = scorer.K (35) for every arm (the geo arms used shared.K = 25 before), and each arm is scored both
-   as the converted-land sub-score ("conv") and as the deployed DoR ("full": mean of the available sub-scores,
-   the same neighbour rule applied to the reference and every contrast pool). Setter shares: sensitivity/lowest_contrast_pool.py.
-Output: results/decision_checks.json. Run: pixi run python workflow/sensitivity/decision_checks.py
+     emb   : the k embedding-nearest references of the whole bioregion beyond 3 km (deployed choice)
+     geo   : the k ground-nearest references beyond 3 km (no embedding selection)
+     geo500_emb35 : the 35 embedding-nearest among the 500 ground-nearest references beyond 3 km
+   (the same rule for the reference and the converted pool; k = scorer.K for every arm). Each arm is scored both as
+   the converted-land sub-score ("conv") and as the deployed DoR ("full": the deployed combination of the available
+   sub-scores, with the same neighbour rule applied to the reference and every contrast pool). For each arm: AUC
+   stable references vs cropland (self-scored, 3 km exclusion), Youden threshold, and the share of old-field sample
+   points above it. The circularity concern predicts that embedding neighbours make old fields look better than
+   geographic ones. Setter shares: sensitivity/lowest_contrast_pool.py.
+
+Inputs: data/points/national_points_v3.parquet, data/points/niaps_national_v3.parquet,
+        results/oldfield_scores/ (via numbers/headline_numbers.py)
+Outputs: results/decision_checks.json
+Run: pixi run python workflow/sensitivity/decision_checks.py
 """
 import json
 
@@ -102,7 +108,7 @@ def main():
                 mg = f(q, G)
                 subs = {t: f(q, m.pools[t]) for t in CT}
                 sc["conv"][name] = subs["conv"] / (mg + subs["conv"] + shared.EPS)
-                sc["full"][name] = scorer.combine({t: v / (mg + v + shared.EPS) for t, v in subs.items()})  # 2026-11-23: deployed combination (was the mean)
+                sc["full"][name] = scorer.combine({t: v / (mg + v + shared.EPS) for t, v in subs.items()})
             for kind, s_ in sc.items():
                 y = np.r_[np.ones(len(s_["ref"]), bool), np.zeros(len(s_["crop"]), bool)]
                 thr = hs.youden(np.r_[s_["ref"], s_["crop"]], y)

@@ -1,33 +1,30 @@
-"""National point table for the 2022 DoR run, built only from data the original
-(GPP/SVH + embedding) method already extracted.
+"""Builds the national point table (with roles) for the 2022 degree-of-regeneration (DoR) run.
 
-Why points, and why only 2022: the original method sampled AlphaEarth at
-points, for 2022 only. No 2017-2025 annual stack exists nationally, so the
-trajectory step cannot run from existing data; this run is the condition
-(DoR) step only, at point grain.
-
-Sources (all carry their own 2022 embedding in the same row -- no join on
-pixel_id, which is not a unique key in the recovering_eco* files):
-  * code/data/ref_samples_eco*.parquet   (~1.52 M points: natural flag, SANLC 2022 class, bioregion)
-  * code/data/extracted_natural_labels.parquet (~330 k national FSCS points: natural flag;
-    fills ecoregion 81, the Highveld, which ref_samples barely covers)
-
-Every point is then sampled on the rasters the SA pilot used, so roles are
-defined the same way nationally:
-  * data/sec_nat_1990rc.tif  == 10  -> abandoned (secondary natural since 1990)
-  * data/bioregions_30m.tif         -> bioregion_id (the pilot's "forest type")
-  * NLC 2022 7-class                -> sanlc (FSCS points only; ref_samples carry it)
+The table is built only from points whose 2022 embedding was already extracted. The condition (DoR) step works at
+point grain for 2022 only; the trend step uses the separate 2017-2025 extraction. Two sources each carry their own
+2022 embedding in the same row, so there is no join on pixel_id (which is not a unique key in the recovering_eco*
+files):
+  * ref_samples_eco*.parquet (about 1.52 M points: natural flag, SANLC 2022 class, bioregion)
+  * extracted_natural_labels.parquet (about 330 k national FSCS points: natural flag; fills ecoregion 81, the
+    Highveld, which ref_samples barely covers)
+Every point is then sampled on the same rasters, so roles are defined in the same way nationally:
+  * sec_nat_1990rc.tif == 10  -> old field (secondary natural since 1990)
+  * bioregions_30m.tif        -> bioregion_id
+  * SANLC 2022 7-class        -> sanlc (FSCS points only; ref_samples carry it)
+Locations shared by the two sources keep the ref_samples copy. Points outside every bioregion are dropped.
 
 Roles:
-  unlabelled = abandoned (the probes being assessed)
-  good       = natural == 1 and SANLC 1 (natural) and not abandoned
-  bad        = natural == 0 and SANLC 4 (built-up) or 5 (cropland) and not abandoned
+  unlabelled = old field (the probes being assessed)
+  good       = natural == 1 and SANLC 1 (natural) and not an old field
+  bad        = natural == 0 and SANLC 4 (built-up) or 5 (cropland) and not an old field
                (the converted-land end-member; SANLC 5 points are also the cultivated test set)
   other      = everything else (scored for nothing)
 
-Output: national/data/points.parquet
-Run:    python workflow/inputs/sample_points.py --nlc <path to nlc2022_7class.tif>
-        [--data-in <code/data>] [--rasters <postdoc2/data>]
+Inputs:  data/external/ref_samples_eco*.parquet, data/external/extracted_natural_labels.parquet,
+         data/external/sec_nat_1990rc.tif, data/external/bioregions_30m.tif, the SANLC 2022 7-class raster (--nlc)
+Outputs: data/extracted/points.parquet
+Run:     pixi run python workflow/inputs/sample_points.py --nlc <path to nlc2022_7class.tif>
+         [--data-in <folder with the parquet inputs>] [--rasters <folder with the rasters>]
 """
 from __future__ import annotations
 

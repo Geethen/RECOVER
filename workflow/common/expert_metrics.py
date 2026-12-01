@@ -1,7 +1,13 @@
-"""Ranking of the thicket expert classes: class-pair AUCs per thicket type and a paired cell bootstrap.
+"""Ranking metrics for the expert-labelled thicket points: class-pair AUCs per thicket type and a paired cell bootstrap.
 
-J = mean of the three class-pair AUCs (intact/severe, intact/moderate, moderate/severe), averaged over the
-three thicket types. Used by `evaluation/expert_points.py`.
+J is the mean of the three class-pair AUCs (intact/severe, intact/moderate, moderate/severe), averaged over the
+three thicket types (arid, mesic, valley). An AUC of 1 means every point of the first class scores as more
+degraded than every point of the second. The bootstrap resamples 5 km cells, not points, so that
+spatially clustered points do not make the confidence interval too narrow.
+
+Inputs: score vectors and expert labels passed in by the caller (no files are read here).
+Outputs: none (functions return AUCs, J and bootstrap intervals).
+Imported by workflow/evaluation/expert_points.py.
 """
 from __future__ import annotations
 

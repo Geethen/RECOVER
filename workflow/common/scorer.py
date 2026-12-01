@@ -1,50 +1,39 @@
-"""The v8 condition score as a reusable scorer: one model per (bioregion, year).
+"""The deployed condition score: one model per (bioregion, year) giving the degree of regeneration (DoR) of a pixel.
 
-DEPLOYED SETTINGS SINCE 2026-11-12 (user, CONFIG "nested_inv"): invaded points (niaps_frac3 > 0) are never
-references (`ref_rule`); nested BO with that rule (v8/bo/nested_driver_inv.py, runs/nested_inv), full-data pick
-(k 5, shrink 0.525, cut 0.05, old-field buffer 3 km, mean, adjacent >= 8.25 km) with k then raised to 35: the
-narrowest DoR intervals among settings with invaded AUC >= .75 and transformed AUC >= .91 on all data
-(v8/bo/top_defensibility.py). Local k = 35 too (user, 2026-11-12: hybrid run with the bioregion settings); the
-bioregion scope is the reported (default) scope, the hybrid a sensitivity analysis (REPORT_SCOPE). The nested_final settings (below) are DOR_CONFIG=nested_final;
-their outputs are in results/archive_nested_final_config.
-
-SETTINGS 2026-11-10 .. 11-12 (user): the nested-CV Bayesian-optimisation pick (v8/bo/nested_driver_final.py;
-the pre-stated rule applied to all data, v8/bo/nested_final_pick.py -> v8/bo/runs/nested_final/final_pick.json):
-k = 17 (bioregion score), shrink 0.075, stability cut 0.05, old-field buffer 4 km, terms combined by the
-arithmetic MEAN (agg_t = 1), adjacent-bioregion naturals >= 1.25 km from a boundary (cap 2,000). The local
-(ring) score keeps k_local = 25 (stage-2 optimisation, 2026-11-08). `CONFIG` / DOR_CONFIG=oct24 restores the
-settings deployed 2026-10-24 .. 2026-11-10 (k 25, shrink 0.2, cut 0.02, old-field 3 km, min, adjacent 10 km);
-the description below is of those settings, the structure is unchanged.
-
-FINAL DEPLOYED VERSION (user, 2026-10-17; aggregation changed from mean to min on 2026-10-19, `AGG`):
-`score_final` + `calibrate_final`. The raw score is the full v8 DoR -- the minimum (`combine`) of three end-member DoRs against the same stable-natural good pool: converted land
-(cropland + built-up), adjacent-bioregion naturals >= 10 km from a boundary, and core NIAPS points (where a
-bioregion has >= 25). It is mapped to 0..1 with ClassicHCAS's calibration: a monotone spline (R splinefun
-"monoH.FC", common/spline.py) through ONE national set of knots per year, x = (0.1st pct, median of highly
-modified = cropland + built-up, median of the stable naturals, 99.9th pct) of the national sample's raw v8
-scores in the reported bioregions, y = (0, 0.101, 0.944, 1), clipped to [0, 1]. Knots in
-results/point_scores_calibration_<year>.json (`fit_final_calibration`). The spline keeps the raw national
-ranking and spreads the squeezed raw scale over 0..1.
-(`build(..., final=True)` / converted-land-only pools are kept as an option; they are not the final score.)
-
-Same definition as `evaluation/crossval_bioregions.py` / DOR_SUMMARY.md section 1, without folds (deployment
-uses every reference):
-  whitener   shrunk (0.2) whitening fitted on the bioregion's natural + abandoned points of that year
-  good pool  naturals with `iav` <= 2nd percentile of the bioregion's cropland `iav`, and more than 3 km from
-             every old-field pixel (2026-10-24, `far_from_old`; inputs/oldfield_distance.py); >= 100 needed
-  bad end    min (AGG; mean before 2026-10-19) of DoRs against (1) converted land (cropland + built-up), (2) adjacent-bioregion naturals
-             >= 10 km from a boundary (cap 2,000; `select_other` "D10_adj"), (3) core NIAPS points of
-             the bioregion (`niaps_frac3 == 1`) only if there are >= 25
-  score      m = mean cosine distance to the k = 25 nearest references, DoR = m_bad / (m_good + m_bad);
-             every reference within 3 km of a probe is excluded from every pool
-Embeddings of the scoring year are used for probes AND references (contemporaneous pools); `iav` is
-the 2017-2025 stability, the same in every year. The adjacent-pool cap draws from
-`default_rng([SEED, bioregion])`, so a bioregion's model does not depend on which others were built.
-
+Setting in force (CONFIG "v3_k25" in CONFIGS): k = 25, shrink 0.625, stability cut 0.05, old-field buffer 2 km,
+adjacent-bioregion distance 28.5 km, power mean p = -10, every pool at least 35 points.
+  whitener    shrunk whitening fitted on the bioregion's near-natural and old-field points of that year; probes
+              and references are compared by cosine distance in the whitened space
+  good pool   the reference (near-natural, untransformed) points: stable, i.e. with `iav` (the 2017-2025
+              stability of the embeddings) at or below the `cut` quantile of the bioregion's cropland `iav`,
+              more than old_km from every old-field pixel, and never invaded (a point with niaps_frac3 > 0
+              is not a reference)
+  contrast    three pools: (conv) converted land, i.e. the cropland and built-up points of the bioregion;
+  pools       (adj) near-natural points of the adjacent bioregions that lie at least adj_km from their own
+              boundary (cap 2,000); (niaps) the core invaded points of the bioregion (niaps_frac3 = 1),
+              used only where the bioregion has enough of them
+  score       m = mean cosine distance to the k nearest references of a pool, with every reference within 3 km
+              of the probe excluded; DoR per contrast pool = m_contrast / (m_good + m_contrast), so a low
+              value is reference-like and a high value is contrast-like; the pool DoRs are combined by a
+              power mean (p = -10, close to the minimum; `combine`)
+  index       `fit_final_calibration` / `calibrate_final` rescale the raw DoR to a 0-1 condition index with
+              one national monotone spline per year (common/spline.py). Knots: 0.1st percentile, median of
+              converted land, median of the stable reference points, 99.9th percentile of the national
+              sample's raw scores in the reported bioregions; y = (0, 0.101, 0.944, 1).
+The adjacent pool is drawn with `default_rng([SEED, bioregion])`, so a bioregion's model does not depend on
+which others were built. Bioregions in SKIP have too few cropland or old-field points to be reported.
+The other entries of CONFIGS are earlier settings, kept for the sensitivity analyses; select one with the
+environment variable DOR_CONFIG. DOR_AGG, DOR_REPORT_SCOPE, DOR_INV_REF, DOR_NO_OLDRULE and DOR_GRID_FULL switch
+single rules for sensitivity runs.
 Speed: probes are scored in chunks with one BLAS product per pool, the 3 km exclusions come from one
-`sparse_distance_matrix` call per chunk and pool, and the k-nearest mean is the numba kernel of the
-SA pipeline (`condition._kernels.topk_mean_rows`, float64 accumulation, so it agrees with
-`12_other_cores.mk` to ~1e-7, not bit for bit; `check()` below measures it).
+`sparse_distance_matrix` call per chunk and pool, and the k-nearest mean is the numba kernel of the `condition`
+package (`condition._kernels.topk_mean_rows`; it agrees with `pools.mk` to about 1e-7, see `check`).
+
+Inputs: data/points/national_points_v3.parquet, emb_<year>.parquet, niaps_national_v3.parquet,
+  old_field_dist_v3.parquet; data/external/bioregions_30m.tif (via pools.py);
+  results/point_scores_calibration_<year>.json (for calibrate_final).
+Outputs: results/point_scores_calibration_<year>.json (fit_final_calibration only).
+Imported by workflow/scoring/score_points.py, score_oldfields.py and the evaluation, sensitivity and figure scripts.
 """
 from __future__ import annotations
 
@@ -65,50 +54,49 @@ from condition import _kernels                    # noqa: E402
 from condition.whiten import fit_whitener, unit_rows   # noqa: E402
 
 CONFIGS = {
-    # 2026-11-22 (user): nested_v3 setting ranked 4th on invaded AUC + decisive share (bo/runs/nested_v3, snapped):
-    # power mean p = -10 of the sub-scores (close to the minimum), embedding neighbours, pools >= 35 points.
+    # deployed setting: the nested-search setting ranked 4th on invaded AUC + decisive share (results/tuning/nested_v3,
+    # snapped to round values): power mean p = -10 of the sub-scores (close to the minimum), pools >= 35 points.
     "v3_k25": dict(k=25, k_local=25, shrink=0.625, cut=0.05, old_km=2.0, agg="pmean-10", adj_km=28.5,
                    no_inv_ref=True, min_pool=35),
     "nested_inv": dict(k=35, k_local=35, shrink=0.525, cut=0.05, old_km=3.0, agg="mean", adj_km=8.25, no_inv_ref=True),
     "nested_final": dict(k=17, k_local=25, shrink=0.075, cut=0.05, old_km=4.0, agg="mean", adj_km=1.25),
     "oct24": dict(k=25, k_local=25, shrink=0.2, cut=0.02, old_km=3.0, agg="min", adj_km=10.0),
 }
-CONFIG = os.environ.get("DOR_CONFIG", "v3_k25")   # nested_inv until 2026-11-22
+CONFIG = os.environ.get("DOR_CONFIG", "v3_k25")
 _C = CONFIGS[CONFIG]
 NO_INV_REF = bool(_C.get("no_inv_ref", False)) and os.environ.get("DOR_INV_REF") != "1"   # invaded points never refs;
-# DOR_INV_REF=1: sensitivity run with invaded points allowed as references (41_ tag invref_)
-REPORT_SCOPE = os.environ.get("DOR_REPORT_SCOPE", "bio")   # reported class scope since 2026-11-12 (user): bio; hyb = sensitivity
-# MIN_STABLE: 100 until 2026-10-24, then 25 (user: score bioregions with few references far from old fields)
+# DOR_INV_REF=1: sensitivity run with invaded points allowed as references (output tag invref_)
+REPORT_SCOPE = os.environ.get("DOR_REPORT_SCOPE", "bio")   # class scope reported in the article: bio; hyb = sensitivity
+# MIN_STABLE: bioregions with few references far from old fields are still scored (minimum 25 points)
 K, EXCL, CUT, MIN_STABLE, MIN_NIAPS, MIN_WHITEN = int(_C["k"]), shared.EXCL_M, float(_C["cut"]), 25, 25, 500
-# 2026-11-12: a pool must hold at least k points (k = 35 > 25), else every pixel's k-NN mean is NaN; with
-# MIN_NIAPS 25, bioregions 31 and 67 (28 core invaded points) lost every DoR. The invaded pool, like the adjacent
-# pool, is now used only when it holds >= max(25, K) points; the reference pool likewise needs >= max(25, K).
+# A pool must hold at least k points, else every pixel's k-NN mean is NaN. The invaded pool, like the adjacent
+# pool, is used only when it holds >= max(25, K) points; the reference pool likewise needs >= max(25, K).
 MIN_STABLE, MIN_NIAPS = max(MIN_STABLE, K), max(MIN_NIAPS, K)
-# v3_k25: every pool needs >= 35 points (min_pool; the nested_v3 rule), also at k 25.
+# v3_k25: every pool needs >= 35 points (min_pool), also at k 25.
 MIN_STABLE, MIN_NIAPS = max(MIN_STABLE, int(_C.get("min_pool", 0))), max(MIN_NIAPS, int(_C.get("min_pool", 0)))
 MIN_ADJ = max(K, int(_C.get("min_pool", 0)))
 K_LOCAL, SHRINK, OLD_M, ADJ_KM, ADJ_CAP = int(_C["k_local"]), float(_C["shrink"]), 1000.0 * _C["old_km"], float(_C["adj_km"]), 2000
 CHUNK = 2048
-# How the per-term DoRs are combined: min 2026-10-19 .. 2026-11-10 (55_aggregation_cv.py), mean before and
-# since (nested BO, agg_t = 1). DOR_AGG overrides it for comparison runs.
+# How the per-term DoRs are combined (power mean, mean or min, set per CONFIG).
+# DOR_AGG overrides it for comparison runs.
 AGG = os.environ.get("DOR_AGG", _C["agg"])
 NO_OLDRULE = os.environ.get("DOR_NO_OLDRULE") == "1"   # reference pool without the 3 km old-field rule
-# DOR_GRID_FULL=1 (user, 2026-11-15): the 240 m grid points (pid ras_*, inputs/sample_round_raster_candidates.py) took their role from
+# DOR_GRID_FULL=1: the 240 m grid points (pid ras_*, inputs/sample_round_raster_candidates.py) took their role from
 # SANLC alone; this sensitivity run drops grid "good" points that fail the natural-land criteria 1-3 (SBTN or natural
 # forest >= 0.52, gHM <= 0.1, BII >= 0.7; workflow/inputs/natural_criteria_grid.py) and grid "bad" points that pass them,
-# as for the other points (inputs/sample_points.py roles). 41_ tag gridfull_.
+# as for the other points (inputs/sample_points.py roles). Output tag gridfull_.
 GRID_FULL = os.environ.get("DOR_GRID_FULL") == "1"
 TERMS = ("conv", "adj", "niaps")
 
-# Bioregions left out of reported results for now (evaluation/crossval_bioregions.py SKIP; DOR_SUMMARY.md s.3).
+# Bioregions left out of the reported results (same reasons as evaluation/crossval_bioregions.py SKIP).
 SKIP = {
     **{b: "gate: too few cropland and/or abandoned points" for b in (5, 17, 18, 32, 33, 38, 65)},
-    # 30 and 76 were here ("too few stable naturals") until 2026-11-22: with the 2 km old-field rule of v3_k25 they keep
-    # 84 and 48 stable naturals (>= 35) and are reported again (user). DOR_CONFIG=nested_inv restores the old list.
+    # Bioregions 30 and 76 have too few stable references under the earlier settings (old-field buffer 3 km or more);
+    # with the 2 km buffer of v3_k25 they keep 84 and 48 (>= 35) and are reported.
     **({30: "too few stable naturals (< 25): no bioregion score", 76: "too few stable naturals (< 25): no bioregion score"}
        if CONFIG != "v3_k25" else {}),
-}   # "expected stable naturals < 500" (28, 29, 74) dropped as a reporting rule (user, 2026-10-24)
-# Reported with a caveat since 2026-11-06 (user): scored, but the evaluation is unreliable or impossible.
+}
+# Reported with a caveat: scored, but the evaluation is unreliable or impossible.
 CAVEAT = {
     **{b: "gate: too few abandoned points for the evaluation" for b in (82, 88)},
     **{b: "TWCV effective sample size < 0.3" for b in (11, 86)},
@@ -131,7 +119,7 @@ class Model:
 
 
 def national(year: int) -> pd.DataFrame:
-    """v3 national points with the given year's embedding, NIAPS flags and boundary depth."""
+    """National sample points (v3) with the given year's embedding, NIAPS flags, old-field distance, boundary depth."""
     N = pd.read_parquet(paths.POINTS / "national_points_v3.parquet",
                         columns=["pid", "role", "bioregion_id", "x", "y", "cultivated_test", "iav"])
     E = pd.read_parquet(paths.POINTS / f"emb_{year}.parquet")
@@ -159,13 +147,13 @@ def with_old_dist(N: pd.DataFrame, src: str = "old_field_dist_v3.parquet") -> pd
     D = pd.read_parquet(paths.POINTS / src)
     N = N.merge(D, on="pid", how="left")
     if N["d_old_m"].isna().any():
-        raise ValueError(f"{int(N['d_old_m'].isna().sum())} points without an old-field distance: rerun 58_")
+        raise ValueError(f"{int(N['d_old_m'].isna().sum())} points without an old-field distance: rerun workflow/inputs/oldfield_distance.py")
     return N
 
 
 def far_from_old(d_old_m) -> np.ndarray:
-    """Reference-pool rule (user, 2026-10-24): an untransformed point more than EXCL from every old field.
-    DOR_NO_OLDRULE=1 switches the rule off (sensitivity run for Discussion 4.2, 2026-10-25)."""
+    """Reference-pool rule: an untransformed point more than old_km (OLD_M) from every old-field pixel.
+    DOR_NO_OLDRULE=1 switches the rule off (sensitivity run)."""
     if NO_OLDRULE:
         return np.ones(np.shape(d_old_m), bool)
     return np.asarray(d_old_m, float) > OLD_M if OLD_M > 0 else np.ones(np.shape(d_old_m), bool)
@@ -185,7 +173,7 @@ def invaded(pid) -> np.ndarray:
 
 def ref_rule(d) -> np.ndarray:
     """Reference rule beyond the stability cut: far from old fields (`far_from_old`) and, under configs with
-    no_inv_ref (nested_inv, 2026-11-12), not invaded. `d` needs d_old_m and pid."""
+    no_inv_ref (the deployed one), not invaded. `d` needs d_old_m and pid."""
     ok = far_from_old(d["d_old_m"])
     if NO_INV_REF:
         ok = ok & ~invaded(d["pid"])
@@ -225,7 +213,7 @@ def build(N: pd.DataFrame, b: int, year: int, oth_u: np.ndarray | None = None, f
     if CONFIG == "oct24":
         sel, _ = oc.select_other(b, Z[good], oth, Zo, N.attrs["adj"], np.random.default_rng([shared.SEED, b]))
         ia = sel["D10_adj"]
-    else:   # adjacent-bioregion naturals >= ADJ_KM from their boundary, as v8/bo/stage1_eval.adj_select
+    else:   # adjacent-bioregion near-natural points >= ADJ_KM from their boundary (tuning/stage1_bioregion)
         bid = oth["bioregion_id"].to_numpy().astype(int)
         ia = np.flatnonzero(np.isin(bid, list(N.attrs["adj"].get(int(b), set())))
                             & (oth["core_km"].to_numpy() >= ADJ_KM))
@@ -272,15 +260,16 @@ def ratios(mG, mB):
 
 
 def combine(R, how=None, terms=TERMS):
-    """Combine the per-term DoRs `R` (dict, from `ratios`) over `terms`. mean = arithmetic mean (the score up to
-    2026-10-18), min = worst end-member (fuzzy AND), harm = harmonic mean. NaN in any term gives NaN."""
+    """Combine the per-term DoRs `R` (dict, from `ratios`) over `terms`. mean = arithmetic mean, min = worst
+    contrast pool (fuzzy AND), pmean<p> = power mean with exponent p,
+    harm = harmonic mean. NaN in any term gives NaN."""
     T = [R[t] for t in terms if t in R]
     how = how or AGG
     if how == "mean":
         return np.mean(T, axis=0)
     if how == "min":
         return np.min(T, axis=0)
-    if how.startswith("pmean"):   # power mean, exponent after "pmean" (bo/nested_eval_v3.combine_p)
+    if how.startswith("pmean"):   # power mean, exponent after "pmean" (as tuning/evaluator.combine_p)
         p = float(how[5:])
         X = np.maximum(np.stack(T).astype(np.float64), 1e-9)
         return (np.exp(np.mean(np.log(X), axis=0)) if abs(p) < 1e-9 else np.mean(X ** p, axis=0) ** (1.0 / p))
@@ -301,7 +290,7 @@ def score(m: Model, X, xy, whitened=False, parts=False, how=None):
 
 
 def score_final(m: Model, X, xy, whitened=False):
-    """Raw final v8 score = the full three-term DoR (`score`), float32."""
+    """Raw DoR = the full three-pool score (`score`), float32."""
     return score(m, X, xy, whitened=whitened)
 
 
@@ -315,8 +304,8 @@ def score_conv(m: Model, X, xy, whitened=False):
 
 
 def fit_final_calibration(year: int, C: pd.DataFrame | None = None) -> dict:
-    """National HCAS-spline knots from the national sample's raw v8 scores (reported bioregions). `C` (pid, role,
-    bioregion_id, cultivated_test, dor) = those scores; default results/national_scored_<year>.parquet (28_)."""
+    """National spline knots from the national sample's raw DoR (reported bioregions). `C` (pid, role,
+    bioregion_id, cultivated_test, dor) = those scores; default results/national_scored_<year>.parquet."""
     if C is None:
         C = pd.read_parquet(paths.RESULTS / f"national_scored_{year}.parquet",
                             columns=["pid", "role", "bioregion_id", "cultivated_test", "dor"])
@@ -341,7 +330,7 @@ def fit_final_calibration(year: int, C: pd.DataFrame | None = None) -> dict:
 
 
 def calibrate_final(raw, year: int):
-    """Final v8 score in 0..1 from the raw (three-term) v8 DoR, with that year's national knots."""
+    """Condition index in 0..1 from the raw DoR, with that year's national knots."""
     k = __import__("json").loads((paths.RESULTS / f"point_scores_calibration_{year}.json").read_text())
     if k.get("aggregation", "mean") != AGG:
         raise ValueError(f"point_scores_calibration_{year}.json knots are for {k.get('aggregation', 'mean')!r}, AGG is "
@@ -350,7 +339,7 @@ def calibrate_final(raw, year: int):
 
 
 def check(N, b=40, year=2022, n=3000):
-    """This scorer vs the evaluation path (12_other_cores.topk / mk / dor) on the same pools."""
+    """This scorer vs the plain k-NN functions (pools.topk / mk / dor) on the same pools."""
     m = build(N, b, year)
     df = N[N["bioregion_id"] == b].reset_index(drop=True)
     rng = np.random.default_rng(0)

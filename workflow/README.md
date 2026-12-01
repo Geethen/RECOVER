@@ -1,131 +1,134 @@
-# v8 scripts
+# Workflow scripts
 
-Index of the analysis scripts in this folder, grouped by paper stage (README.md, "Reproduce the article"). The
-docstring at the top of each script gives its inputs, outputs and run command. The last table lists older scripts
-that the paper scripts still need; everything else from the research history is on the `research` branch.
+The scripts that make every number, figure and map layer in the article, grouped by stage. Run them from the
+repository root with `pixi run python workflow/<folder>/<script>.py`, or run a whole stage with the pixi task in
+the "Task" column. The docstring at the top of each script gives its inputs, outputs and run command.
 
-## Shared modules
+Data folders (see [`common/paths.py`](common/paths.py)):
+
+| Folder | What it holds |
+|---|---|
+| `data/external/` | inputs made outside this workflow: rasters (bioregions, NIAPS, 30 m grid) and the GPP / vegetation-height series |
+| `data/extracted/` | AlphaEarth embeddings and point lists written by `inputs/` |
+| `data/points/` | the analysis tables: national sample with roles, embeddings per year, NIAPS flags, expert test points |
+| `results/` | every table and JSON summary the article reports (committed reference values), `figures/`, `map_layers/`, `tuning/` |
+
+## common/ — shared modules (imported, not run)
+
+| Module | What it does |
+|---|---|
+| [paths.py](common/paths.py) | Where inputs and results live; `load_script()` imports another workflow script |
+| [shared.py](common/shared.py) | Embeddings, whitening, k-nearest distances, metrics and data loading |
+| [scorer.py](common/scorer.py) | The deployed condition score: reference pool, three contrast pools, DoR, settings (`CONFIGS["v3_k25"]`) |
+| [pools.py](common/pools.py) | Bioregion cores and adjacency; the adjacent-bioregion contrast pool; k-nearest distances with the 3 km exclusion |
+| [spline.py](common/spline.py) | Monotone spline that rescales DoR to a national 0–1 condition index |
+| [expert_metrics.py](common/expert_metrics.py) | Class-pair AUCs of the expert thicket classes and their paired cell bootstrap |
+
+## 1. inputs/ — build the inputs (network; most steps need Earth Engine or Source Cooperative)
 
 | Script | What it does |
 |---|---|
-| deploy.py | The v8 condition score as a reusable scorer: one model per (bioregion, year). |
-| lib.py | Which natural points make good intact references, and which scorer separates best. |
-| hcas_calib.py | Monotone Hermite spline calibration curve through knots, linear beyond end knots, clipped to [0, 1]. |
+| [gpp_height_series.py](inputs/gpp_height_series.py) | Annual GPP and short-vegetation height 2000–2022 for every old-field pixel (Earth Engine) |
+| [trajectory_raster.py](inputs/trajectory_raster.py) | The 30 m trend-class raster; its grid is the grid of the map layers |
+| [bioregion_ids.py](inputs/bioregion_ids.py), [niaps_filter.py](inputs/niaps_filter.py) | Bioregion id and NIAPS invasive-alien flag of every old-field pixel |
+| [oldfield_points.py](inputs/oldfield_points.py) | One point per old-field pixel, with bioregion and NIAPS |
+| [oldfield_embeddings.py](inputs/oldfield_embeddings.py) | AlphaEarth embeddings 2017–2025 of every old-field pixel |
+| [oldfield_refill_tiles.py](inputs/oldfield_refill_tiles.py), [..._round2.py](inputs/oldfield_refill_tiles_round2.py) | Re-extract the GPP / height tiles the first extraction left empty |
+| [oldfield_refill_merge.py](inputs/oldfield_refill_merge.py), [..._round2.py](inputs/oldfield_refill_merge_round2.py) | Merge the re-extracted tiles into the old-field inputs |
+| [oldfield_distance.py](inputs/oldfield_distance.py) | Distance from every sample point to the nearest old-field pixel (old-field buffer) |
+| [sample_points.py](inputs/sample_points.py) | The national sample of untransformed and converted points |
+| [sample_round_plan.py](inputs/sample_round_plan.py), [sample_round_raster_candidates.py](inputs/sample_round_raster_candidates.py), [sample_round_embeddings.py](inputs/sample_round_embeddings.py) | Plan, draw and extract the adaptive sample rounds that fill small bioregions |
+| [embeddings_extract.py](inputs/embeddings_extract.py) | Shared AlphaEarth reader used by the extraction steps |
+| [sample_table.py](inputs/sample_table.py), [sample_table_merge_rounds.py](inputs/sample_table_merge_rounds.py) | The analysis table of the national sample (embeddings, stability) and its merge with the sample rounds |
+| [thicket_plot_points.py](inputs/thicket_plot_points.py) | The thicket plot and expert points table |
+| [embeddings_by_year.py](inputs/embeddings_by_year.py) | One year's embeddings for every point, so other years can be scored |
+| [natural_criteria_grid.py](inputs/natural_criteria_grid.py), [natural_criteria_all.py](inputs/natural_criteria_all.py), [natural_criteria_apply.py](inputs/natural_criteria_apply.py) | Natural-land criteria of every sample point and the roles that follow from them |
+| [niaps_national_points.py](inputs/niaps_national_points.py), [niaps_thicket_points.py](inputs/niaps_thicket_points.py) | NIAPS flags at the sample points and the thicket points |
+| [driver_covariates.py](inputs/driver_covariates.py), [driver_covariates_chelsa_gem.py](inputs/driver_covariates_chelsa_gem.py) | Landscape, climate and slope covariates of the cells that hold old fields (driver analysis) |
+| [dem_covariates_albany.py](inputs/dem_covariates_albany.py) | Terrain covariates of the Albany Thicket points (k and scope check) |
 
-## Data preparation
-
-| Script | What it does |
-|---|---|
-| 00d_merge_sample2.py | Merges the national sample rounds into data/national_points_v2 / v3 and the NIAPS tables (`python v8/00d_merge_sample2.py 1`, then `2`). |
-| 12_other_cores.py | Uses natural points from cores of other bioregions as a bad end-member. |
-| 13_niaps_bad.py | Moves natural points flagged by NIAPS (invasive alien plants) to bad end. |
-| 58_old_field_distance.py | Computes distance from every reference-sample point to nearest old-field pixel. |
-| 59a_vegtype_points.py | Extracts VegMap L5 vegetation type of every national sample point and SBAPP plot. |
-
-## Deployed score
-
-| Script | What it does |
-|---|---|
-| 37_v8_final.py | Final deployed score for every abandoned pixel and national sample control points. |
-| 41_v8_local.py | Local-ring and bioregion condition score for every abandoned pixel, with a 95% interval. |
-
-## Trajectories
+## 2. scoring/ — condition scores (task `scores`)
 
 | Script | What it does |
 |---|---|
-| 30_trajectory_gpp_svh.py | Assigns GPP and vegetation-height trajectory classes to every abandoned pixel. |
-| 50_trajectory_hamed_rao.py | Computes Stage 1 trajectory using serial-correlation-aware trend tests. |
+| [score_points.py](scoring/score_points.py) | Bioregion-scope DoR of the national sample and every old-field pixel; national calibration knots |
+| [score_oldfields.py](scoring/score_oldfields.py) | DoR, 95% interval and condition class of every old-field pixel (bioregion and local scope) |
 
-## Evaluation and tuning (incl. bo/)
-
-| Script | What it does |
-|---|---|
-| 25_deploy_all_bioregions.py | Deployed score in every bioregion evaluated with k-NNDM folds and target-weighted weights. |
-| bo/expert_corr.py | Evaluates expert M correlation with sub-objectives across nested_v3 parameter settings. |
-| bo/expert_corr_fig.py | Figure showing expert M against sub-objectives across nested_v3 settings. |
-| bo/fig5a_nested_v3.py | Computes per-bioregion nested outer-fold AUCs for deployed setting. |
-| bo/nested_driver_v3.py | Driver for the third nested multi-objective Bayesian optimization run. |
-| bo/nested_eval_v3.py | Evaluator for the third nested Bayesian optimization run. |
-| bo/nested_v3_invdec.py | Nested evaluation ranking settings on invaded AUC and decisive share with equal weight. |
-| bo/nested_v3_pick.py | All-data configuration selection across all 30 bioregions for the third nested run. |
-
-## Manuscript numbers and tables
+## 3. trends/ — vegetation trends (task `trends`)
 
 | Script | What it does |
 |---|---|
-| 57_hybrid_scope.py | Headline condition shares, areas and trend-group results for the manuscript (results/paper_hybrid.json); reported scope = bioregion. |
-| 42_paper_matrix.py | Trajectory-by-state matrix crossing Stage 1 trends with Stage 2 condition classes. |
-| 51_paper_population.py | Generates population accounting supplementary table for manuscript. |
-| 61_ecology_summaries.py | Ecological summaries comparing bioregions, biome trend-condition patterns, and invasion status for Discussion. |
-| 63a_driver_covariates.py | Landscape and climate covariates of 1 km cells holding old fields for driver analysis. |
-| 63b_driver_covariates_chelsa_gem15.py | Extracts CHELSA climate and GEM-15 slope covariates for old-field driver cells. |
-| 63_drivers.py | Post-hoc driver analysis investigating environmental and landscape predictors of old-field condition. |
-| 65_exclusion_radius.py | Sensitivity analysis testing reference exclusion radii below 3 km around scored points. |
-| 67_k_and_scope.py | Evaluates choice of k nearest references and reference scope after 3 km exclusion. |
-| 70_national_sensitivity.py | Calculates national condition shares under each sensitivity analysis setting. |
-| 71_table_s1.py | Generates Table S1 with one row per bioregion containing old fields. |
-| 72_supp_tables_md.py | Formats Tables S1 through S4 into Markdown for manuscript text. |
-| 73_trend_within_bioregion.py | Tests whether weak trend-condition relationship is an artifact of biome mixing. |
-| 74_decision_checks.py | Decision checks across multiple bioregions making existing methodological choices defensible. |
-| 75_extra_sensitivity.py | Computes Table S2 sensitivity rows for parameter choices and decision defenses. |
-| 77_figS_reference_selection.py | Supplementary figure illustrating decision rules for selecting reference and contrast points. |
-| 79_s3_thicket_deployed.py | Supplementary Methods S3 checks on thicket plots using deployed model. |
-| 80_lowest_subscore.py | Determines which contrast pool gives lowest sub-score for Supplementary Methods S3. |
-| 82_spline_invariance.py | Tests whether HCAS spline calibration alters method ranking decisions. |
-| 83a_supp_chart_tables.py | Exports Tables S1 through S4 as CSV for supplementary charts. |
-| 83_supp_charts.py | Generates supplementary charts visualizing data from Tables S1 through S4. |
+| [trends_mann_kendall.py](trends/trends_mann_kendall.py) | Mann-Kendall test and Theil-Sen slope of GPP and height, and the seven trend classes (used in the article and maps) |
+| [trends_hamed_rao.py](trends/trends_hamed_rao.py) | The same test with a correction for serial correlation (sensitivity analysis) |
 
-## Figures
+## 4. evaluation/ — how well the score works (tasks `evaluate`, `evaluate-expert`)
 
 | Script | What it does |
 |---|---|
-| 44_paper_figures.py | Generates main figures for the manuscript in journal publication format. |
-| 45_paper_fig5.py | Figure evaluating accuracy of bioregion-scope condition score across bioregions. |
-| 47_paper_supp.py | Generates supplementary figures matching publication journal style. |
-| 53_paper_workflow_v2.py | Generates Figure 1 four-panel workflow diagram in two rows. |
-| 48_paper_fig1_combined.py | Combined Figure 1 option with workflow schematic, extent map, and biome area. |
-| 60a_example_imagery.py | Fetches high-resolution Wayback imagery and Landsat composites for worked-example figure. |
-| 60_paper_fig_example.py | Worked-example figure showing contrasting condition trajectories on dated imagery. |
+| [crossval_bioregions.py](evaluation/crossval_bioregions.py) | Out-of-fold separation of untransformed from converted points in every bioregion (k-NNDM folds, TWCV weights) |
+| [nested_auc_by_bioregion.py](evaluation/nested_auc_by_bioregion.py) | Per-bioregion AUCs from the outer folds of the nested cross-validation |
+| [expert_points.py](evaluation/expert_points.py) | Agreement with the expert thicket condition classes (needs the non-public expert points) |
+| [expert_vs_objectives.py](evaluation/expert_vs_objectives.py) | Expert agreement against the tuning objectives across the tuned settings |
 
-## Map layers
+## tuning/ — choice of the settings (separate environment `tuning/optenv`; logs in `results/tuning/nested_v3/`)
 
 | Script | What it does |
 |---|---|
-| 84_gee_layers.py | Exports final 2022 condition and trajectory layers as multi-band COGs for GEE. |
+| [nested_search.py](tuning/nested_search.py) | Nested spatial cross-validation with multi-objective Bayesian optimisation (the run that chose the settings) |
+| [select_setting.py](tuning/select_setting.py) | The pre-stated rule that picks the deployed setting from all data |
+| [select_setting_invaded_decisive.py](tuning/select_setting_invaded_decisive.py) | Nested estimate of an alternative selection (invaded AUC and decisive share) |
+| [optimiser.py](tuning/optimiser.py) | The BoTorch optimiser loop |
+| [evaluator.py](tuning/evaluator.py) | Scores one setting on the folds; extends [evaluator_decisive.py](tuning/evaluator_decisive.py) → [evaluator_fast.py](tuning/evaluator_fast.py) → [evaluator_base.py](tuning/evaluator_base.py) |
+| [stage1_bioregion.py](tuning/stage1_bioregion.py), [stage2_local.py](tuning/stage2_local.py), [stage2_inputs.py](tuning/stage2_inputs.py) | Bioregion-scope and local-scope evaluation building blocks |
+| [twcv_weights.py](tuning/twcv_weights.py) | Target-weighted cross-validation weights of the field plots |
+| [auc_by_bioregion.py](tuning/auc_by_bioregion.py), [nested_auc_outer.py](tuning/nested_auc_outer.py) | Per-bioregion AUCs with cell-bootstrap intervals, all data and outer folds |
 
-## Older scripts the paper scripts still need
-
-These scripts produce an input of a paper script or are imported by one. Their own analyses are not reported in the
-article.
+## 5. numbers/ — the article's numbers and tables (task `numbers`)
 
 | Script | What it does |
 |---|---|
-| 00_prep.py | (no docstring) |
-| 00c_prep_national.py | (no docstring) |
-| 01_selection.py | Label-free selection of intact references across scorers and scopes. |
-| 08_good_vs_bad.py | Tests if thicket reference rules help national natural-vs-cropland separation across bioregions. |
-| 10_reference_only.py | Reference-only condition score without a converted end-member. |
-| 11_frozen_test.py | Tests frozen methods on an untouched test set. |
-| 20_autoresearch.py | Searches for label-free reference design ranking thicket condition better than current DoR. |
-| 26_year_embeddings.py | Extracts one year of AlphaEarth embeddings for all sample points to score other years. |
-| 27_expert_years.py | Evaluates deployed v8 score in 2022 and 2025 against thicket expert labels. |
-| 36a_dem_covariates.py | Samples Copernicus GLO-30 terrain covariates for bioregion 20 points from GEE. |
-| 43_paper_checks.py | Checks on trajectory-by-state matrix. |
-| 46_paper_workflow.py | Workflow schematic for paper showing processing chain and outputs. |
-| 66_spatial_autocorr.py | Analyzes spatial autocorrelation supporting the 3 km exclusion buffer. |
-| wayback_fetch.py | Fetches dated very-high-resolution Esri World Imagery Wayback tiles. |
-| bo/bo_driver.py | Multi-objective Bayesian optimization driver for v8 scoring stages. |
-| bo/fig5a_eval.py | Evaluates untransformed vs cropland AUC with bootstrap intervals at deployed settings. |
-| bo/fig5a_nested_outer.py | Per-bioregion nested outer-fold AUCs for Fig. 5a. |
-| bo/nested_eval.py | Evaluator for nested optimization of bioregion-scope score. |
-| bo/nested_eval_dec.py | Evaluator extending nested_eval_fast to calculate decisive share. |
-| bo/nested_eval_fast.py | Fast evaluator for nested optimization reproducing nested_eval with less work. |
-| bo/plot_twcv_weights.py | Calculates target-weighted cross-validation weights for field calibration plots. |
-| bo/stage1_eval.py | Evaluates Stage 1 bioregion-scope score for hyperparameter optimization. |
-| bo/stage2_eval.py | Evaluates Stage 2 local scores for hyperparameter optimization. |
-| bo/stage2_prep.py | Prepares inputs for stage 2 optimization and runs 1 km cell rule diagnostic. |
+| [headline_numbers.py](numbers/headline_numbers.py) | Condition shares, areas and trend groups (`results/headline_numbers.json`) |
+| [trend_condition_matrix.py](numbers/trend_condition_matrix.py), [matrix_checks.py](numbers/matrix_checks.py) | Trend group crossed with condition class, and its checks |
+| [population_table.py](numbers/population_table.py) | Population accounting per bioregion |
+| [ecology_summaries.py](numbers/ecology_summaries.py) | Which bioregions and biomes do well or badly; invasion status |
+| [drivers.py](numbers/drivers.py) | Post-hoc landscape and climate drivers of old-field condition |
+| [table_s1.py](numbers/table_s1.py), [supp_tables_markdown.py](numbers/supp_tables_markdown.py), [supp_tables_csv.py](numbers/supp_tables_csv.py) | Supplementary tables S1–S4 (CSV and Markdown) |
 
-## Removed from this branch
+## sensitivity/ — checks of the method's choices
 
-Exploratory rounds, superseded configurations and earlier tuning runs are on the `research` branch, with their
-documentation (`V8_SUMMARY.md`, `FINDINGS.md`). Use it to trace how a decision was made.
+| Script | What it does |
+|---|---|
+| [national_sensitivity.py](sensitivity/national_sensitivity.py) | National condition shares under each sensitivity setting (part of task `numbers`) |
+| [sensitivity_table.py](sensitivity/sensitivity_table.py) | Table S2 rows for the parameter choices (reads the `scores` runs made with `DOR_*` settings) |
+| [exclusion_radius.py](sensitivity/exclusion_radius.py), [spatial_autocorrelation.py](sensitivity/spatial_autocorrelation.py) | Why references within 3 km are excluded |
+| [k_and_scope.py](sensitivity/k_and_scope.py) | Number of neighbours k and reference scope |
+| [decision_checks.py](sensitivity/decision_checks.py), [thicket_plot_checks.py](sensitivity/thicket_plot_checks.py) | The same checks in more bioregions and on the thicket plots |
+| [lowest_contrast_pool.py](sensitivity/lowest_contrast_pool.py) | Which contrast pool gives the lowest DoR |
+| [trend_within_bioregion.py](sensitivity/trend_within_bioregion.py) | Is the weak trend–condition link an effect of mixing biomes? |
+| [spline_invariance.py](sensitivity/spline_invariance.py) | Does the national spline change any decision? (part of task `figures`) |
+| [small_fields_near_buffer.py](sensitivity/small_fields_near_buffer.py), [..._2km.py](sensitivity/small_fields_near_buffer_2km.py) | How many small old-field patches the old-field buffer would also cover |
+
+## 6. figures/ — figures (task `figures`; output in `results/figures/`)
+
+| Script | What it does |
+|---|---|
+| [main_figures.py](figures/main_figures.py) | Main figures (extent, trends, condition, matrix) and the shared plot style |
+| [fig_workflow.py](figures/fig_workflow.py) | Workflow figure |
+| [fig_validation.py](figures/fig_validation.py) | Validation figure: separation per bioregion and the expert panel |
+| [fig_example_sites.py](figures/fig_example_sites.py), [example_imagery.py](figures/example_imagery.py), [wayback.py](figures/wayback.py) | Example sites on dated imagery (run `example_imagery.py` with `-e gee` first) |
+| [fig_reference_selection.py](figures/fig_reference_selection.py) | How reference and contrast points are chosen (README figure) |
+| [supp_figures.py](figures/supp_figures.py), [supp_charts.py](figures/supp_charts.py) | Supplementary figures and charts of Tables S1–S4 |
+| [fig_expert_correlation.py](figures/fig_expert_correlation.py) | Expert agreement against the tuning objectives |
+
+## 7. maps/ — map layers (task `maps`)
+
+| Script | What it does |
+|---|---|
+| [export_layers.py](maps/export_layers.py) | The three 2022 Cloud-Optimised GeoTIFFs, their README, an Earth Engine loader and a check against the article's numbers |
+
+## Settings that select variants
+
+Environment variables change what the scoring scripts compute, for the sensitivity analyses: `DOR_CONFIG`
+(scoring configuration, default `v3_k25`), `DOR_ALL_NATURALS`, `DOR_NOADJ`, `DOR_CUT`, `DOR_NO_OLDRULE`,
+`DOR_NO_NIAPS`, `DOR_NEAR`, `DOR_INV_REF`, `DOR_GRID_FULL`, `DOR_REPORT_SCOPE`, and `DOR_RUST=0` (numpy path
+instead of the Rust kernels). `DOR_TEST=<bioregion>` scores one bioregion only, for a quick check.

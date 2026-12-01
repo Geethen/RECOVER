@@ -1,11 +1,14 @@
-"""Which contrast pool gives the lowest sub-score, 2022 (2026-11-21, for Supplementary Methods S3).
+"""Which contrast pool gives the lowest sub-score, 2022.
 
-Under the deployed MEAN combination no single pool "sets" the DoR, but the pool with the lowest sub-score
-m_con / (m_ref + m_con) is the one the pixel most resembles, and it pulls the mean down most. Shares of the scored
-old-field area (reported bioregions, reported scope, pixels with a 2022 class) where each pool gives the lowest
-sub-score, nationally and by biome; plus the mean gap between the DoR (mean) and the lowest sub-score.
-Reuses 61_ecology_summaries.load() (setter = argmin of the available sub-scores).
-Output: results/lowest_subscore.json. Run: pixi run python workflow/sensitivity/lowest_contrast_pool.py
+Under the deployed combination no single pool "sets" the DoR, but the pool with the lowest sub-score
+m_con / (m_ref + m_con) is the one the pixel most resembles, and it pulls the combined score down most. Shares of the
+scored old-field area (reported bioregions, reported scope, pixels with a 2022 class) where each pool gives the lowest
+sub-score, nationally and by biome; plus the mean gap between the DoR and the lowest sub-score.
+Reuses numbers/ecology_summaries.py load() (setter = argmin of the available sub-scores).
+
+Inputs: as numbers/ecology_summaries.py
+Outputs: results/lowest_subscore.json
+Run: pixi run python workflow/sensitivity/lowest_contrast_pool.py
 """
 import json
 

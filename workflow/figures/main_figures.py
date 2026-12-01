@@ -1,29 +1,41 @@
-"""Main figures for the Ecological Indicators paper (draft 2026-10-18, redesigned 2026-10-24). Journal style: 183 mm
-wide, Arial, bold lowercase panel letters, no titles inside panels, text >= 6 pt (5.5 pt only for numbers inside
-bars); PDF (vector) + 600 dpi PNG in v8/figures/paper/. Files keep the names of the first draft:
+"""Main figures of the article (extent, trajectory, condition, trajectory x condition) and the shared plot style.
 
-  fig1_extent        (paper Fig 2) old-field density map (10 km cells, earthy log ramp, numbered bioregions) and nested
+This module is also the plot-style library of the other figure scripts: they load it with
+paths.load_script("figures/main_figures.py") and use its colours (INK, C_GOOD, C_IND, C_POOR, C_GROUP, EARTH, ...),
+page size (MM), save() (PDF + 600 dpi PNG into results/figures/), base map (basemap, draw_base, grid, mapcbar) and
+bar helpers (hbars, cond_legend).
+
+Journal style: 183 mm wide, Arial, bold lowercase panel letters, no titles inside panels, text >= 6 pt (5.5 pt only
+for numbers inside bars). Files written to results/figures/ (.pdf and .png):
+
+  fig1_extent        old-field density map (10 km cells, earthy log ramp, numbered bioregions) and nested
                      area bars per biome; the key to the bioregion numbers goes to fig1_extent_bioregion_key.txt
-  fig2_trajectory    (Fig 3) Stage 1 trajectory groups (2000-2022): map of the positive-trend share, and group shares
+  fig2_trajectory    vegetation trajectory groups (2000-2022): map of the positive-trend share, and group shares
                      per biome with a bold "positive trend" total
-  fig3_condition_YYYY (Fig 4) Stage 2 condition: ternary map of the three class shares per cell (Schoeley 2021,
+  fig3_condition_YYYY  condition: ternary map of the three class shares per cell (Schoeley 2021,
                      CIELAB mix of the three class colours, k = 4) and class shares per biome; alternatives:
                      _alt_dominant (dominant class x strength), _alt_small_multiples, _alt_bivariate
-  fig4_matrix_YYYY   (Fig 5) trajectory x condition (stable references) and 2022 -> 2025 persistence; the same code
-                     draws the supplementary matrices S6-S8 (fig4(): scope, gated bioregions, reference pool)
+  fig4_matrix_YYYY   trajectory x condition (stable references); the same code draws the supplementary matrices
+                     figS6_matrix_scope (scope comparison), figS7_matrix_caveat_bioregions (unreported and caveat
+                     bioregions) and figS8_matrix_reference (reference pool)
 
-Maps: exact 10 km cells (no stretching), smoothed biome lines, gated (unreported) bioregions hatched in grey, scale
+Maps: exact 10 km cells (no stretching), smoothed biome lines, unreported bioregions hatched in grey, scale
 bar, north arrow and colour key grouped in the south-east ocean, share maps need >= 50 ha of scored old field per
-cell. Colours (25 Oct): condition = green / warm grey / brown; trajectory = blues for the positive-trend groups, plum
-invaded candidate, grey no trend, red declining (never the condition green or brown); old-field density = purples. Text on
-colour fills is white or near-black by contrast. Biome order is fixed (BIOME_ORDER) across the biome panels.
+cell. Colours: condition = teal / warm grey / brown; trajectory = blues for the positive-trend groups, plum
+invaded candidate, grey no trend, red declining (never the condition teal or brown); old-field density = purples.
+Text on colour fills is white or near-black by contrast. Biome order is fixed (BIOME_ORDER) across the biome panels.
 
-Condition = the REPORTED class, scope scorer.REPORT_SCOPE: since 2026-11-12 (user) the bioregion class (cls_bio);
-before that, and with env DOR_REPORT_SCOPE=hyb, the hybrid class (local where the pixel has a ring, else bioregion;
-numbers/headline_numbers.py), 25 Oct. Column cls_rep_<year> holds it; the hybrid is a sensitivity analysis.
-Population as in numbers/trend_condition_matrix.py (still natural in SANLC 2022, trajectory class, reported bioregions); Fig 2
-uses every old-field pixel. Presentation only: no analysis number changes.
-Run: pixi run python workflow/figures/main_figures.py   (env FIG_DPI=150 for a quick PNG; FIGS=2,3 renders only those figures)
+Condition = the REPORTED class, scope scorer.REPORT_SCOPE: the bioregion class (cls_bio); with env
+DOR_REPORT_SCOPE=hyb, the hybrid class (local where the pixel has a ring, else bioregion;
+numbers/headline_numbers.py). Column cls_rep_<year> holds it; the hybrid is a sensitivity analysis.
+Population as in numbers/trend_condition_matrix.py (still natural in SANLC 2022, trajectory class, reported
+bioregions); the extent figure uses every old-field pixel. Presentation only: no analysis number changes.
+
+Inputs: outputs of numbers/trend_condition_matrix.py, data/extracted/aef/abandoned/points.parquet,
+        results/headline_numbers.json, results/oldfield_scores_allnat/, data/external/bioregions_30m.tif
+Outputs: results/figures/fig1_extent, fig2_trajectory, fig3_condition_<year>*, fig4_matrix_<year>, figS6-S8 matrices
+Run: pixi run python workflow/figures/main_figures.py
+     (env FIG_DPI=150 for a quick PNG; FIGS=2,3 renders only those figures)
 """
 import glob
 import json
@@ -54,10 +66,10 @@ OUT.mkdir(parents=True, exist_ok=True)
 DPI = int(os.environ.get("FIG_DPI", 600))
 MM = 1 / 25.4
 INK, INK2, MUTED, GRID, LAND = "#1a1a1a", "#4a4945", "#8f8c85", "#e6e5df", "#f2f0eb"
-# condition classes (near-natural / indeterminate / severely degraded): green -> warm grey -> brown (25 Oct; the
-# pair keeps a lightness gap so that it stays apart under deutan/protan simulation) and light tints for the dominant map
-# 7 Nov 2026 (user): BrBG ends. Near-natural = BrBG dark teal #01665E (was green #1B6E54); the brown was already
-# BrBG #A6611A. The bluer teal stays further from the brown in the ternary mixes and under deutan/protan.
+# condition classes (near-natural / indeterminate / severely degraded): teal -> warm grey -> brown (the ends of
+# the BrBG scheme; the pair keeps a lightness gap so that it stays apart under deutan/protan simulation) and light
+# tints for the dominant map. The bluish teal #01665E stays further from the brown #A6611A in the ternary mixes and
+# under deutan/protan than a green would.
 C_GOOD, C_IND, C_POOR = "#01665E", "#D8D2C2", "#A6611A"
 TINT = {"good": ("#80CDC1", C_GOOD), "indistinguishable": ("#DEDAD0", "#858279"), "poor": ("#DDB98F", C_POOR)}
 CLASSES = ("good", "indistinguishable", "poor")
@@ -69,14 +81,14 @@ LABEL = {"both up": "GPP and height up", "GPP only": "GPP up only", "height only
          "invaded candidate": "Invaded candidate", "stable": "No trend", "degrading": "Declining"}
 POSITIVE = ("both up", "GPP only", "height only")
 C_POS = "#08519C"
-# old-field density (Fig 2): purple sequential ramp (brown now means severely degraded); nested bars take its steps
+# old-field density map: purple sequential ramp (brown is reserved for severely degraded); nested bars take its steps
 EARTH = ["#EFEDF5", "#BCBDDC", "#9E9AC8", "#6A51A3", "#3F007D"]
 EARTHY = LinearSegmentedColormap.from_list("earth", EARTH)
 C_NEST = ("#E7E5EF", "#BCBDDC", "#6A51A3")
-C_BAR = ("#D4D4D4", "#525252")      # Fig 2b (2026-11-28): neutral greys, not the purple of the density map
+C_BAR = ("#D4D4D4", "#525252")      # extent figure, panel b: neutral greys, not the purple of the density map
 GREENS = LinearSegmentedColormap.from_list("g", ["#DEEBF7", "#9ECAE1", "#4292C6", "#08519C", "#08306B"])  # trajectory map
-BLUES = LinearSegmentedColormap.from_list("b", ["#cde2fb", "#86b6ef", "#2a78d6", "#1c5cab", "#0d366b"])  # S-figures
-# fixed biome order = descending scored area (Figs 2b, 3b, 4b)
+BLUES = LinearSegmentedColormap.from_list("b", ["#cde2fb", "#86b6ef", "#2a78d6", "#1c5cab", "#0d366b"])  # supp. figures
+# fixed biome order = descending scored area (biome bar panels)
 BIOME_ORDER = ["Savanna", "Grassland", "Fynbos", "Succulent Karoo", "Nama-Karoo", "Albany Thicket",
                "Indian Ocean Coastal Belt", "Azonal"]
 WRAP = {"Indian Ocean Coastal Belt": "Indian Ocean\nCoastal Belt"}
@@ -217,11 +229,11 @@ def _mapx(land, B, ext):
     out["bio"] = [seg for b in np.unique(R) if b for seg in _lines(P(ratio(R == b)), xsp, ysp)]
     out["dx"], out["dy"] = dx, dy
     # unreported = scorer.SKIP plus bioregions with no bioregion threshold (e.g. Sub-Escarpment Savanna, < 35 stable
-    # references); headline_numbers.json "skip" (57_) holds both, so the hatch matches the bars of panel b (2026-11-14)
-    _skip = set(pm.deploy.SKIP) | set(json.loads((paths.RESULTS / "headline_numbers.json").read_text()).get("skip", []))
+    # references); headline_numbers.json "skip" holds both, so the hatch matches the biome bars
+    _skip = set(pm.scorer.SKIP) | set(json.loads((paths.RESULTS / "headline_numbers.json").read_text()).get("skip", []))
     gated = np.isin(R, list(_skip))
     out["gated"] = (P(ndimage.gaussian_filter(gated.astype(float), 1.2)), xsp, ysp)
-    # outline only around parts >= 300 km2 (small fragments drew dark specks; 2026-11-14)
+    # outline only around parts >= 300 km2 (small fragments drew dark specks)
     _lab, _n = ndimage.label(gated)
     _sz = ndimage.sum(gated, _lab, range(1, _n + 1)) if _n else np.array([])
     _big = np.isin(_lab, 1 + np.flatnonzero(_sz >= 300))
@@ -249,15 +261,15 @@ def draw_base(ax, land, B, ext, south=0.16, block_mm=16.8, anchor="W", furniture
     cs.set_edgecolor(C_SKIP_HATCH)
     cs.set_linewidth(0.0)
     # hatch lines again above the data layer (zorder 2), so an unreported bioregion stays visible where a map draws
-    # every old field (extent density map; 2026-11-14)
+    # every old field (extent density map)
     cs2 = ax.contourf(xs, ys, f, levels=[0.5, 2], colors="none", hatches=["//////"], zorder=2.5)
-    cs2.set_edgecolor("white")                       # 2026-11-14: dark grey hatch vanished on dark purple
+    cs2.set_edgecolor("white")                       # dark grey hatch vanished on dark purple
     cs2.set_linewidth(0.0)
     fo, xo, yo = m["gated_outline"]
     ax.contour(xo, yo, fo, levels=[0.5], colors="#5E5B55", linewidths=0.45, zorder=2.6)   # outline of the unreported area
     if bio_lines:
-        # 2026-11-28 (user): the pale grey bioregion lines vanished under the density cells. Cased lines (white
-        # under dark grey) stay visible on light land and on dark purple; biome lines are the same, thicker.
+        # pale grey bioregion lines vanish under the density cells. Cased lines (white under dark grey)
+        # stay visible on light land and on dark purple; biome lines are the same, thicker.
         # small closed loops (azonal inclusions, < 25 km of line) are left out so that the line work stays readable
         def _long(segs, km=25):
             return [s for s in segs if len(s) > 1 and np.hypot(*np.diff(s, axis=0).T).sum() >= km * 1000]
@@ -445,7 +457,7 @@ def cond_legend(fig, x, y):
 
 
 # ---------------------------------------------------------------- data
-RS = scorer.REPORT_SCOPE      # reported class scope: "bio" since 2026-11-12 (hyb = the earlier hybrid, now a sensitivity)
+RS = scorer.REPORT_SCOPE      # reported class scope: "bio" (hyb = hybrid, a sensitivity analysis)
 
 
 def hybrid(loc, bio):
@@ -467,20 +479,20 @@ def load():
     for y in (2022, 2025):     # reported class (scorer.REPORT_SCOPE; hyb = local where the pixel has a ring, else bioregion)
         d[f"cls_rep_{y}"] = scope_cls(d[f"cls_loc_{y}"], d[f"cls_bio_{y}"])
     an = [f for f in glob.glob(str(paths.RESULTS / "oldfield_scores_allnat" / "*2022_*.parquet")) if "tmp" not in f]
-    if an:     # all-naturals good pool (41_ with DOR_ALL_NATURALS=1), same scope rule as the reported class, 2022
+    if an:     # all-untransformed good pool (scoring with DOR_ALL_NATURALS=1), same scope rule as reported class, 2022
         a = pd.concat([pd.read_parquet(f, columns=["pid", "cls_loc", "cls_bio"]) for f in an])
         a["cls_allnat_2022"] = scope_cls(a.cls_loc, a.cls_bio)
         d = d.merge(a[["pid", "cls_allnat_2022"]], on="pid", how="left")
-    d["reported"] = ~d.bioregion_id.isin(list(pm.deploy.SKIP))
+    d["reported"] = ~d.bioregion_id.isin(list(pm.scorer.SKIP))
     d["biome"] = d.bioregion_id.astype(int).map(pc.BIOME).fillna("other")
     g = d.traj_class.map(lambda c: pm.GROUPS.get(int(c)) if pd.notna(c) else None)
     g[d.traj_class.isin([1, 2, 3]) & (d.niaps == 1)] = "invaded candidate"
     d["group"] = g
     d["pop"] = d.reported & d.sanlc_2022.isin([1, 2]) & d.traj_class.notna()
-    # gated bioregions (scorer.SKIP): scored but not validated; shown flagged in Fig. S7 (user, 18 Oct)
+    # gated bioregions (scorer.SKIP): scored but not validated; shown flagged in a supplementary matrix
     d["pop_gated"] = ~d.reported & d.sanlc_2022.isin([1, 2]) & d.traj_class.notna()
-    # reported with a caveat (scorer.CAVEAT, 2026-11-06): Fig. S7 shows these four bioregions alone
-    d["pop_caveat"] = d["pop"] & d.bioregion_id.isin(list(pm.deploy.CAVEAT))
+    # reported with a caveat (scorer.CAVEAT): a supplementary matrix shows these bioregions alone
+    d["pop_caveat"] = d["pop"] & d.bioregion_id.isin(list(pm.scorer.CAVEAT))
     return d
 
 
@@ -496,7 +508,7 @@ def class_shares(s):
     return np.array([(s == k).mean() for k in CLASSES]), len(s)
 
 
-# ---------------------------------------------------------------- Fig 2: extent
+# ---------------------------------------------------------------- extent
 def bioregion_labels(d, ax, key=True):
     """Number the reported bioregions on the map (6 pt, white halo) and write the number -> name key."""
     m = _MAPX
@@ -578,8 +590,8 @@ def fig1_panels(fig, ax, ax2, d, base, letters="ab"):
     order = [b for b in BIOME_ORDER if tot.get(b, 0) >= 10]
     n = len(order)
     y = np.arange(n)[::-1]
-    # 2026-11-28 (user): neutral greys (the purple of the density map no longer doubles as a category) and two nested
-    # bars only; the reported area (> 99% of the not re-converted area) is in the text and the hatched map.
+    # neutral greys (the purple of the density map must not double as a category) and two nested bars only; the
+    # reported area (> 99% of the not re-converted area) is in the text and the hatched map.
     for vals, hgt, col in ((tot, 0.74, C_BAR[0]), (nat, 0.42, C_BAR[1])):
         ax2.barh(y, vals.reindex(order).fillna(0), height=hgt, color=col, lw=0)
     for yi, b in zip(y, order):
@@ -610,7 +622,7 @@ def fig1_panels(fig, ax, ax2, d, base, letters="ab"):
     ax2.text(-0.52, 1.0, letters[1], transform=ax2.transAxes, fontsize=8, fontweight="bold", va="top", ha="right", color=INK)
 
 
-# ---------------------------------------------------------------- Fig 3: trajectory
+# ---------------------------------------------------------------- trajectory
 def fig2(d, base):
     land, B, ext = base
     p = d[d["pop"]]
@@ -642,7 +654,7 @@ def fig2(d, base):
     save(fig, "fig2_trajectory")
 
 
-# ---------------------------------------------------------------- Fig 4: condition
+# ---------------------------------------------------------------- condition
 def class_grids(p, year, ext):
     """shares (ny, nx, 3) of the three condition classes per 10 km cell, NaN where < 50 ha scored."""
     c = p[f"cls_rep_{year}"].astype(str)
@@ -684,7 +696,7 @@ def cond_bars(fig, ax2, p, year, wrap=True):
 
 
 def fig3(d, base, year=2022):
-    """Main Fig 4 = ternary map (user, 25 Oct); the dominant-class map, small multiples and bivariate map are alternatives."""
+    """Main condition figure = ternary map; dominant-class, small-multiples and bivariate maps are alternatives."""
     land, B, ext = base
     p = d[d["pop"]]
     S = class_grids(p, year, ext)
@@ -731,7 +743,7 @@ def fig3_alt(d, base, year, S):
     save(fig, f"fig3_condition_{year}_alt_small_multiples")
 
 
-# ---------------------------------------------------------------- Fig 4 alternatives: ternary and bivariate maps
+# ---------------------------------------------------------------- ternary and bivariate maps
 def _lab(col):
     """sRGB hex -> CIELAB (D65)."""
     c = np.array(to_rgb(col))
@@ -781,7 +793,7 @@ def tern_cells(k):
 
 def tern_rgba(S, k=4, centre=None):
     """discretised ternary colours (centre of the sub-triangle holding each cell); `centre`: optional composition
-    to centre the scheme on (perturbation by the inverse closed composition, experiment only)."""
+    to centre the scheme on (perturbation by the inverse closed composition; not used in the figures)."""
     ok = ~np.isnan(S[..., 0])
     P = np.where(ok[..., None], S, 1 / 3)
     if centre is not None:
@@ -820,7 +832,7 @@ def ternary_legend(ax, comp, k, title, side=24.0):
         ax.plot([p[0], q[0]], [p[1], q[1]], color="white", lw=0.7, zorder=6.5)
     ok = ~np.isnan(comp[:, 0])
     pts = np.array([xy(w) for w in comp[ok]])
-    ax.scatter(pts[:, 0], pts[:, 1], s=0.7, color="#111111", alpha=0.16, lw=0, zorder=7)   # map cells (7 Nov: were invisible)
+    ax.scatter(pts[:, 0], pts[:, 1], s=0.7, color="#111111", alpha=0.16, lw=0, zorder=7)   # map cells
     ax.plot([xl, xl + T, xl + T / 2, xl], [yl, yl, yl + T * 0.866, yl], color=MUTED, lw=0.4, zorder=7)
     ax.text(xl - 2.0 * u, yl - 1.0 * u, "Near-\nnatural", fontsize=6, ha="left", va="top", color=C_GOOD, fontweight="bold",
             linespacing=1.0, zorder=7)
@@ -904,22 +916,22 @@ def _variant_fig(d, base, year, S, kind, name, k=4):
     save(fig, name)
 
 
-# ---------------------------------------------------------------- Fig 5: trajectory x condition
+# ---------------------------------------------------------------- trajectory x condition
 PANELS_MAIN = (("rep", "Stable untransformed references"),)   # main figure: the stable reference only
-PANELS_REF = (("rep", "Stable untransformed references"), ("allnat", "All untransformed references"))  # Fig. S8 sensitivity
+PANELS_REF = (("rep", "Stable untransformed references"), ("allnat", "All untransformed references"))  # sensitivity
 PANELS_SCOPE = (("bio", "Bioregion references"), ("loc", "Local references (ring around each 1 km cell)"))
 
 
-def fig4(d, year=2022, panels=PANELS_MAIN, name="fig4_matrix", shared=False, pop="pop"):
-    """`shared`: only pixels classed by every panel's score (S6 compares scopes on the same pixels).
-    `pop`: population column ("pop_gated" = the unreported, gated bioregions for Fig. S7)."""
+def fig4(d, year=2022, panels=PANELS_MAIN, name="fig4_matrix", same_pixels=False, pop="pop"):
+    """`same_pixels`: only pixels classed by every panel's score (the scope comparison uses the same pixels).
+    `pop`: population column ("pop_gated" = the unreported, gated bioregions)."""
     p = d[d[pop]].copy()
-    if shared:
+    if same_pixels:
         for sc, _ in panels:
             p = p[p[f"cls_{sc}_{year}"].astype(str) != "no_data"]
     groups = list(C_GROUP)
     p["pooled"] = np.where(p.group.isin(POSITIVE), "all improving", "other")
-    # panel b (2022 -> 2025 persistence) dropped with the 2025 analysis (option 3, 2026-11-06); FIG5_PERSIST=1 restores it
+    # optional second panel (2022 -> 2025 persistence), drawn only with env FIG5_PERSIST=1
     persist = year == 2022 and name == "fig4_matrix" and os.environ.get("FIG5_PERSIST") == "1"
     n = len(panels)
     w_mm = 183 if n > 1 else 150
@@ -968,7 +980,7 @@ def fig4(d, year=2022, panels=PANELS_MAIN, name="fig4_matrix", shared=False, pop
             v = [t[g][cls] for g in groups]
             ax.scatter(v, y + off, s=12, marker=mk, color=col, zorder=3, lw=0)
             # top row: all positive-trend land (filled) and untransformed points matched on bioregion and
-            # distance from the threshold (open); 49_paper_robustness.py
+            # distance from the threshold (open)
             m = rb[f"{cls} in 2022"]["improving"]
             o, e = m["observed"], m["natural_expected_matched"]
             ax.plot([o, e], [6 + off] * 2, color=col, lw=0.6, zorder=2)
@@ -997,7 +1009,7 @@ def fig4(d, year=2022, panels=PANELS_MAIN, name="fig4_matrix", shared=False, pop
                   frameon=False)
         letter(ax, "abc"[n], -0.02, 1.0)
     if n == 1:
-        # right margin leaves room for the "Area (kha)" column now that panel b is gone (2026-11-06)
+        # right margin leaves room for the "Area (kha)" column when the persistence panel is off
         fig.subplots_adjust(left=0.25, right=0.985 if persist else 0.87, top=0.83, bottom=0.31 if persist else 0.2)
         cond_legend(fig, 0.25, 0.985)
     else:
@@ -1023,7 +1035,7 @@ def main():
             fig4(d, y)
             if f"cls_allnat_{y}" in d:
                 fig4(d, y, PANELS_REF, "figS8_matrix_reference")
-            fig4(d, y, PANELS_SCOPE, "figS6_matrix_scope", shared=True)
+            fig4(d, y, PANELS_SCOPE, "figS6_matrix_scope", same_pixels=True)
             if f"cls_allnat_{y}" in d:
                 fig4(d, y, PANELS_REF, "figS7_matrix_caveat_bioregions", pop="pop_caveat")
     print("figures in", OUT)

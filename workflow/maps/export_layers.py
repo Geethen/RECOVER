@@ -1,29 +1,38 @@
-"""Final 2022 condition and trajectory layers for upload to Google Earth Engine (three multi-band COGs).
+"""Exports the 2022 condition and trend layers as three multi-band COGs for Google Earth Engine.
 
-The layers hold the numbers the manuscript reports. The pixel domain and the class rule are those of
-numbers/headline_numbers.py with the reported scope scorer.REPORT_SCOPE ("bio"):
-  * pixels: abandoned 30 m pixels (national/data/aef/abandoned/points.parquet) with SANLC 2022 class 1 or 2 and a
-    GPP/SVH trajectory (results/trajectory_gpp_svh_hr.parquet, joined on lon/lat rounded to 5 decimals);
-  * condition: the bioregion-scope DoR of scoring/score_oldfields.py (results/oldfield_scores/2022_*.parquet: dor_bio, lo_bio, hi_bio,
-    v8_bio) against the bioregion Youden threshold (results/oldfield_scores_thresholds_2022.json, key "bio");
-    class = near-natural if lo > thr, severely degraded if hi < thr, else indeterminate;
+The layers hold the numbers the article reports. The pixel domain and the class rule are those of
+numbers/headline_numbers.py with the reported scope scorer.REPORT_SCOPE ("bio", the bioregion scope):
+  * pixels: old-field 30 m pixels (data/extracted/aef/abandoned/points.parquet) that SANLC 2022 maps as class 1 or
+    2 (natural or secondary natural) and that have a GPP/SVH trend class (results/trajectory_gpp_svh_hr.parquet,
+    joined on lon/lat rounded to 5 decimals);
+  * condition: the bioregion-scope DoR of scoring/score_oldfields.py (results/oldfield_scores/2022_*.parquet:
+    dor_bio, lo_bio, hi_bio, cindex_bio) against the bioregion Youden threshold
+    (results/oldfield_scores_thresholds_2022.json, key "bio"); class = near-natural if the interval is above the
+    threshold, severely degraded if below, indeterminate if it contains the threshold (the score files call
+    these good, poor and indistinguishable);
   * condition bands are nodata in bioregions in scorer.SKIP (not reported) and where the class is "no_data";
-  * trajectory group: 57_ groups, with "invaded candidate" = positive trend (classes 1-3) on a NIAPS pixel.
-2025 is not exported: the paper reports 2022 only and the 2025 scores predate the deployed configuration.
+  * trend group: both up, GPP only, height only, stable, degrading; "invaded candidate" = positive trend
+    (classes 1-3) on a NIAPS pixel.
+Only 2022 is exported: the article reports 2022.
 
-Grid: code/data/trajectory_classification_30m.tif (EPSG:4326, 0.000269493 deg), extended north to cover the 2026-10-25
-re-extracted Limpopo pixels. Outputs in
-results/map_layers/ (ZSTD, predictor, 512 x 512 tiles, overviews; real value = stored * scale):
+Grid: data/external/trajectory_classification_30m.tif (EPSG:4326, 0.000269493 deg), extended north by whole rows
+to cover the re-extracted northern Limpopo pixels. Outputs in results/map_layers/ (ZSTD, predictor, 512 x 512
+tiles, overviews; real value = stored * scale):
   condition_2022.tif     uint16, nodata 65535, scale 1e-4: dor, dor_lo, dor_hi, dor_threshold, condition_index
   classes_2022.tif       uint8,  nodata 0:  condition_class (1 near-natural, 2 indeterminate, 3 severely degraded),
                          trajectory_group (1 both up, 2 GPP only, 3 height only, 4 invaded candidate, 5 stable,
-                         6 degrading), traj_class (1-7, 30_trajectory_gpp_svh.classify)
+                         6 degrading), traj_class (1-7, trends_mann_kendall.classify)
   trends_2000_2022.tif   int16,  nodata -32768: gpp_slope (scale 0.01), svh_slope (0.001), gpp_p, svh_p (1e-4)
 plus README.md (band table, decoding, GEE upload steps) and gee_load.js (Code Editor snippet).
 Checks (the README is written only if all pass): every domain pixel has a score row with the same bioregion; no
 value is clipped by the encoding; the written classes raster is read back block by block, its set cells must equal
-the domain, and its class shares and areas per trajectory group must match results/headline_numbers.json (bio, 2022);
+the domain, and its class shares and areas per trend group must match results/headline_numbers.json (bio, 2022);
 5,000 random pixels per file are read back and compared with the unrounded source.
+
+Inputs: data/extracted/aef/abandoned/points.parquet, data/external/trajectory_classification_30m.tif,
+  results/trajectory_gpp_svh.parquet, results/trajectory_gpp_svh_hr.parquet, results/oldfield_scores/2022_*.parquet,
+  results/oldfield_scores_thresholds_2022.json, results/headline_numbers.json
+Outputs: results/map_layers/ (the three COGs, README.md, gee_load.js)
 Run: pixi run python workflow/maps/export_layers.py
 """
 import glob
@@ -48,7 +57,7 @@ GRID = paths.EXTERNAL / "trajectory_classification_30m.tif"
 OUT = R / "map_layers"
 TMP = OUT / "_tmp"
 B = 512
-HA = 0.09                                     # ha per 30 m pixel, as 57_
+HA = 0.09                                     # ha per 30 m pixel
 YEAR = 2022
 SCOPE = scorer.REPORT_SCOPE
 
@@ -83,7 +92,7 @@ FILES = {
 RANGE = {"uint16": (0, 65534), "uint8": (1, 254), "int16": (-32767, 32767)}
 
 
-def classify(lo, hi, thr):                     # as 57_hybrid_scope.classify
+def classify(lo, hi, thr):                     # same rule as scoring/score_oldfields.classify, with string labels
     return np.where(~np.isfinite(lo) | ~np.isfinite(thr), "no_data",
                     np.where(lo > thr, "good", np.where(hi < thr, "poor", "indistinguishable")))
 
@@ -109,7 +118,7 @@ def load():
     s.columns = ["pid", "bio_score", "dor", "lo", "hi", "index"]
     assert not s.pid.duplicated().any()
     d = d.merge(s, on="pid", how="left")
-    # same population as 57_: every domain pixel has a score row, with the bioregion of the points table
+    # same population as numbers/headline_numbers.py: every domain pixel has a score row with the same bioregion
     miss = int(d.bio_score.isna().sum())
     assert miss == 0, f"{miss:,} domain pixels have no {YEAR} score row"
     nbio = int((d.bio_score != d.bioregion_id).sum())
@@ -124,7 +133,7 @@ def load():
     d["group"] = g
     with rasterio.open(GRID) as ds:
         tf, W, H = ds.transform, ds.width, ds.height
-    # the 2026-10-25 re-extraction (fill2) added northern Limpopo pixels north of the grid's top edge: extend the
+    # the re-extracted northern Limpopo pixels lie north of the grid's top edge: extend the
     # grid northwards by whole rows, keeping the pixel alignment
     extra = max(0, int(np.ceil((d.lat.max() - tf.f) / -tf.e)))
     if extra:

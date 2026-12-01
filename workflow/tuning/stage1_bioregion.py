@@ -1,28 +1,34 @@
-"""Stage 1 of the v8 hyperparameter optimisation: the bioregion-scope score (user, 2026-11-08).
+"""Stage 1 of the tuning: scores one candidate setting of the bioregion-scope DoR with out-of-fold validation.
 
-One call = one configuration. Prints one JSON line (objectives, held-back values, constraints, per-region rows).
+One call = one setting. Prints one JSON line (objectives, held-back values, constraints, per-region rows).
+This module also holds the building blocks (knn_mean, combine, dor, auc, region, plots_J, the fixed split) that
+the evaluators in evaluator_base.py, evaluator_fast.py, evaluator_decisive.py and evaluator.py reuse.
 
 Objectives (all maximised; search set only):
   J        mean of the 3 class-pair AUCs over the 3 thicket types on the SBAPP RF training plots (not in the
            held-back plot folds), bioregion-20 model built from the national sample, mean of 2022 and 2025
   auc_tr   untransformed vs transformed: per bioregion mean of the TWCV-weighted cropland AUC and the
            TWCV-weighted built-up AUC (each built-up point takes the weight of its nearest labelled point;
-           built-up only where >= 20 held-out points), median over search bioregions (user, 2026-11-08)
-  auc_inv  untransformed vs core NIAPS points (held out), median over search bioregions with a NIAPS term
-  auc_adj  untransformed vs held-out adjacent-bioregion naturals (20% per fold of those >= 10 km inside their
-           bioregion, fixed whatever adj_km is; removed from the pool), median over search bioregions
-Out-of-fold design as 62_contrast_separation.py / 25_ (knndm folds + TWCV weights from the 25_ fold cache,
-whitener, cropland cut, pools and adjacent selection from the other folds; probes' references within the
-exclusion radius removed). Changes from 62_: built-up points get the fold of their nearest labelled point
-and are held out like cropland (62_ / 25_ keep every built-up point in the pool); random draws are seeded per
-(bioregion, fold), not by one shared generator; the k-NN mean is scorer.knn_mean's kernel (topk_mean_rows).
-The expert classification points are never read.
+           built-up only where >= 20 held-out points), median over search bioregions
+  auc_inv  untransformed vs core NIAPS (invaded) points (held out), median over search bioregions with a NIAPS term
+  auc_adj  untransformed vs held-out adjacent-bioregion near-natural points (20% per fold of those >= 10 km inside
+           their bioregion, fixed whatever adj_km is; removed from the pool), median over search bioregions
+Out-of-fold design as in workflow/evaluation/crossval_bioregions.py (knndm folds + TWCV weights from its fold
+cache, whitener, cropland cut, pools and adjacent selection from the other folds; probes' references within the
+exclusion radius removed). Differences from that script: built-up points get the fold of their nearest labelled
+point and are held out like cropland (crossval_bioregions.py keeps every built-up point in the pool); random draws
+are seeded per (bioregion, fold), not by one shared generator; the k-NN mean is scorer.knn_mean's kernel
+(topk_mean_rows). The expert classification points are never read.
 
-Parameters (defaults = deployed): k, shrink (whitener), cut (stability quantile of cropland iav), old_km
-(reference pool farther than this from every old field), agg_t (0 = min; t in (0, 1] = power mean with
-p = 1 - 51 (1 - t), so t = 1 is the arithmetic mean), adj_km (adjacent-bioregion boundary depth), excl_km
+Parameters (defaults = DEPLOYED, the setting before tuning): k, shrink (whitener), cut (stability quantile of
+cropland iav), old_km (reference pool farther than this from every old field), agg_t (0 = min; t in (0, 1] = power
+mean with p = 1 - 51 (1 - t), so t = 1 is the arithmetic mean), adj_km (adjacent-bioregion boundary depth), excl_km
 (per-probe exclusion; fixed at 3 in stage 1).
+Inputs: the national sample and plot tables (data/points/), results/ecology_bioregions.csv; split.json (fixed
+held-back bioregions and plot folds, written on the first call).
+Outputs: one "RESULT {...}" JSON line on stdout.
 Run: pixi run python workflow/tuning/stage1_bioregion.py '{"k": 15}'   (or --deployed)
+Imported by evaluator_base.py and the later evaluators.
 """
 from __future__ import annotations
 
@@ -48,7 +54,7 @@ oc = d25.oc
 
 DEPLOYED = {"k": 25, "shrink": 0.2, "cut": 0.02, "old_km": 3.0, "agg_t": 0.0, "adj_km": 10.0, "excl_km": 3.0}
 REGIONS = [1, 6, 7, 8, 10, 11, 13, 15, 20, 23, 28, 29, 31, 39, 40, 63, 64, 67, 68, 69, 70, 71, 72, 73, 74, 76,
-           77, 80, 81, 86, 87]          # the 62_ set (reported, evaluable)
+           77, 80, 81, 86, 87]          # bioregions that are reported and can be evaluated
 MIN_STABLE, MIN_NIAPS, ADJ_CAP, ADJ_PROBE, MIN_BUILT = 25, 25, 2000, 0.2, 20
 ADJ_PROBE_KM = 10.0                     # fixed probe depth (the deployed adjacent depth)
 TYPES = ["AridThicket", "MesicThicket", "ValleyThicket"]
@@ -183,7 +189,7 @@ def region(b, df, oth_all, oth_u, adj, P):
         W = fit_whitener(X[(good | aband) & (fold != f)], shrink=float(P["shrink"]), seed=shared.SEED)
         Z, Zo = unit_rows((X_u - W.mu) @ W.W), unit_rows((Xo_u - W.mu) @ W.W)
         # adjacent probes: 20% of the adjacent naturals at least ADJ_PROBE_KM inside their bioregion, drawn
-        # independently of adj_km so the pool depth cannot make the test easier (user, 2026-11-08)
+        # independently of adj_km so the pool depth cannot make the test easier
         cand = adj_select(b, oth, adj, ADJ_PROBE_KM, np.random.default_rng([shared.SEED, b, f, 3]))
         ia_probe = cand[np.random.default_rng([shared.SEED, b, f, 4]).random(len(cand)) < ADJ_PROBE]
         rng = np.random.default_rng([shared.SEED, b, f, 2])

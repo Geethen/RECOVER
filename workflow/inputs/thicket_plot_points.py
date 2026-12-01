@@ -1,3 +1,25 @@
+"""Builds the analysis table of the thicket plots and the national points that share their AEF blocks.
+
+Plots are the expert-labelled training plots (train_class intact, moderate or severe) with their ecological functional
+group (EFG); no consensus or DoR columns are used. National points are the reference and converted points of the same
+blocks (these supply the contrast pools). For every point the table holds the 2022 embedding (A00..A63), the mean of the
+unit-length yearly embeddings 2017-2025 (M00..M63), the number of years, and temporal summaries of the unit yearly
+embeddings:
+  iav        mean(1 - cosine(yearly embedding, M)); NaN if fewer than 3 years
+  iav_1721, iav_1722   the same over 2017-2021 and 2017-2022
+  iav_detr   as iav after removing each band's linear trend over years (OLS on year per band, subtract the fit, add
+             back the band mean, re-normalise), cosine against M
+  d1922      1 - cosine(2019, 2022) (2019 is a drought trough, 2022 a wet peak); NaN if either year is missing
+  maxjump    largest 1 - cosine between consecutive available years
+  d_conv_m   Euclidean (x, y) distance to the nearest national 'bad' (converted) point, excluding the point itself
+  Y19_00..Y19_63   unit-length 2019 embedding
+Years with any non-finite embedding value are dropped before aggregation, and only points with a 2022 embedding
+are kept.
+
+Inputs:  data/extracted/aef/thicket/meta.parquet, expert_points_scored.csv and the yearly shards <year>_*.parquet
+Outputs: data/points/points.parquet; a description of the columns in data/points/README_prep.md
+Run:     pixi run python workflow/inputs/thicket_plot_points.py
+"""
 import paths
 import glob, time, os
 import numpy as np, pandas as pd, pyarrow.parquet as pq, pyarrow as pa

@@ -1,9 +1,11 @@
-"""Target-weighted CV (TWCV) weights of the field calibration plots (user, 2026-11-09).
+"""Target-weighted CV (TWCV) weights of the field calibration plots, used for the plot J of the tuning.
 
 The plot folds of the optimisation are the 10 geographic k-NNDM folds of shared.Data.folds (plots against a 10,000-
 point sample of the national near-natural + unlabelled domain). This script recomputes those folds, checks that
-they equal the stored split (stage1_eval.split()["plot_fold"]), and computes knndm.twcv_weights for the plots
-against the same prediction sample. Output: runs/plot_twcv_weights.parquet (pid, fold, w).
+they equal the stored split (stage1_bioregion.split()["plot_fold"]), and computes knndm.twcv_weights for the plots
+against the same prediction sample, so that plots in over-represented parts of the study area count less.
+Inputs: data/points/ (via shared.Data), workflow/tuning/split.json.
+Outputs: results/tuning/plot_twcv_weights.parquet (pid, fold, w), read by evaluator_fast.py.
 Run: pixi run python workflow/tuning/twcv_weights.py
 """
 import paths

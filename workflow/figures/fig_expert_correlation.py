@@ -1,6 +1,10 @@
-"""Figure: expert M (Albany Thicket) against the sub-objectives across the nested_v3 settings (user, 2026-11-22).
-Reads runs/nested_v3/expert_corr_table.csv, expert_corr_summary.json, expert_corr_deployed.json (evaluation/expert_vs_objectives.py).
-Writes v8/figures/paper/figS_expert_corr.{png,pdf}.  Run: pixi run python workflow/figures/fig_expert_correlation.py
+"""Supplementary figure: expert-test agreement (M, Albany Thicket) against the sub-objectives across the tuned settings.
+
+Reads the table and summaries written by evaluation/expert_vs_objectives.py from the nested tuning runs.
+
+Inputs: results/tuning/nested_v3/expert_corr_table.csv, expert_corr_summary.json, expert_corr_deployed.json
+Outputs: results/figures/figS_expert_corr.{png,pdf}
+Run: pixi run python workflow/figures/fig_expert_correlation.py
 """
 import paths
 import json
