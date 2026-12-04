@@ -6,18 +6,16 @@ Marked `network`: these hit data.source.coop. Run the rest with
 import numpy as np
 import pytest
 import rasterio
-from rasterio.windows import from_bounds
-
 from condition.aef import (
-    AEF_NODATA,
     BLOCK,
     Block,
     _read_block,
-    dequantise,
     blocks_for_geometries,
+    dequantise,
     gdal_env,
     tile_uri,
 )
+from rasterio.windows import from_bounds
 
 # One 32N tile over southern Norway, present in every year of the archive.
 TILE_PATH = ("s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2024/32N/"

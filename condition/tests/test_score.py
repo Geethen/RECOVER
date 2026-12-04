@@ -2,7 +2,6 @@
 import numpy as np
 import pandas as pd
 import pytest
-
 from condition.core import classify, cosine_dists_to_set, knn_score
 from condition.score import (
     _boot_knn_mean,
@@ -216,7 +215,7 @@ def test_boot_knn_mean_is_exact_when_the_candidate_prefix_is_too_short(monkeypat
 
 def test_calibrate_threshold_matches_the_grid_loop_including_ties():
     rng = np.random.default_rng(0)
-    for trial in range(40):
+    for _trial in range(40):
         n = int(rng.integers(6, 300))
         labels = pd.Series(np.where(rng.random(n) < 0.3, "bad", "good"))
         if labels.nunique() < 2:

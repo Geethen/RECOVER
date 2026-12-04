@@ -1,9 +1,8 @@
 """The naturalness axis: direction, scale-invariance, and refusal to fit noise."""
 import numpy as np
-import pytest
-
-from condition.axis import annual_matrix, fit_axis, project
 import pandas as pd
+import pytest
+from condition.axis import annual_matrix, fit_axis, project
 
 
 def test_axis_points_from_bad_to_good():

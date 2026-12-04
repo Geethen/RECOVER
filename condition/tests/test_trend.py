@@ -2,7 +2,6 @@
 import numpy as np
 import pandas as pd
 import pytest
-
 from condition.trend import (
     MIN_VALID_YEARS,
     classify_trend,

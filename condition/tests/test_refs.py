@@ -4,10 +4,8 @@ import inspect
 import numpy as np
 import pandas as pd
 import pytest
-
 from condition.paths import ANNULUS_INNER_M, BANDS
-from condition.refs import (EXCLUDE_KM_DEFAULT, PoolBuilder, anchor_donors,
-                            survey_year)
+from condition.refs import EXCLUDE_KM_DEFAULT, PoolBuilder, anchor_donors, survey_year
 
 YEARS = tuple(range(2017, 2026))
 

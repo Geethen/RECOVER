@@ -6,7 +6,6 @@ import numpy as np
 import pandas as pd
 import pytest
 import shapely
-
 from condition.blocks import edge_distance
 from condition.crs import utm_epsg
 

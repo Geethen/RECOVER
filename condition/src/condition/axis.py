@@ -46,8 +46,6 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from condition.paths import BANDS
-
 __all__ = ["unit", "fit_axis", "project", "annual_matrix"]
 
 EPS = 1e-12

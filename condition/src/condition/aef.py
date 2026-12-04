@@ -44,9 +44,9 @@ measured faster from Europe. `gdal_env()` applies both plus the HTTP tuning.
 from __future__ import annotations
 
 import os
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, Sequence
 
 import numpy as np
 import pandas as pd
@@ -54,8 +54,14 @@ import rasterio
 from rasterio.features import rasterize
 from rasterio.transform import Affine, xy
 
-from condition.paths import (AEF_DEQUANT, AEF_INDEX, AEF_INDEX_URL, AEF_INT8_SCALE,
-                            AEF_NODATA, BANDS, BLOCK_M)
+from condition.paths import (
+    AEF_DEQUANT,
+    AEF_INDEX,
+    AEF_INDEX_URL,
+    AEF_INT8_SCALE,
+    AEF_NODATA,
+    BANDS,
+)
 
 __all__ = [
     "gdal_env",
@@ -301,8 +307,9 @@ class _GdalTile:
     def __init__(self, tile: dict):
         self.tile, self._env, self._ds = tile, None, None
 
-    def __enter__(self) -> "_GdalTile":
-        self._env = gdal_env(); self._env.__enter__()
+    def __enter__(self) -> _GdalTile:
+        self._env = gdal_env()
+        self._env.__enter__()
         self._ds = rasterio.open(self.tile["uri"])
         return self
 
@@ -412,7 +419,7 @@ def extract_from_tile(
                 continue
             arr, transform = src.read_block(blk)
             labels = rasterize(
-                ((g, code_of[i]) for g, i in zip(here.geometry, here[id_col])),
+                ((g, code_of[i]) for g, i in zip(here.geometry, here[id_col], strict=False)),
                 out_shape=arr.shape[1:],
                 transform=transform,
                 fill=0,
@@ -491,7 +498,7 @@ def _sample_points(tile, sub, id_col, empty, backend: str = "auto") -> pd.DataFr
         for blk in blocks:
             bb = blk.bounds(tile)
             here = sub[
-                sub.geometry.apply(lambda g: bb[0] <= g.x < bb[2] and bb[1] <= g.y < bb[3])
+                sub.geometry.apply(lambda g, bb=bb: bb[0] <= g.x < bb[2] and bb[1] <= g.y < bb[3])
             ]
             if here.empty:
                 continue

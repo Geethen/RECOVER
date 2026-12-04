@@ -144,7 +144,7 @@ def polygon_overlaps(polygons: gpd.GeoDataFrame, buffer_m: float = 20.0) -> pd.D
     geo = g.set_index("poly_id").geometry
     a = geo.loc[pairs["poly_id"]].to_numpy()
     b = geo.loc[pairs["poly_id2"]].to_numpy()
-    inter = np.array([x.intersection(y).area for x, y in zip(a, b)])
+    inter = np.array([x.intersection(y).area for x, y in zip(a, b, strict=False)])
     area = np.array([x.area for x in a])
     pairs = pairs[["poly_id", "poly_id2"]].copy()
     pairs["frac"] = inter / np.where(area > 0, area, np.nan)

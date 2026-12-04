@@ -53,7 +53,6 @@ import pandas as pd
 
 from condition import _kernels
 from condition.core import bootstrap_ci, classify, cosine_dists_to_set, knn_score
-from condition.paths import BANDS
 
 __all__ = [
     "unit_rows",
@@ -718,7 +717,7 @@ def threshold_interval_blocked(
     hold no labels.
     """
     m = labels.isin(["good", "bad"]) & np.isfinite(scores)
-    s, y, b = scores[m], labels[m], blocks[m]
+    s, b = scores[m], blocks[m]
     rng = np.random.default_rng(seed)
     uniq = pd.unique(b.dropna())
     out, pooled = {}, []

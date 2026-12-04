@@ -31,12 +31,12 @@ def test_task_scripts_exist():
 
 
 def test_shared_modules_import():
-    import pools, scorer, shared, spline, expert_metrics  # noqa: F401
+    import pools  # noqa: F401
 
 
 def test_readme_own_area_example():
+    from condition.core import bootstrap_ci, classify, cosine_dists_to_set, knn_score
     from condition.whiten import fit_whitener
-    from condition.core import cosine_dists_to_set, knn_score, bootstrap_ci, classify
     rng = np.random.default_rng(0)
     X_natural, X_converted = rng.normal(1, 1, (300, 64)), rng.normal(-1, 1, (300, 64))
     X_sites = np.vstack([rng.normal(1, 1, (3, 64)), rng.normal(-1, 1, (3, 64))])

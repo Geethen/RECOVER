@@ -68,7 +68,7 @@ class Whitener:
                 "shrink": self.shrink, "n_fit": self.n_fit}
 
     @classmethod
-    def from_dict(cls, d: dict) -> "Whitener":
+    def from_dict(cls, d: dict) -> Whitener:
         return cls(np.asarray(d["mu"], np.float32), np.asarray(d["W"], np.float32),
                    d["shrink"], d["n_fit"])
 

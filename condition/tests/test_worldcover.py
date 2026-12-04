@@ -2,10 +2,9 @@
 import geopandas as gpd
 import numpy as np
 import pytest
-from shapely.geometry import Point, box
-
 from condition.paths import ANNULUS_INNER_M, ANNULUS_OUTER_M, TRANSFORMED_CLASSES
 from condition.worldcover import annuli, tile_url, tiles_for_bounds
+from shapely.geometry import Point, box
 
 
 def test_only_cropland_and_built_up_count_as_transformed():
@@ -71,10 +70,9 @@ def test_alphaearth_is_nodata_outside_a_tiles_natural_utm_zone():
     """
     import duckdb
     import rasterio
-    from pyproj import Transformer
-
     from condition.aef import Block, _read_block, ensure_index, gdal_env, tile_uri
     from condition.paths import AEF_INDEX
+    from pyproj import Transformer
 
     ensure_index(AEF_INDEX)
     x, y = 662_135.0, 6_886_295.0

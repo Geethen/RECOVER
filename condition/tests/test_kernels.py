@@ -2,9 +2,9 @@
 import numpy as np
 import pandas as pd
 import pytest
+from condition.refs import _index_embeddings, _rows_for
 
 from condition import _kernels, score
-from condition.refs import _index_embeddings, _rows_for
 
 pytestmark = pytest.mark.skipif(not _kernels.AVAILABLE, reason="numba not installed")
 
@@ -59,9 +59,9 @@ def test_rows_for_matches_dict_semantics():
     for b in range(64):
         px[f"A{b:02d}"] = 0.0
     from condition import refs
-    px = px.rename(columns=dict(zip([f"A{b:02d}" for b in range(64)], refs.BANDS)))
+    px = px.rename(columns=dict(zip([f"A{b:02d}" for b in range(64)], refs.BANDS, strict=False)))
     _, index = _index_embeddings(px)
-    ref = {k: i for i, k in enumerate(zip(px["pixel_id"], px["year"]))}
+    ref = {k: i for i, k in enumerate(zip(px["pixel_id"], px["year"], strict=False))}
     q = np.array([9, 5, 7, 3, 5])
     want = [ref[(int(p), 2020)] for p in q if (int(p), 2020) in ref]
     assert _rows_for(index, q, 2020).tolist() == want        # duplicates -> last row

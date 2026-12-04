@@ -547,7 +547,7 @@ class PoolBuilder:
             else:
                 dr = [self._donor_rows(d, year) for d in donors]
                 rows = np.concatenate(dr)
-                owner = np.concatenate([np.repeat(d, len(r)) for d, r in zip(donors, dr)])
+                owner = np.concatenate([np.repeat(d, len(r)) for d, r in zip(donors, dr, strict=False)])
                 out = (self.good_mat[rows], owner, len(donors))
         return out if with_owners else (out[0], out[2])
 
@@ -689,7 +689,7 @@ def _index_embeddings(px: pd.DataFrame) -> tuple[np.ndarray, dict[int, tuple[np.
     pid_s, yr_s = pid[order], yr[order]
     cuts = np.flatnonzero(np.diff(yr_s)) + 1
     index = {}
-    for lo, hi in zip(np.r_[0, cuts], np.r_[cuts, len(yr_s)]):
+    for lo, hi in zip(np.r_[0, cuts], np.r_[cuts, len(yr_s)], strict=False):
         if hi > lo:
             index[int(yr_s[lo])] = (pid_s[lo:hi], order[lo:hi].astype(np.int64))
     return mat, index

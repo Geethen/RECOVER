@@ -157,7 +157,7 @@ def annuli(
     )
     ring = [
         geom.buffer(float(o)).difference(geom.buffer(inner_m))
-        for geom, o in zip(g.geometry, outer)
+        for geom, o in zip(g.geometry, outer, strict=False)
     ]
     out = g.copy()
     out["geometry"] = ring

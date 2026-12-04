@@ -91,7 +91,7 @@ def _merge_intersecting(poly_geo, blk: np.ndarray) -> np.ndarray:
     geoms = poly_geo.geometry.to_numpy()
     tree = STRtree(geoms)
     left, right = tree.query(geoms, predicate="intersects")
-    for i, j in zip(left, right):
+    for i, j in zip(left, right, strict=False):
         if i == j:
             continue
         ra, rb = find(int(blk[i])), find(int(blk[j]))
@@ -112,7 +112,7 @@ def edge_distance(membership: pd.DataFrame, sites: pd.DataFrame, poly_geo,
     pixel hundreds of kilometres out with no error raised.
     """
     import pyproj
-    from shapely import STRtree, distance, points
+    from shapely import distance, points
 
     from condition.crs import utm_epsg
 

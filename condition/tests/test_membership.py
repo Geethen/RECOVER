@@ -1,10 +1,7 @@
 """Overlapping polygons: the pixel model that stops them eating each other."""
 import geopandas as gpd
-import numpy as np
 import pandas as pd
 import pytest
-from shapely.geometry import Point, box
-
 from condition.membership import (
     build_membership,
     dedupe_pixels,
@@ -12,6 +9,7 @@ from condition.membership import (
     polygon_overlaps,
 )
 from condition.paths import BANDS
+from shapely.geometry import box
 
 
 def _polys():

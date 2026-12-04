@@ -13,10 +13,10 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-
-from condition import aef, paths
 from condition.aef import Block, dequantise
 from condition.aef_backend import loader_available
+
+from condition import aef, paths
 
 
 def test_dequantise_linear_reproduces_the_superseded_scale(monkeypatch):
@@ -118,12 +118,10 @@ def test_the_chunk_profile_changes_speed_and_not_bytes():
     import asyncio
 
     import numpy as np
-
     from condition.aef_backend import _ensure_on_path, _tile_info
 
     _ensure_on_path()
     from aef_loader import VirtualTiffReader
-
     from condition.aef import tile_uri
 
     tile = dict(TILE, uri=tile_uri(TILE["path"]))

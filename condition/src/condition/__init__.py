@@ -25,7 +25,7 @@ from condition.core import (
     knn_score,
     median_score,
 )
-from condition.trend import theil_sen_mann_kendall, classify_trend
+from condition.trend import classify_trend, theil_sen_mann_kendall
 
 __all__ = [
     "EPS",

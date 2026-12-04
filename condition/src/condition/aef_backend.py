@@ -41,8 +41,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from condition.paths import AEF_INDEX, BLOCK_M, CACHE
 from condition.aef import TILE_SIZE
+from condition.paths import AEF_INDEX, BLOCK_M, CACHE
 
 __all__ = ["BATCH_BLOCKS", "MANIFEST_CACHE", "LoaderTile", "loader_available"]
 
@@ -134,7 +134,7 @@ class LoaderTile:
         self._da = None
         self._cache: dict = {}
 
-    def __enter__(self) -> "LoaderTile":
+    def __enter__(self) -> LoaderTile:
         _ensure_on_path()
         from aef_loader import VirtualTiffReader
 
@@ -192,7 +192,7 @@ class LoaderTile:
             batch = todo[i:i + BATCH_BLOCKS]
             got = dask.compute(*[self._window(b).data for b in batch],
                                scheduler="threads")
-            for b, arr in zip(batch, got):
+            for b, arr in zip(batch, got, strict=False):
                 self._cache[b] = np.asarray(arr).squeeze(axis=0)
 
     def read_block(self, blk):
