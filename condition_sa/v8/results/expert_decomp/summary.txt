@@ -1,0 +1,33 @@
+max |dor - stored dor|: 0.0 4490
+
+== test (n=1814, 441 10-km cells)
+DoR                                                  M=0.697 (0.669-0.725)  rho=+0.29  med sev/mod/int=[0.5, 0.5440000295639038, 0.5690000057220459]
+Reference distance (lower = better, sign flipped)    M=0.686 (0.660-0.710)  rho=+0.30  med sev/mod/int=[-0.4729999899864197, -0.46299999952316284, -0.3880000114440918]
+Distance to converted pool                           M=0.666 (0.641-0.695)  rho=+0.20  med sev/mod/int=[0.5559999942779541, 0.5600000023841858, 0.6169999837875366]
+Distance to adjacent-bioregion pool                  M=0.555 (0.519-0.592)  rho=+0.17  med sev/mod/int=[0.5180000066757202, 0.6230000257492065, 0.5830000042915344]
+Distance to invaded pool                             M=0.192 (0.172-0.214)  rho=-0.71  med sev/mod/int=[0.7860000133514404, 0.6269999742507935, 0.49399998784065247]
+Converted sub-score                                  M=0.696 (0.672-0.724)  rho=+0.28  med sev/mod/int=[0.5370000004768372, 0.5460000038146973, 0.6110000014305115]
+Adjacent sub-score                                   M=0.689 (0.660-0.719)  rho=+0.39  med sev/mod/int=[0.5180000066757202, 0.5759999752044678, 0.6010000109672546]
+Invaded sub-score                                    M=0.462 (0.433-0.496)  rho=-0.32  med sev/mod/int=[0.625, 0.5640000104904175, 0.5490000247955322]
+Spearman among raw distances:
+          m_ref  m_conv  m_adj  m_niaps
+m_ref     1.00   -0.63   0.02     0.10
+m_conv   -0.63    1.00  -0.01     0.12
+m_adj     0.02   -0.01   1.00    -0.23
+m_niaps   0.10    0.12  -0.23     1.00
+
+== train (n=2353, 157 10-km cells)
+DoR                                                  M=0.776 (0.744-0.811)  rho=+0.54  med sev/mod/int=[0.4970000088214874, 0.5450000166893005, 0.6190000176429749]
+Reference distance (lower = better, sign flipped)    M=0.766 (0.737-0.799)  rho=+0.49  med sev/mod/int=[-0.5040000081062317, -0.4869999885559082, -0.3720000088214874]
+Distance to converted pool                           M=0.793 (0.758-0.825)  rho=+0.56  med sev/mod/int=[0.46399998664855957, 0.5920000076293945, 0.6819999814033508]
+Distance to adjacent-bioregion pool                  M=0.538 (0.496-0.580)  rho=+0.18  med sev/mod/int=[0.5849999785423279, 0.6259999871253967, 0.6470000147819519]
+Distance to invaded pool                             M=0.166 (0.134-0.200)  rho=-0.58  med sev/mod/int=[0.765999972820282, 0.6710000038146973, 0.5920000076293945]
+Converted sub-score                                  M=0.805 (0.770-0.836)  rho=+0.59  med sev/mod/int=[0.49399998784065247, 0.546999990940094, 0.6449999809265137]
+Adjacent sub-score                                   M=0.756 (0.723-0.786)  rho=+0.56  med sev/mod/int=[0.5320000052452087, 0.5669999718666077, 0.6309999823570251]
+Invaded sub-score                                    M=0.524 (0.487-0.565)  rho=+0.00  med sev/mod/int=[0.6000000238418579, 0.5849999785423279, 0.6069999933242798]
+Spearman among raw distances:
+          m_ref  m_conv  m_adj  m_niaps
+m_ref     1.00   -0.63   0.07     0.20
+m_conv   -0.63    1.00   0.10    -0.07
+m_adj     0.07    0.10   1.00    -0.21
+m_niaps   0.20   -0.07  -0.21     1.00
