@@ -96,7 +96,7 @@ def panel_b_grid(ax):
     ax.add_patch(Polygon([(0.025, 0.025), (2.975, 0.025), (2.975, 0.975), (1.025 - 0.05, 0.975), (0.975, 0.975),
                           (0.975, 2.975), (0.025, 2.975)], fc=GROUP["degrading"], ec="none"))
     lab = {(2, 2): f"GPP and{NL}height up", (2, 1): f"GPP{NL}up only", (1, 2): f"Height{NL}up only",
-           (1, 1): f"No{NL}trend"}
+           (1, 1): f"No{NL}significant{NL}trend"}
     for (gx, gy), t in lab.items():
         c = GROUP[cell[(gx, gy)]]
         ax.text(gx + 0.5, gy + 0.5, t, ha="center", va="center", fontsize=6, color=pf.text_on(c), linespacing=1.05)
@@ -161,7 +161,7 @@ def panel_c_rule(ax):
     ax.set_xticks([])
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
-    ax.set_xlabel(f"lower DoR ← → higher DoR{NL}(bars: 95% interval)", fontsize=6, color=INK2, labelpad=2, linespacing=1.1)
+    ax.set_xlabel(f"lower DoR ← → higher DoR{NL}(bars: 95% uncertainty interval)", fontsize=6, color=INK2, labelpad=2, linespacing=1.1)
 
 
 def panel_d(ax):

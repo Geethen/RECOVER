@@ -238,7 +238,7 @@ def make_figure_1(out_dir):
 
         if col_idx == 2:
             ax.set_xlabel(
-                "Odds ratio of near-natural share per standard deviation (95% interval)",
+                "Odds ratio of near-natural share per standard deviation (95% CI)",
                 fontsize=7.0, color=INK, labelpad=6
             )
 
@@ -286,18 +286,18 @@ def make_figure_2(out_dir):
     col_pos = "Positive-trend land (%)"
 
     # Map S2 settings to specified short labels in table order (Main analysis first)
-    s2_label_map = [
+    s2_label_map = [   # rows of Table S2 as in the manuscript (user, 28 Nov 2026: invasion-flag and invaded-reference rows dropped)
         ("Main analysis", "Main analysis"),
-        ("Trend test with autocorrelation correction", "Trend test, autocorrelation correction"),
-        ("Hamed\u2013Rao test with false-discovery-rate control", "Trend test, FDR control"),
+        ("Trend test with autocorrelation correction", "Trend test, serial autocorrelation correction"),
+        ("Hamed–Rao test with false-discovery-rate control", "Trend test, FDR control"),
         ("All untransformed points as reference", "All untransformed points as reference"),
-        ("No 3 km rule", "No 3 km rule"),
+        ("All untransformed points as reference,", "All untransformed, no old-field buffer"),
+        ("No 2 km rule", "No old-field buffer"),
         ("No invaded contrast pool", "No invaded contrast pool"),
         ("No adjacent-bioregion contrast pool", "No adjacent-bioregion pool"),
-        ("Stability cut at the 1st percentile", "Stability cut at 1st percentile"),
-        ("Stability cut at the 2nd percentile", "Stability cut at 2nd percentile"),
+        ("Stability cut at the 1st percentile", "Stability threshold at 1st percentile"),
+        ("Stability cut at the 2nd percentile", "Stability threshold at 2nd percentile"),
         ("Local references where available", "Local references where available"),
-        ("Invaded points allowed as references", "Invaded points allowed as references"),
         ("Without the six bioregions", "Without the caveat bioregions"),
     ]
 
@@ -327,9 +327,7 @@ def make_figure_2(out_dir):
         ("Lowest out-of-fold threshold", "Lowest out-of-fold threshold"),
         ("Highest out-of-fold threshold", "Highest out-of-fold threshold"),
         ("Threshold - 0.02", "Threshold \u2212 0.02"),
-        ("Threshold - 0.01", "Threshold \u2212 0.01"),
         ("Main analysis", "Main analysis"),
-        ("Threshold + 0.01", "Threshold + 0.01"),
         ("Threshold + 0.02", "Threshold + 0.02"),
     ]
 
@@ -349,7 +347,7 @@ def make_figure_2(out_dir):
     fig = plt.figure(figsize=(7.2, 5.5))
 
     # Position panels manually so row heights are identical within columns (and across columns).
-    # Left column has 12 rows; right column has 7 rows.
+    # Left column has 12 rows; right column has 5 rows (the ±0.01 rows were dropped, 28 Nov 2026).
     left_x = 0.255
     left_w = 0.255
     right_x = 0.720
@@ -357,7 +355,7 @@ def make_figure_2(out_dir):
 
     row_unit_h = 0.34 / 12.0  # physical figure fraction per bar row
     h_12 = 12 * row_unit_h    # 0.34
-    h_7 = 7 * row_unit_h      # 0.1983
+    h_7 = 5 * row_unit_h      # 5 rows of Table S3
 
     top_row_top = 0.895
     bot_row_top = 0.435
@@ -567,7 +565,7 @@ def make_figure_3(out_dir):
 
     ax_bars.set_xlim(0, 100)
     ax_bars.set_xticks([0, 20, 40, 60, 80, 100])
-    ax_bars.set_xlabel("Share of scored old-field area (%)", fontsize=7.0, color=INK, labelpad=5)
+    ax_bars.set_xlabel("Share of assessed old-field area (%)", fontsize=7.0, color=INK, labelpad=5)
 
     ax_auc.set_xlim(0.65, 1.008)
     ax_auc.set_xticks([0.70, 0.80, 0.90, 1.00])
@@ -585,7 +583,7 @@ def make_figure_3(out_dir):
         fontsize=8.0, fontweight="bold", va="bottom", ha="left", color=INK
     )
     ax_bars.text(
-        1.145, 1.008, "Scored area\n(kha)", transform=ax_bars.transAxes,
+        1.145, 1.008, "Assessed area\n(kha)", transform=ax_bars.transAxes,
         ha="right", va="bottom",
         fontsize=6.6, fontweight="bold", color=SECONDARY,
         linespacing=1.05, clip_on=False,
