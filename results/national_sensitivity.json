@@ -101,6 +101,26 @@
     "area_kha": 2363.8
    }
   },
+  "all untransformed reference, no old-field buffer": {
+   "all": {
+    "good": 0.3593,
+    "indistinguishable": 0.2761,
+    "poor": 0.3645,
+    "area_kha": 3216.0
+   },
+   "positive-trend land": {
+    "good": 0.3784,
+    "indistinguishable": 0.3058,
+    "poor": 0.3158,
+    "area_kha": 477.3
+   },
+   "without caveat bioregions": {
+    "good": 0.3758,
+    "indistinguishable": 0.2696,
+    "poor": 0.3547,
+    "area_kha": 2363.8
+   }
+  },
   "out-of-fold threshold, lowest": {
    "all": {
     "good": 0.2323,
