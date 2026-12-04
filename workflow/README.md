@@ -69,6 +69,7 @@ Data folders (see [`common/paths.py`](common/paths.py)):
 | [nested_auc_by_bioregion.py](evaluation/nested_auc_by_bioregion.py) | Per-bioregion AUCs from the outer folds of the nested cross-validation |
 | [expert_points.py](evaluation/expert_points.py) | Agreement with the expert thicket condition classes (needs the non-public expert points) |
 | [expert_vs_objectives.py](evaluation/expert_vs_objectives.py) | Expert agreement against the tuning objectives across the tuned settings |
+| [expert_decomposition.py](evaluation/expert_decomposition.py) | Which part of the DoR ranks the expert classes: distance to the reference points and to each contrast pool (Fig. S4; needs the expert points) |
 
 ## tuning/ — choice of the settings (separate environment `tuning/optenv`; logs in `results/tuning/nested_v3/`)
 
@@ -92,20 +93,20 @@ Data folders (see [`common/paths.py`](common/paths.py)):
 | [population_table.py](numbers/population_table.py) | Population accounting per bioregion |
 | [ecology_summaries.py](numbers/ecology_summaries.py) | Which bioregions and biomes do well or badly; invasion status |
 | [drivers.py](numbers/drivers.py) | Post-hoc landscape and climate drivers of old-field condition |
-| [table_s1.py](numbers/table_s1.py), [supp_tables_markdown.py](numbers/supp_tables_markdown.py), [supp_tables_csv.py](numbers/supp_tables_csv.py) | Supplementary tables S1–S4 (CSV and Markdown) |
+| [table_s1.py](numbers/table_s1.py), [supp_tables_markdown.py](numbers/supp_tables_markdown.py), [supp_tables_csv.py](numbers/supp_tables_csv.py) | Table S1 and the summary tables behind Figs S1, S8 and S9 (`results/supp_tables/`, CSV and Markdown; their file numbers are those of an earlier draft) |
 
 ## sensitivity/ — checks of the method's choices
 
 | Script | What it does |
 |---|---|
 | [national_sensitivity.py](sensitivity/national_sensitivity.py) | National condition shares under each sensitivity setting (part of task `numbers`) |
-| [sensitivity_table.py](sensitivity/sensitivity_table.py) | Table S2 rows for the parameter choices (reads the `scores` runs made with `DOR_*` settings) |
+| [sensitivity_table.py](sensitivity/sensitivity_table.py) | Extra rows of the sensitivity table behind Fig. S9 (reads the `scores` runs made with `DOR_*` settings) |
 | [exclusion_radius.py](sensitivity/exclusion_radius.py), [spatial_autocorrelation.py](sensitivity/spatial_autocorrelation.py) | Why references within 3 km are excluded |
 | [k_and_scope.py](sensitivity/k_and_scope.py) | Number of neighbours k and reference scope |
 | [decision_checks.py](sensitivity/decision_checks.py), [thicket_plot_checks.py](sensitivity/thicket_plot_checks.py) | The same checks in more bioregions and on the thicket plots |
 | [lowest_contrast_pool.py](sensitivity/lowest_contrast_pool.py) | Which contrast pool gives the lowest DoR |
 | [trend_within_bioregion.py](sensitivity/trend_within_bioregion.py) | Is the weak trend–condition link an effect of mixing biomes? |
-| [spline_invariance.py](sensitivity/spline_invariance.py) | Does the national spline change any decision? (part of task `figures`) |
+| [spline_invariance.py](sensitivity/spline_invariance.py) | Does the national spline change any decision? (check only; its figure is not in the article) |
 | [small_fields_near_buffer.py](sensitivity/small_fields_near_buffer.py), [..._2km.py](sensitivity/small_fields_near_buffer_2km.py) | How many small old-field patches the old-field buffer would also cover |
 
 ## 6. figures/ — figures (task `figures`; output in `results/figures/`)
@@ -116,8 +117,10 @@ Data folders (see [`common/paths.py`](common/paths.py)):
 | [fig_workflow.py](figures/fig_workflow.py) | Workflow figure |
 | [fig_validation.py](figures/fig_validation.py) | Validation figure: separation per bioregion and the expert panel |
 | [fig_example_sites.py](figures/fig_example_sites.py), [example_imagery.py](figures/example_imagery.py), [wayback.py](figures/wayback.py) | Example sites on dated imagery (run `example_imagery.py` with `-e gee` first) |
-| [fig_reference_selection.py](figures/fig_reference_selection.py) | How reference and contrast points are chosen (README figure) |
-| [supp_figures.py](figures/supp_figures.py), [supp_charts.py](figures/supp_charts.py) | Supplementary figures and charts of Tables S1–S4 |
+| [fig_reference_selection.py](figures/fig_reference_selection.py) | How reference and contrast points are chosen (Fig. S3; also the README figure) |
+| [supp_figures.py](figures/supp_figures.py), [supp_charts.py](figures/supp_charts.py) | Supplementary figures; the charts of the summary tables in `results/supp_tables/` (Figs S1, S8, S9) |
+| [fig_expert_decomposition.py](figures/fig_expert_decomposition.py) | Parts of the DoR against the expert classes (Fig. S4; task `evaluate-expert`) |
+| [number_figures.py](figures/number_figures.py) | Copies every figure to `results/figures/article/` under its article number (last step of `figures`) |
 | [fig_expert_correlation.py](figures/fig_expert_correlation.py) | Expert agreement against the tuning objectives |
 
 ## 7. maps/ — map layers (task `maps`)
@@ -133,7 +136,9 @@ Environment variables change what the scoring scripts compute, for the sensitivi
 `DOR_NEAR`, `DOR_INV_REF`, `DOR_GRID_FULL`, `DOR_REPORT_SCOPE`, and `DOR_RUST=0` (numpy path
 instead of the Rust kernels). `DOR_TEST=<bioregion>` scores one bioregion only, for a quick check.
 
-`pixi run scores-sensitivity` makes the two runs that stage 5 reads (`DOR_ALL_NATURALS=1` and `DOR_NO_OLDRULE=1`).
-The other Table S2 rows (`results/extra_sensitivity.json`, committed) need four more 2022 runs of
+`pixi run scores-sensitivity` makes the three runs that stage 5 reads (`DOR_ALL_NATURALS=1`, `DOR_NO_OLDRULE=1` and both).
+The other rows of the sensitivity table behind Fig. S9 (`results/extra_sensitivity.json`, committed) need four more 2022 runs of
 `scoring/score_oldfields.py`, one each with `DOR_NOADJ=1`, `DOR_CUT=0.01`, `DOR_CUT=0.02` and `DOR_INV_REF=1`,
-followed by `sensitivity/sensitivity_table.py`.
+followed by `sensitivity/sensitivity_table.py`. The `DOR_INV_REF=1` row is kept in the JSON but is not
+plotted in Fig. S9. Fig. S7 is drawn by `numbers/drivers.py` (stage 5) and Fig. S5 is a hand-drawn diagram
+(`docs/figures/figS5_nested_cv.png`).

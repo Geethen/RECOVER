@@ -112,6 +112,8 @@ def s23():
             ("Trend test with autocorrelation correction (Hamed–Rao)", None, h["trend_traj_hr"]),
             ("Hamed–Rao test with false-discovery-rate control", None, h["trend_traj_hr_fdr"]),
             ("All untransformed points as reference", "all untransformed reference", None),
+            ("All untransformed points as reference, without the old-field buffer",
+             "all untransformed reference, no old-field buffer", None),
             ("No old-field buffer around reference points", "no old-field buffer", None),
             ("No invaded contrast pool", "no invaded contrast pool", None),
             ("Bioregion-wide references for every pixel", "bioregion-wide references", None)

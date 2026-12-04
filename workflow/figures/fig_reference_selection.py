@@ -81,7 +81,7 @@ def panel_a(O, top=136.0):
     yesno(O, xr - gap + 0.6, top - h / 2 + 2.0, "yes", INK2)
     box(O, xr, top, 12.5, h, f"Refer-{NL}ence{NL}pool", fc=CG, bold=True, fs=6.0)
     O.text(0, top - h - 13.5, "Stability: the point's year-to-year variability (2017–2025), compared with the"
-           f"{NL}bioregion's cropland points. Old fields: all mapped old-field pixels, scored or not.",
+           f"{NL}bioregion's cropland points. Old fields: all mapped old-field pixels, assessed or not.",
            fontsize=5.5, color=INK2, va="top", linespacing=1.15)
     # contrast pools
     cx, cw, ch = 137.0, 46.0, 9.2
@@ -97,21 +97,21 @@ def panel_a(O, top=136.0):
 def panel_b(O, top=88.0):
     x0, w = 0.0, 50.0
     # step 1: scope. Bioregion scope is reported; the local ring is a sensitivity analysis (dashed)
-    box(O, x0, top, w, 13.0, f"Bioregion scope (reported):{NL}reference and converted points{NL}of the pixel's bioregion",
+    box(O, x0, top, w, 13.0, f"Bioregion-wide references (reported):{NL}reference and converted points{NL}of the pixel's bioregion",
         fc=CG)
     lx = x0 + w + 3.8
-    box(O, lx, top + 1.0, 26.0, 19.0, f"Sensitivity analysis:{NL}local scope, a ring of 8 km,{NL}widened until {MINP} reference{NL}"
-        f"and {MINP} converted points{NL}lie beyond 3 km (at most{NL}the bioregion's extent)", fc="white", ec=INK2, lw=0.5,
+    box(O, lx, top + 1.0, 26.0, 19.0, f"Sensitivity analysis:{NL}local references, a local{NL}buffer of 8 km, widened{NL}until {MINP} reference and {MINP}{NL}"
+        f"converted points lie beyond{NL}3 km (at most the{NL}bioregion's extent)", fc="white", ec=INK2, lw=0.5,
         tc=INK, fs=5.6)
     arrow(O, (lx - 0.3, top - 6.5), (x0 + w + 0.3, top - 6.5), color=INK2, lw=0.6, ms=6, ls=(0, (2, 1.5)))
     # steps 2-4
     y2 = top - 13.0
     y3 = top - 22.0
     arrow(O, (x0 + w / 2, y2 - 0.3), (x0 + w / 2, y3 - 0.3))
-    steps = [("Drop every point (all pools) within 3 km of the pixel", TINT),
-             (f"In each pool: the {K} points nearest in embedding space,{NL}not the {K} nearest on the ground "
+    steps = [("Drop every point (all pools) within 3 km of the pixel (exclusion zone)", TINT),
+             (f"In each pool: the {K} points nearest in feature space,{NL}not the {K} nearest in geographic space "
               f"(mean distance m)", TINT),
-             (f"One DoR per contrast pool; {COMB};{NL}95% interval vs threshold gives the class "
+             (f"One DoR per contrast pool; {COMB};{NL}95% uncertainty interval vs threshold gives the class "
               f"(Fig. 1b)", TINT)]
     hh = (7.0, 9.0, 9.0)
     for k, ((t, c), h) in enumerate(zip(steps, hh)):
@@ -120,7 +120,7 @@ def panel_b(O, top=88.0):
         if k < 2:
             arrow(O, (x0 + 40, y3 - 0.3), (x0 + 40, y3 - 2.7))
             y3 -= 3.0
-    O.text(x0, y3 - 1.5, "Adjacent-bioregion and invaded pools are the same at both scopes.", fontsize=5.5,
+    O.text(x0, y3 - 1.5, "Adjacent-bioregion and invaded pools are the same for bioregion-wide and local references.", fontsize=5.5,
            color=INK2, va="top")
 
 
@@ -169,9 +169,9 @@ def panel_c(ax):
     t = dict(fontsize=5.5, color=INK, path_effects=pf.HALO, zorder=6, linespacing=1.05)
     ax.annotate(f"Scored pixel{NL}(1 km cell)", (0.0, -0.5), (0.0, -4.4), ha="center", va="top", **t,
                 arrowprops=dict(arrowstyle="-", lw=0.4, color=INK2, shrinkA=0, shrinkB=1))
-    ax.text(0, 2.1, "3 km: no points", ha="center", va="center", fontsize=5.2, color=INK2, zorder=6,
+    ax.text(0, 2.1, "3 km", ha="center", va="center", fontsize=5.2, color=INK2, zorder=6,
             path_effects=pf.HALO)
-    ax.text(5.0, 5.0, "8 km ring (local)", ha="right", va="top", rotation=-45, fontsize=5.5, color=INK, zorder=6,
+    ax.text(5.0, 5.0, "8 km local buffer", ha="right", va="top", rotation=-45, fontsize=5.5, color=INK, zorder=6,
             path_effects=pf.HALO)
     ax.text(-8.9, -8.9, "widened, 12 km", ha="center", va="center", rotation=45, fontsize=5.5, color=INK2, zorder=6,
             path_effects=pf.HALO)
@@ -185,7 +185,7 @@ def panel_c(ax):
 
 def legend_c(O, x, y):
     items = [("o_g", f"Reference (stable, > {OLD:g} km from old fields)"), ("o_h", f"Stable but < {OLD:g} km from an old field"),
-             ("o_u", "Not stable"), ("s", "Converted"), ("x", "Within 3 km of the scored pixel: dropped"),
+             ("o_u", "Not stable"), ("s", "Converted"), ("x", "In the 3 km exclusion zone: dropped"),
              ("old", f"Old field (dotted: {OLD:g} km around it)")]
     for k, (m, lab) in enumerate(items):
         yy = y - k * 3.3

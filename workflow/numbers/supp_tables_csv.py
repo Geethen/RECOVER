@@ -1,10 +1,10 @@
 """Tables S1-S4 as CSV files for figures/supp_charts.py.
 
 S1, S3, S4: parsed from results/supp_tables/table_s{1,3,4}.md (numbers/supp_tables_markdown.py).
-S2: the eight rows of table_s2.md, plus the four rows that supp_tables_markdown.py does not write (no adjacent-bioregion
+S2: the nine rows of table_s2.md, plus the four rows that supp_tables_markdown.py does not write (no adjacent-bioregion
 pool, stability cut at the 1st and 2nd percentile, invaded points allowed as references; from
 results/extra_sensitivity.json, written by sensitivity/sensitivity_table.py), plus the positive-trend shares of the
-setting without the four caveat bioregions (supp_tables_markdown.py leaves that cell empty; computed here from the
+setting without the six caveat bioregions (supp_tables_markdown.py leaves that cell empty; computed here from the
 deployed classes, as sensitivity/national_sensitivity.py does for the all-old-fields cell).
 
 Inputs: results/supp_tables/table_s{1..4}.md, results/extra_sensitivity.json

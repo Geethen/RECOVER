@@ -78,7 +78,7 @@ CLASS_NAME = {"good": "Near-natural", "indistinguishable": "Indeterminate", "poo
 C_GROUP = {"both up": "#08519C", "GPP only": "#4292C6", "height only": "#9ECAE1", "invaded candidate": "#9E3A84",
            "stable": "#DAD9D3", "degrading": "#C8443A"}
 LABEL = {"both up": "GPP and height up", "GPP only": "GPP up only", "height only": "Height up only",
-         "invaded candidate": "Invaded candidate", "stable": "No trend", "degrading": "Declining"}
+         "invaded candidate": "Invaded candidate", "stable": "No significant trend", "degrading": "Declining"}
 POSITIVE = ("both up", "GPP only", "height only")
 C_POS = "#08519C"
 # old-field density map: purple sequential ramp (brown is reserved for severely degraded); nested bars take its steps
@@ -641,10 +641,10 @@ def fig2(d, base):
     sel = [np.ones(len(p), bool)] + [(p.biome == b).to_numpy() for b in order]
     M = np.array([[(p.group[s] == g).mean() for g in groups] for s in sel])
     pos = M[:, :3].sum(1)
-    hbars(ax2, ["All scored"] + [WRAP.get(b, b) for b in order], M, [C_GROUP[g] for g in groups],
+    hbars(ax2, ["All assessed"] + [WRAP.get(b, b) for b in order], M, [C_GROUP[g] for g in groups],
           labels_right=[("Positive\ntrend (%)", [f"{v * 100:.0f}" for v in pos], 5, "left", C_POS, True),
                         ("Area\n(kha)", [kha(s.sum()) for s in sel], 60, "right", INK2, False)], label_min=0.07)
-    ax2.set_xlabel("Share of scored old-field area (%)")
+    ax2.set_xlabel("Share of assessed old-field area (%)")
     h = [Rectangle((0, 0), 1, 1, fc=C_GROUP[g]) for g in groups]
     lab = [LABEL[g] for g in groups]
     ordr = [0, 3, 1, 4, 2, 5]     # fill the legend row by row
@@ -678,7 +678,7 @@ def dominant_rgba(S):
 
 def cond_bars(fig, ax2, p, year, wrap=True):
     order = biome_order(p)
-    rows, M, nn = ["All scored"], [], []
+    rows, M, nn = ["All assessed"], [], []
     s, n = class_shares(p[f"cls_rep_{year}"])
     M.append(s)
     nn.append(n)
@@ -692,7 +692,7 @@ def cond_bars(fig, ax2, p, year, wrap=True):
         nn.append(n)
     hbars(ax2, rows, np.array(M), [C_GOOD, C_IND, C_POOR], dec_first=1,
           labels_right=[("Area (kha)", [kha(n) for n in nn], 6, "left", INK2, False)])
-    ax2.set_xlabel(f"Share of scored area, {year} (%)")
+    ax2.set_xlabel(f"Share of assessed area, {year} (%)")
 
 
 def fig3(d, base, year=2022):
@@ -904,10 +904,10 @@ def _variant_fig(d, base, year, S, kind, name, k=4):
     draw_base(ax, land, B, ext, south=0.50, block_mm=40.0, pad_right=260_000, scale_pos=(62.0, 3.0))
     if kind == "ternary":
         ax.imshow(tern_rgba(S, k), extent=cell_ext(ext), interpolation="nearest", zorder=2)
-        ternary_legend(ax, S.reshape(-1, 3), k, f"Condition mix{chr(10)}in cell (share{chr(10)}of scored area)")
+        ternary_legend(ax, S.reshape(-1, 3), k, f"Condition mix{chr(10)}in cell (share{chr(10)}of assessed area)")
     else:
         ax.imshow(biv_rgba(S), extent=cell_ext(ext), interpolation="nearest", zorder=2)
-        bivariate_legend(ax, f"Condition mix{chr(10)}in cell (% of{chr(10)}scored area)")
+        bivariate_legend(ax, f"Condition mix{chr(10)}in cell (% of{chr(10)}assessed area)")
     letter(ax, "a", 0.02, 0.95)
     ax2 = fig.add_axes([0.625, 0.20, 0.228, 0.58])
     cond_bars(fig, ax2, p, year)
@@ -919,7 +919,7 @@ def _variant_fig(d, base, year, S, kind, name, k=4):
 # ---------------------------------------------------------------- trajectory x condition
 PANELS_MAIN = (("rep", "Stable untransformed references"),)   # main figure: the stable reference only
 PANELS_REF = (("rep", "Stable untransformed references"), ("allnat", "All untransformed references"))  # sensitivity
-PANELS_SCOPE = (("bio", "Bioregion references"), ("loc", "Local references (ring around each 1 km cell)"))
+PANELS_SCOPE = (("bio", "Bioregion-wide references"), ("loc", "Local references (local buffer around each 1 km cell)"))
 
 
 def fig4(d, year=2022, panels=PANELS_MAIN, name="fig4_matrix", same_pixels=False, pop="pop"):

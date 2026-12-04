@@ -32,7 +32,7 @@ in South Africa. For every abandoned 30 m pixel, the code asks two questions:
 ```mermaid
 flowchart LR
     A["Satellite embeddings<br/>(AlphaEarth, 64 values per pixel per year)"] --> B["Compare each abandoned pixel<br/>with reference land in its bioregion"]
-    R1["Near-natural reference land"] --> B
+    R1["Stable untransformed reference land"] --> B
     R2["Three contrast pools:<br/>converted land (cropland, built-up),<br/>adjacent bioregions, invaded land"] --> B
     B --> C["Degree of regeneration (0–1)<br/>with a 95% interval"]
     C --> D{"Interval vs<br/>bioregion threshold"}
@@ -43,8 +43,8 @@ flowchart LR
 
 - **Embeddings.** Google's AlphaEarth Foundations model summarises one year of satellite data for each pixel as
   64 numbers. Pixels with similar land cover and vegetation structure get similar numbers.
-- **Reference land.** For each bioregion we take near-natural points that stayed stable from 2017 to 2025 and lie
-  away from old fields. Points with invasive alien plants are never used as near-natural references.
+- **Reference land.** For each bioregion we take untransformed (natural) points that stayed stable from 2017 to 2025 and lie
+  away from old fields. Points with invasive alien plants are never used as references.
 - **Contrast pools.** Three sets of points show what the land should *not* look like: converted land (cropland and
   built-up), near-natural land of adjacent bioregions, and land with invasive alien plants.
 - **Score.** For each abandoned pixel we find the 25 most similar near-natural points and the 25 most similar
@@ -69,8 +69,8 @@ flowchart LR
   <img src="docs/figures/method_reference_selection.png" width="900"
        alt="Reference selection and scoring: (a) the rules that build the reference and contrast pools for each bioregion, (b) the steps for each old-field pixel, (c) a plan view of the spatial rules.">
 </p>
-<p align="center"><sub><b>How the reference points are chosen and each pixel is scored</b> (Fig. S7 of the article).
-<b>a</b>, near-natural points become references only if they are stable, more than 2 km from old fields and free of
+<p align="center"><sub><b>How the reference points are chosen and each pixel is scored</b> (Fig. S3 of the article).
+<b>a</b>, untransformed points become references only if they are stable, more than 2 km from old fields and free of
 invasive alien plants; the three contrast pools are converted land, adjacent bioregions and invaded land.
 <b>b</b>, steps for each old-field pixel. <b>c</b>, plan view of the spatial rules.</sub></p>
 
@@ -100,8 +100,9 @@ integers: mask the no-data value, then multiply by `src.scales[i]`, or open the 
 `rioxarray.open_rasterio(path, mask_and_scale=True)`. Check one value: DoR must lie between 0 and 1.
 
 **Open them in Google Earth Engine:** upload each file as an image asset, then paste
-[`gee_load.js`](results/map_layers/gee_load.js) into the Code Editor. It names the bands, applies
-the scales and shows the condition classes.
+[`gee_snippet.js`](results/map_layers/gee_snippet.js) into the Code Editor. It names the bands, applies
+the scales and shows the condition classes. [`gee_load.js`](results/map_layers/gee_load.js) is an
+explorer app (region summaries, pixel time series) built by `workflow/maps/build_app.py`.
 
 The [layer README](results/map_layers/README.md) lists every band, its scale and no-data value,
 and the upload settings.
@@ -237,11 +238,11 @@ Run from the repository root. Each stage reads the outputs of the stage before i
 | Stage | Command | Output |
 |---|---|---|
 | 1. Inputs | scripts in `workflow/inputs/` (see [Input data](#input-data); needs network, Earth Engine and Source Cooperative) | embeddings, sample points, trend inputs |
-| 2. Scores | `pixi run scores`, then `pixi run scores-sensitivity` (two sensitivity runs that stage 5 reads) | DoR, 95% interval and class for every old-field pixel and sample point, 2022 |
+| 2. Scores | `pixi run scores`, then `pixi run scores-sensitivity` (three sensitivity runs that stage 5 reads) | DoR, 95% interval and class for every old-field pixel and sample point, 2022 |
 | 3. Trends | `pixi run trends` | Mann-Kendall GPP and height trends, and the Hamed-Rao version that later stages also read |
 | 4. Evaluation | `pixi run evaluate`, and `pixi run evaluate-expert` if you have the expert points | spatial cross-validation per bioregion, nested cross-validation, agreement with expert labels |
 | 5. Numbers | `pixi run numbers` | `results/headline_numbers.json` and the other summaries, supplementary tables |
-| 6. Figures | `pixi run -e gee python workflow/figures/example_imagery.py`, then `pixi run figures` | `results/figures/` |
+| 6. Figures | `pixi run -e gee python workflow/figures/example_imagery.py`, then `pixi run figures` | `results/figures/`; numbered as in the article (Fig1 … FigS12) in `results/figures/article/` |
 | 7. Maps | `pixi run maps` | `results/map_layers/` |
 
 The settings are `CONFIGS["v3_k25"]` in [`workflow/common/scorer.py`](workflow/common/scorer.py): k = 25
@@ -286,8 +287,9 @@ vegetation-height products on Earth Engine, CHELSA V2.1, GEM-15 and MODIS burned
 - Stage 2 also scores 2025, because `workflow/numbers/headline_numbers.py` reads both years. The article and the
   maps report 2022 only.
 - The expert thicket-condition points are not public. Without them, `evaluate-expert` cannot run, and the expert
-  panel of the validation figure stays empty; its committed reference is `results/expert_years.json`. The
-  expert-correlation figure is rebuilt from the committed log `results/tuning/nested_v3/expert_corr.jsonl`.
+  panel of the validation figure (Fig. 7b) stays empty and Fig. S4 is not drawn; their committed references are
+  `results/expert_years.json` and `results/expert_decomp/summary.txt`. The expert-correlation figure (Fig. S6) is
+  rebuilt from the committed log `results/tuning/nested_v3/expert_corr.jsonl`.
   Every other stage runs from public data.
 - Table S1 reads the per-bioregion cross-validation rows from the committed
   `results/crossval_bioregions_v3_oofw_*.json` files, so it does not need a rerun of stage 4.

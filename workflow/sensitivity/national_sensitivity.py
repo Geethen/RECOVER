@@ -11,6 +11,7 @@ DOR_REPORT_SCOPE=hyb gives the hybrid "local where available, else bioregion", w
   all untransformed ref    : DOR_ALL_NATURALS=1 run (refitted thresholds)
   no invaded pool          : the noniaps_ files every main run writes (refitted thresholds)
   no old-field buffer      : DOR_NO_OLDRULE=1 run (refitted thresholds)
+  all untransformed ref, no old-field buffer: DOR_ALL_NATURALS=1 DOR_NO_OLDRULE=1 run (refitted thresholds)
   out-of-fold thresholds   : lowest / highest of the 5 block-fold thresholds per bioregion (as in headline_numbers.py)
   threshold shift          : deployed threshold +- 0.01 / 0.02 raw DoR units
 Also: which contrast pool set the DoR (lowest sub-score), nationally and per biome.
@@ -78,7 +79,10 @@ def main():
                           ("no invaded contrast pool", "oldfield_scores_noniaps/noniaps_2022_*.parquet",
                            "noniaps_oldfield_scores_thresholds_2022.json"),
                           ("no old-field buffer", "oldfield_scores_noold/noold_2022_*.parquet",
-                           "noold_oldfield_scores_thresholds_2022.json")):
+                           "noold_oldfield_scores_thresholds_2022.json"),
+                          ("all untransformed reference, no old-field buffer",
+                           "oldfield_scores_allnat_noold/noold_allnat_2022_*.parquet",
+                           "noold_allnat_oldfield_scores_thresholds_2022.json")):
         c = run_cls(pat, tf).reindex(pid).to_numpy()
         cls[name] = np.where(pd.isna(c), "no_data", c)
     ft = fold_thresholds()
