@@ -5,7 +5,7 @@ Cloud-Optimised GeoTIFFs, EPSG:4326, 0.000269493 deg (~30 m), grid of `trajector
 
 Pixels: abandoned 30 m pixels (secondary natural since 1990) with SANLC 2022 class 1 or 2 and a GPP/SVH trajectory, i.e. the domain of the manuscript's condition and trajectory numbers. Condition bands are nodata in the bioregions that are not reported (5, 17, 18, 32, 33, 38, 65) and where no class could be fitted. Trajectory bands cover the whole domain.
 
-Decode: real value = stored value x scale (offset 0). The band scales are stored in the GeoTIFF metadata. QGIS and R (terra) apply them on load, so do not multiply again; rasterio returns the stored integers (mask nodata, then multiply by src.scales); Earth Engine ignores them, so `gee_load.js` applies them.
+Decode: real value = stored value x scale (offset 0). The band scales are stored in the GeoTIFF metadata. QGIS and R (terra) apply them on load, so do not multiply again; rasterio returns the stored integers (mask nodata, then multiply by src.scales); Earth Engine ignores them, so `gee_snippet.js` and the explorer app `gee_load.js` apply them.
 
 ## condition_2022.tif
 
@@ -45,7 +45,7 @@ int16, nodata -32768, 35,822,331 pixels with data, 411.0 MB. Earth Engine pyrami
 1. Code Editor > Assets > NEW > Image upload (GeoTIFF). Select one file per asset.
 2. Asset ID, e.g. `projects/<your-project>/assets/recover/condition_2022`.
 3. Advanced options: set the pyramiding policy given above (MODE for `classes_2022`, MEAN for the others) and leave the no-data value to the file's own (or set it to the value above).
-4. Earth Engine names the bands b1, b2, ...; `gee_load.js` renames and scales them.
+4. Earth Engine names the bands b1, b2, ...; `gee_snippet.js` renames and scales them.
 
 Command line alternative (files must be in Cloud Storage first):
 

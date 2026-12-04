@@ -23,7 +23,8 @@ tiles, overviews; real value = stored * scale):
                          trajectory_group (1 both up, 2 GPP only, 3 height only, 4 invaded candidate, 5 stable,
                          6 degrading), traj_class (1-7, trends_mann_kendall.classify)
   trends_2000_2022.tif   int16,  nodata -32768: gpp_slope (scale 0.01), svh_slope (0.001), gpp_p, svh_p (1e-4)
-plus README.md (band table, decoding, GEE upload steps) and gee_load.js (Code Editor snippet).
+plus README.md (band table, decoding, GEE upload steps) and gee_snippet.js (Code Editor snippet). The explorer app
+gee_load.js is built separately by maps/build_app.py.
 Checks (the README is written only if all pass): every domain pixel has a score row with the same bioregion; no
 value is clipped by the encoding; the written classes raster is read back block by block, its set cells must equal
 the domain, and its class shares and areas per trend group must match results/headline_numbers.json (bio, 2022);
@@ -32,7 +33,7 @@ the domain, and its class shares and areas per trend group must match results/he
 Inputs: data/extracted/aef/abandoned/points.parquet, data/external/trajectory_classification_30m.tif,
   results/trajectory_gpp_svh.parquet, results/trajectory_gpp_svh_hr.parquet, results/oldfield_scores/2022_*.parquet,
   results/oldfield_scores_thresholds_2022.json, results/headline_numbers.json
-Outputs: results/map_layers/ (the three COGs, README.md, gee_load.js)
+Outputs: results/map_layers/ (the three COGs, README.md, gee_snippet.js)
 Run: pixi run python workflow/maps/export_layers.py
 """
 import glob
@@ -293,7 +294,7 @@ def readme(summary, worst_share, n_pos_nan):
          "fitted. Trajectory bands cover the whole domain.", "",
          "Decode: real value = stored value x scale (offset 0). The band scales are stored in the GeoTIFF metadata. "
          "QGIS and R (terra) apply them on load, so do not multiply again; rasterio returns the stored integers "
-         "(mask nodata, then multiply by src.scales); Earth Engine ignores them, so `gee_load.js` applies them.", ""]
+         "(mask nodata, then multiply by src.scales); Earth Engine ignores them, so `gee_snippet.js` and the explorer app `gee_load.js` apply them.", ""]
     for f, (dt, nod, pyr, spec) in FILES.items():
         s = summary[f]
         L += [f"## {f}.tif", "", f"{dt}, nodata {nod}, {s['pixels']:,} pixels with data, {s['MB']:.1f} MB. "
@@ -305,7 +306,7 @@ def readme(summary, worst_share, n_pos_nan):
           "2. Asset ID, e.g. `projects/<your-project>/assets/recover/condition_2022`.",
           "3. Advanced options: set the pyramiding policy given above (MODE for `classes_2022`, MEAN for the others) "
           "and leave the no-data value to the file's own (or set it to the value above).",
-          "4. Earth Engine names the bands b1, b2, ...; `gee_load.js` renames and scales them.", "",
+          "4. Earth Engine names the bands b1, b2, ...; `gee_snippet.js` renames and scales them.", "",
           "Command line alternative (files must be in Cloud Storage first):", "", "```",
           "earthengine upload image --asset_id=projects/<p>/assets/recover/classes_2022 \\",
           "  --pyramiding_policy=MODE --nodata_value=0 gs://<bucket>/classes_2022.tif", "```", "",
@@ -332,7 +333,7 @@ def gee_js():
           f"Map.addLayer(classes_{YEAR}, classVis, 'Condition class {YEAR}');",
           f"Map.addLayer(condition_{YEAR}.select('dor'), {{min: 0.3, max: 0.7, palette: ['C2802B', 'F5F5F5', '0F4D3A']}}, "
           f"'DoR {YEAR}', false);", "Map.setCenter(24.5, -31.5, 6);", ""]
-    (OUT / "gee_load.js").write_text("\n".join(L), encoding="utf-8")
+    (OUT / "gee_snippet.js").write_text("\n".join(L), encoding="utf-8")
 
 
 def main():
