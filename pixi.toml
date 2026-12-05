@@ -82,7 +82,7 @@ scores-all-no-buffer = { cmd = "python workflow/scoring/score_oldfields.py 2022"
 # analysis; numbers, figures and maps read both outputs).
 trends = { cmd = "python workflow/trends/trends_mann_kendall.py && python workflow/trends/trends_hamed_rao.py", env = { PYTHONIOENCODING = "utf-8" } }
 # Stage 4: evaluation. `evaluate` needs public data only; `evaluate-expert` needs the expert thicket points.
-evaluate = { cmd = "python workflow/evaluation/crossval_bioregions.py && python workflow/evaluation/nested_auc_by_bioregion.py --deployed", env = { DOR_SUFFIX = "_v3", DOR_TAG = "_reference_unoptimised", PYTHONIOENCODING = "utf-8" } }
+evaluate = { cmd = "python workflow/evaluation/crossval_bioregions.py && python workflow/tuning/twcv_weights.py && python workflow/evaluation/nested_auc_by_bioregion.py --deployed", env = { DOR_SUFFIX = "_v3", DOR_TAG = "_reference_unoptimised", PYTHONIOENCODING = "utf-8" } }
 evaluate-expert = { cmd = "python workflow/evaluation/expert_points.py && python workflow/evaluation/expert_vs_objectives.py && python workflow/evaluation/expert_vs_objectives.py --deployed && python workflow/evaluation/expert_vs_objectives.py --summary && python workflow/evaluation/expert_decomposition.py && python workflow/figures/fig_expert_decomposition.py && python workflow/figures/number_figures.py", env = { PYTHONIOENCODING = "utf-8" } }
 # Stage 5: the article's numbers and supplementary tables (results/*.json, *.csv, results/supp_tables/).
 numbers = { cmd = "python workflow/numbers/headline_numbers.py && python workflow/numbers/trend_condition_matrix.py && python workflow/numbers/population_table.py && python workflow/numbers/ecology_summaries.py && python workflow/numbers/drivers.py && python workflow/sensitivity/national_sensitivity.py && python workflow/numbers/table_s1.py && python workflow/numbers/supp_tables_markdown.py && python workflow/numbers/supp_tables_csv.py", env = { PYTHONIOENCODING = "utf-8" } }
@@ -96,6 +96,8 @@ maps = { cmd = "python workflow/maps/export_layers.py", env = { PYTHONIOENCODING
 [target.win-64.activation.env]
 CONDITION_ROOT = "%PIXI_PROJECT_ROOT%"
 PYTHONPATH = "%PIXI_PROJECT_ROOT%/workflow/common"
+# pyKNNDM Rust kernels (cd condition/rust_kernels && pixi run build-knndm); knndm uses them when the file exists.
+KNNDM_RS_LIB = "%PIXI_PROJECT_ROOT%/condition/rust_kernels/python/knndm_rs.dll"
 
 [target.unix.activation.env]
 CONDITION_ROOT = "$PIXI_PROJECT_ROOT"

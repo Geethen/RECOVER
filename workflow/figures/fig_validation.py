@@ -9,7 +9,7 @@
      The expert points are not public: without results/expert_years_scores.parquet panel b says so and stays empty.
 Colours and helpers come from figures/main_figures.py.
 
-Inputs: results/tuning/nested_v3/fig5a_nested_outer.parquet, results/expert_years_scores.parquet,
+Inputs: results/tuning/nested_v3/fig5a_nested_outer.json, results/expert_years_scores.parquet,
         results/expert_years.json, data/bioregion_names.csv
 Outputs: results/figures/fig5_validation.{pdf,png}
 Run: pixi run python workflow/figures/fig_validation.py
@@ -35,7 +35,7 @@ def main():
     ax = fig.add_axes([0.205, 0.095, 0.27, 0.80])
     # nested outer-fold AUCs: each bioregion scored with the setting its outer fold of the nested cross-validation
     # chose without it (evaluation/nested_auc_by_bioregion.py --deployed)
-    n = pd.read_parquet(paths.TUNING / "nested_v3" / "fig5a_nested_outer.parquet")
+    n = shared.nested_outer_table()
     n = n[n.setting == "nested"]
     d = pd.concat([pd.DataFrame({"region": n.bioregion.astype(str), "rule": rule, "auc_twcv": n[c],
                                  "ci_lo": n[c + "_ci_lo"], "ci_hi": n[c + "_ci_hi"]})

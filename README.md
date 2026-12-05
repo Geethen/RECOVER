@@ -214,7 +214,7 @@ pixi run test             # quick check, no network needed
 ```
 
 <details>
-<summary><b>Earth Engine and Rust set-up</b> (only for the data-extraction steps and a faster stage 2)</summary>
+<summary><b>Earth Engine and Rust set-up</b> (for the data-extraction steps, and for faster stages 2 and 4)</summary>
 
 - **Earth Engine.** The extraction steps use the `gee` environment (`pixi run -e gee ...`) and an authenticated
   Earth Engine account (`earthengine authenticate`). Set `EE_PROJECT` to your Earth Engine project: copy
@@ -226,12 +226,24 @@ pixi run test             # quick check, no network needed
   `workflow/scoring/score_oldfields.py` can use faster Rust kernels: `cd condition/rust_kernels && pixi run build`
   copies `condition_rs.dll` next to its Python wrapper. Without the DLL, or with `DOR_RUST=0`, the script uses its
   numpy/numba path, which gives the same results (the kernel tests check this) but runs more slowly.
+- **knndm Rust kernels (strongly recommended for stage 4).** The spatial cross-validation folds come from
+  [pyKNNDM](https://github.com/Geethen/pyKNNDM). Without its Rust kernels, pyKNNDM uses a pure-Python k-means, which
+  gives bit-identical folds but takes hours for each large bioregion (bioregion 63: 29 s with the kernels, more
+  than 6 h without). On Windows, `cd condition/rust_kernels && pixi run build-knndm` (needs git and access to
+  GitHub) builds them at the commit pinned in `pixi.toml`, and the root environment loads them through
+  `KNNDM_RS_LIB`. On Linux or macOS, install Rust, run `cargo build --release` in a checkout of pyKNNDM at the
+  pinned commit and set `KNNDM_RS_LIB` to `target/release/libknndm_rs.so` (`.dylib` on macOS). A library built
+  from another commit can fail to load. The fold builder warns when it runs without the kernels.
 
 </details>
 
 ### Run the stages
 
-Run from the repository root. Each stage reads the outputs of the stage before it. The committed files in
+Run from the repository root, one stage at a time and in the order of the table: each stage reads the outputs
+of the stages before it. The sensitivity summary of stage 5 needs up to about 30 GB of memory, so use a machine
+with 32 GB of RAM and do not run two stages at once.
+On a 14-core laptop, stage 2 took about 3.5 h (with the stage-2 Rust kernels) plus 2.5 h for the sensitivity runs,
+stage 3 about 5 min, stage 4 under 1 h (with the knndm kernels) and stage 5 about 2 h. The committed files in
 `results/` and `results/tuning/nested_v3/` are the reference values: compare your rerun with them
 (`git diff results/` shows every change). [`workflow/README.md`](workflow/README.md) lists every script.
 
@@ -263,9 +275,9 @@ Large inputs are not in git. The scripts expect them in `data/` ([`workflow/comm
 | Bioregions, NIAPS and the 30 m grid (rasters) | `data/external/bioregions_30m.tif`, `niaps_binary_30m.tif`, `trajectory_classification_30m.tif` | national datasets; `trajectory_raster.py` |
 | AlphaEarth annual embeddings 2017–2025 at every old-field pixel and at the national sample | `data/extracted/aef/` | `oldfield_points.py`, `oldfield_embeddings.py`, `sample_points.py`, `sample_round_*.py` |
 | National sample with roles and natural-land criteria | `data/points/national_points_v3.parquet` | `sample_table.py`, `sample_table_merge_rounds.py`, `natural_criteria_*.py` |
-| Embeddings per year, NIAPS flags, old-field distances | `data/points/` | `embeddings_by_year.py`, `niaps_*_points.py`, `oldfield_distance.py` |
+| Embeddings of 2022 and 2025, NIAPS flags, old-field distances, the national sample with the field plots | `data/points/`: `emb_2022.parquet`, `emb_2025.parquet`, `niaps.parquet`, `niaps_national_v3.parquet`, `old_field_dist_v3.parquet`, `old_field_dist_points.parquet`, `points.parquet` | `embeddings_by_year.py`, `niaps_*_points.py`, `oldfield_distance.py` |
 | Driver covariates (CHELSA climate, GEM slope, MODIS fire, landscape) | `data/points/driver_covariates.parquet` | `driver_covariates.py`, `driver_covariates_chelsa_gem.py` |
-| Expert thicket-condition points (test set) | `data/extracted/aef/thicket/` | supplied by the data owners; not public |
+| Expert thicket-condition points (test set) | `data/extracted/aef/thicket/`, `data/points/test_points.parquet` | supplied by the data owners; not public |
 
 Bioregion names are in `data/bioregion_names.csv` (in git). The public sources are AlphaEarth Foundations
 embeddings (Source Cooperative), SANLC 2022, NIAPS, the 2018 national vegetation map bioregions, annual GPP and
@@ -277,13 +289,18 @@ vegetation-height products on Earth Engine, CHELSA V2.1, GEM-15 and MODIS burned
 <details>
 <summary><b>Known gaps</b></summary>
 
-- `pixi run evaluate` writes `results/crossval_bioregions_v3_oofw_reference_unoptimised.*`, which Table S1 and the
-  validation figure read. The `_caveat4` variant (bioregions 11 and 86) came from a separate run whose settings
+- `pixi run evaluate` writes `results/crossval_bioregions_v3_oofw_reference_unoptimised.*` (Table S1 takes the
+  old-field point counts from it) and the nested cross-validation of the validation figure. The `_caveat4`
+  variant (bioregions 11 and 86) came from a separate run whose settings
   were not recorded; the committed JSON is the reference.
 - Three inputs come from the project's earlier extraction runs, and no script here writes them: the point lists
   `data/extracted/aef/{sample,thicket}/meta.parquet`, the expert-point table `expert_points_scored.csv`, and the
   per-ecoregion `data/external/recovery_scores_eco*.parquet` that `bioregion_ids.py` and `niaps_filter.py` read.
   They will be archived with the derived inputs.
+- `workflow/figures/example_imagery.py` (Fig. 6) asks the Esri Wayback metadata service about each of about 200
+  imagery releases per site. The service sometimes stops answering, and then the script waits for a long time. When
+  that happens, stop it and run it again later. It saves the answers in `workflow/figures/wayback_cache.json`,
+  which git ignores.
 - Stage 2 also scores 2025, because `workflow/numbers/headline_numbers.py` reads both years. The article and the
   maps report 2022 only.
 - The expert thicket-condition points are not public. Without them, `evaluate-expert` cannot run, and the expert
@@ -291,8 +308,8 @@ vegetation-height products on Earth Engine, CHELSA V2.1, GEM-15 and MODIS burned
   `results/expert_years.json` and `results/expert_decomp/summary.txt`. The expert-correlation figure (Fig. S6) is
   rebuilt from the committed log `results/tuning/nested_v3/expert_corr.jsonl`.
   Every other stage runs from public data.
-- Table S1 reads the per-bioregion cross-validation rows from the committed
-  `results/crossval_bioregions_v3_oofw_*.json` files, so it does not need a rerun of stage 4.
+- Table S1 and Fig. 7a read the committed `results/crossval_bioregions_v3_oofw_*.json` and
+  `results/tuning/nested_v3/fig5a_nested_outer.json`, so they run without a rerun of stage 4.
 
 </details>
 

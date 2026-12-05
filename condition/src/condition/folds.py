@@ -79,6 +79,29 @@ class FoldResult:
                 "n_pred": self.n_pred, "messages": list(self.messages)}
 
 
+_WARNED = False
+
+
+def _warn_if_python_backend() -> None:
+    """Warn once when knndm runs without its Rust kernels: same folds, but hours instead of seconds per large region."""
+    global _WARNED
+    if _WARNED:
+        return
+    _WARNED = True
+    try:                                   # knndm internals: never let the check itself break the folds
+        from knndm import _backend
+        slow = _backend.get("auto").name == "python"
+    except Exception:
+        return
+    if slow:
+        import warnings
+        warnings.warn("knndm is using its pure-Python backend (Rust kernels not found or not loadable; see "
+                      "KNNDM_RS_LIB). Folds are identical but large bioregions take hours. Build the kernels with "
+                      "`cd condition/rust_kernels && pixi run build-knndm` (Windows), or run `cargo build --release` in "
+                      "pyKNNDM and set KNNDM_RS_LIB to target/release/libknndm_rs.so (.dylib on macOS).",
+                      RuntimeWarning, stacklevel=3)
+
+
 def knndm_folds(train: np.ndarray, pred: np.ndarray, k: int = KNNDM_K,
                 seed: int = KNNDM_SEED, space: str = "geographical",
                 max_hierarchical: int = MAX_HIERARCHICAL) -> FoldResult:
@@ -89,6 +112,7 @@ def knndm_folds(train: np.ndarray, pred: np.ndarray, k: int = KNNDM_K,
     `seed` reproduces `set.seed(seed); CAST::knndm(...)` in R.
     """
     from knndm import knndm  # optional dependency, see pixi.toml
+    _warn_if_python_backend()
 
     train = np.asarray(train, dtype=float)
     pred = np.asarray(pred, dtype=float)

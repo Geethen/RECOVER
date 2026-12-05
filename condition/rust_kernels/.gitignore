@@ -3,3 +3,7 @@ target/
 python/condition_rs/*.dll
 __pycache__/
 .pytest_cache/
+_knndm/
+python/knndm_rs.dll
+python/libknndm_rs.so
+python/libknndm_rs.dylib

@@ -299,3 +299,22 @@ def ordinal_bacc(cls, s, fold, n_grid=60, xy=None, buf=EXCL_M):
         pred[te] = np.where(s[te] < cut[0], 0, np.where(s[te] < cut[1], 1, 2))
     m = pred >= 0
     return float(np.mean([np.mean(pred[m & (o == c)] == c) for c in (0, 1, 2)]))
+
+
+def nested_outer_table() -> pd.DataFrame:
+    """Per-bioregion nested outer-fold AUCs (Fig. 7a, Table S1) as one row per bioregion and setting.
+
+    Built from the committed results/tuning/nested_v3/fig5a_nested_outer.json, in the same layout as the
+    .parquet that evaluation/nested_auc_by_bioregion.py writes next to it (which git does not keep), so that
+    Table S1 and Fig. 7a do not need a rerun of stage 4."""
+    import json
+    js = json.loads((paths.TUNING / "nested_v3" / "fig5a_nested_outer.json").read_text(encoding="utf-8"))
+    flat = []
+    for tag, key in (("nested", "nested"), ("deployed", "deployed_all_data")):
+        for r in js.get(key, []):
+            q = {k: v for k, v in r.items() if k != "params"}
+            for k in [k for k in q if k.endswith("_ci")]:
+                lo, hi = q.pop(k) or (None, None)
+                q[k + "_lo"], q[k + "_hi"] = lo, hi
+            flat.append({"setting": tag, **q})
+    return pd.DataFrame(flat)

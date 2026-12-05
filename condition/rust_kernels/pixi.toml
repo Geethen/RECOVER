@@ -23,3 +23,7 @@ pytest = ">=8"
 build = { cmd = "cargo build --release && cp target/x86_64-pc-windows-gnu/release/condition_rs.dll python/condition_rs/condition_rs.dll" }
 test = { cmd = "python -m pytest -q tests", depends-on = ["build"] }
 bench = { cmd = "python tests/bench_topk.py", depends-on = ["build"] }
+# pyKNNDM's Rust kernels for the spatial cross-validation folds of stage 4 (build_knndm.py): without them knndm
+# falls back to its pure-Python k-means, which gives bit-identical folds but takes hours for a large bioregion
+# (bioregion 63: 29 s with the kernels, more than 6 h without). Builds the commit pinned in the root pixi.toml.
+build-knndm = { cmd = "python build_knndm.py" }

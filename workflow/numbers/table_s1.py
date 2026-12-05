@@ -8,13 +8,13 @@ stable and > 2 km from every old field (old-field buffer), invaded core points a
 Sample counts follow scorer.build exactly (no embeddings needed). Area and class shares: results/ecology_bioregions.csv
 (numbers/ecology_summaries.py) and results/population_table.csv (numbers/population_table.py). Effective sample size
 (ESS): the committed results/crossval_bioregions_v3_oofw_*.json (evaluation/crossval_bioregions.py). AUC and interval:
-nested outer-fold AUC against cropland (results/tuning/nested_v3/fig5a_nested_outer.parquet, written by
+nested outer-fold AUC against cropland (results/tuning/nested_v3/fig5a_nested_outer.json, written by
 evaluation/nested_auc_by_bioregion.py --deployed).
 Also prints the supporting checks: stability pass rates, invaded-pool count, ESS of bioregion 13, opposing-trend pixels.
 
 Inputs: data/points/ national sample tables, results/ecology_bioregions.csv, results/population_table.csv,
-        results/oldfield_scores_thresholds_2022.json, results/crossval_bioregions_*.parquet,
-        results/tuning/nested_v3/fig5a_nested_outer.parquet
+        results/oldfield_scores_thresholds_2022.json, results/crossval_bioregions_v3_oofw_*.json,
+        results/tuning/nested_v3/fig5a_nested_outer.json
 Outputs: results/table_s1.csv, results/table_s1_checks.json
 Run: pixi run python workflow/numbers/table_s1.py
 """
@@ -74,7 +74,7 @@ def main():
     # (evaluation/nested_auc_by_bioregion.py); the ESS of the weights stays from the file above.
     # Bioregions outside the nested set (30, 76, 82, 88) get no AUC.
     if scorer.CONFIG == "v3_k25":
-        nv = pd.read_parquet(paths.TUNING / "nested_v3" / "fig5a_nested_outer.parquet")
+        nv = shared.nested_outer_table()
         nv = nv[nv.setting == "nested"].set_index("bioregion")
         for c, s in (("auc_twcv", "auc_crop"), ("ci_lo", "auc_crop_ci_lo"), ("ci_hi", "auc_crop_ci_hi")):
             ev[c] = ev.index.map(nv[s])
