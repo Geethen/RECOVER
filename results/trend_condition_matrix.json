@@ -159,146 +159,146 @@
   "loc_2025": {
    "area_kha": {
     "both up": {
-     "good": 23.2,
-     "indistinguishable": 26.6,
-     "poor": 71.8
+     "good": 38.8,
+     "indistinguishable": 42.5,
+     "poor": 66.0
     },
     "GPP only": {
-     "good": 40.7,
-     "indistinguishable": 38.0,
-     "poor": 90.3
+     "good": 53.4,
+     "indistinguishable": 45.7,
+     "poor": 87.0
     },
     "height only": {
-     "good": 25.3,
-     "indistinguishable": 26.2,
-     "poor": 73.0
+     "good": 36.8,
+     "indistinguishable": 38.9,
+     "poor": 68.7
     },
     "invaded candidate": {
-     "good": 9.7,
-     "indistinguishable": 16.1,
-     "poor": 64.6
+     "good": 18.2,
+     "indistinguishable": 32.0,
+     "poor": 62.7
     },
     "stable": {
-     "good": 389.6,
-     "indistinguishable": 384.4,
-     "poor": 1184.0
+     "good": 496.2,
+     "indistinguishable": 470.2,
+     "poor": 1137.7
     },
     "degrading": {
-     "good": 109.9,
-     "indistinguishable": 100.1,
-     "poor": 259.7
+     "good": 132.0,
+     "indistinguishable": 117.7,
+     "poor": 271.6
     }
    },
    "row_share": {
     "both up": {
-     "good": 0.1906,
-     "indistinguishable": 0.2188,
-     "poor": 0.5906
+     "good": 0.2634,
+     "indistinguishable": 0.2885,
+     "poor": 0.4481
     },
     "GPP only": {
-     "good": 0.2409,
-     "indistinguishable": 0.225,
-     "poor": 0.5341
+     "good": 0.287,
+     "indistinguishable": 0.2454,
+     "poor": 0.4676
     },
     "height only": {
-     "good": 0.2032,
-     "indistinguishable": 0.2103,
-     "poor": 0.5865
+     "good": 0.2545,
+     "indistinguishable": 0.2696,
+     "poor": 0.4759
     },
     "invaded candidate": {
-     "good": 0.1075,
-     "indistinguishable": 0.1782,
-     "poor": 0.7143
+     "good": 0.161,
+     "indistinguishable": 0.2835,
+     "poor": 0.5555
     },
     "stable": {
-     "good": 0.199,
-     "indistinguishable": 0.1963,
-     "poor": 0.6047
+     "good": 0.2359,
+     "indistinguishable": 0.2235,
+     "poor": 0.5407
     },
     "degrading": {
-     "good": 0.234,
-     "indistinguishable": 0.2131,
-     "poor": 0.5529
+     "good": 0.2533,
+     "indistinguishable": 0.2257,
+     "poor": 0.521
     }
    },
    "all_share": {
-    "good": 0.204,
-    "indistinguishable": 0.2016,
-    "poor": 0.5944
+    "good": 0.2411,
+    "indistinguishable": 0.2322,
+    "poor": 0.5266
    },
-   "n_scored": 32591484
+   "n_scored": 35733576
   },
   "bio_2025": {
    "area_kha": {
     "both up": {
-     "good": 25.9,
-     "indistinguishable": 28.4,
-     "poor": 67.3
+     "good": 36.6,
+     "indistinguishable": 44.2,
+     "poor": 66.4
     },
     "GPP only": {
-     "good": 41.2,
-     "indistinguishable": 41.5,
-     "poor": 86.2
+     "good": 44.4,
+     "indistinguishable": 45.8,
+     "poor": 95.9
     },
     "height only": {
-     "good": 24.8,
-     "indistinguishable": 28.3,
-     "poor": 71.4
+     "good": 30.4,
+     "indistinguishable": 40.1,
+     "poor": 73.8
     },
     "invaded candidate": {
-     "good": 9.6,
-     "indistinguishable": 17.3,
-     "poor": 63.6
+     "good": 15.3,
+     "indistinguishable": 32.6,
+     "poor": 64.9
     },
     "stable": {
-     "good": 377.2,
-     "indistinguishable": 404.6,
-     "poor": 1176.3
+     "good": 407.7,
+     "indistinguishable": 455.8,
+     "poor": 1240.6
     },
     "degrading": {
-     "good": 113.0,
-     "indistinguishable": 106.0,
-     "poor": 250.7
+     "good": 96.3,
+     "indistinguishable": 117.4,
+     "poor": 307.6
     }
    },
    "row_share": {
     "both up": {
-     "good": 0.2133,
-     "indistinguishable": 0.2335,
-     "poor": 0.5532
+     "good": 0.2487,
+     "indistinguishable": 0.3004,
+     "poor": 0.4509
     },
     "GPP only": {
-     "good": 0.2441,
-     "indistinguishable": 0.2457,
-     "poor": 0.5103
+     "good": 0.2386,
+     "indistinguishable": 0.2461,
+     "poor": 0.5153
     },
     "height only": {
-     "good": 0.199,
-     "indistinguishable": 0.2274,
-     "poor": 0.5736
+     "good": 0.2108,
+     "indistinguishable": 0.2779,
+     "poor": 0.5113
     },
     "invaded candidate": {
-     "good": 0.1057,
-     "indistinguishable": 0.1909,
-     "poor": 0.7033
+     "good": 0.136,
+     "indistinguishable": 0.2888,
+     "poor": 0.5752
     },
     "stable": {
-     "good": 0.1926,
-     "indistinguishable": 0.2066,
-     "poor": 0.6007
+     "good": 0.1937,
+     "indistinguishable": 0.2166,
+     "poor": 0.5896
     },
     "degrading": {
-     "good": 0.2405,
-     "indistinguishable": 0.2256,
-     "poor": 0.5338
+     "good": 0.1846,
+     "indistinguishable": 0.2253,
+     "poor": 0.5901
     }
    },
    "all_share": {
-    "good": 0.2017,
-    "indistinguishable": 0.2134,
-    "poor": 0.5848
+    "good": 0.1961,
+    "indistinguishable": 0.2289,
+    "poor": 0.575
    },
-   "n_scored": 32591484
+   "n_scored": 35733577
   }
  },
  "invaded_share_of_candidates": {
@@ -330,26 +330,26 @@
    "spearman_cindex": 0.8927314527809963
   },
   "2025": {
-   "n": 32591484,
-   "same_class": 0.7900005719285442,
+   "n": 35733576,
+   "same_class": 0.6989787979798048,
    "crosstab": {
     "good": {
-     "good": 5027689,
-     "indistinguishable": 1111424,
-     "poor": 435226
+     "good": 5093210,
+     "indistinguishable": 1386405,
+     "poor": 528392
     },
     "indistinguishable": {
-     "good": 1366228,
-     "indistinguishable": 3687036,
-     "poor": 1903261
+     "good": 2802921,
+     "indistinguishable": 3484318,
+     "poor": 1891128
     },
     "poor": {
-     "good": 255554,
-     "indistinguishable": 1772500,
-     "poor": 17032566
+     "good": 719548,
+     "indistinguishable": 3428170,
+     "poor": 16399484
     }
    },
-   "spearman_cindex": 0.8958161766333779
+   "spearman_cindex": 0.8914118662216663
   }
  }
 }

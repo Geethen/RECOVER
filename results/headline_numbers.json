@@ -4,12 +4,12 @@
  "n_pixels_reported": 35740327,
  "local_share_reported": {
   "2022": 0.9998,
-  "2025": 0.9119
+  "2025": 0.9998
  },
  "local_area_Mha_reported": 3.216,
  "local_share_positive_trend": 0.9995,
  "local_area_kha_positive_trend": 477.3,
- "local_same_both_years": 0.912287,
+ "local_same_both_years": 1.0,
  "skip": [
   5,
   17,
@@ -155,93 +155,93 @@
    }
   },
   "all_2025": {
-   "good": 0.2017,
-   "indistinguishable": 0.2134,
-   "poor": 0.5848,
-   "area_kha": 2933.2
+   "good": 0.1961,
+   "indistinguishable": 0.2289,
+   "poor": 0.575,
+   "area_kha": 3216.0
   },
   "groups_2025": {
    "both up": {
-    "good": 0.2133,
-    "indistinguishable": 0.2335,
-    "poor": 0.5532,
-    "area_kha": 121.6
+    "good": 0.2487,
+    "indistinguishable": 0.3004,
+    "poor": 0.4509,
+    "area_kha": 147.2
    },
    "GPP only": {
-    "good": 0.2441,
-    "indistinguishable": 0.2457,
-    "poor": 0.5103,
-    "area_kha": 169.0
+    "good": 0.2386,
+    "indistinguishable": 0.2461,
+    "poor": 0.5153,
+    "area_kha": 186.1
    },
    "height only": {
-    "good": 0.199,
-    "indistinguishable": 0.2274,
-    "poor": 0.5736,
-    "area_kha": 124.5
+    "good": 0.2108,
+    "indistinguishable": 0.2779,
+    "poor": 0.5113,
+    "area_kha": 144.4
    },
    "invaded candidate": {
-    "good": 0.1057,
-    "indistinguishable": 0.1909,
-    "poor": 0.7033,
-    "area_kha": 90.4
+    "good": 0.136,
+    "indistinguishable": 0.2888,
+    "poor": 0.5752,
+    "area_kha": 112.9
    },
    "stable": {
-    "good": 0.1926,
-    "indistinguishable": 0.2066,
-    "poor": 0.6007,
-    "area_kha": 1958.1
+    "good": 0.1937,
+    "indistinguishable": 0.2166,
+    "poor": 0.5896,
+    "area_kha": 2104.1
    },
    "degrading": {
-    "good": 0.2405,
-    "indistinguishable": 0.2256,
-    "poor": 0.5338,
-    "area_kha": 469.7
+    "good": 0.1846,
+    "indistinguishable": 0.2253,
+    "poor": 0.5901,
+    "area_kha": 521.3
    },
    "positive-trend land": {
-    "good": 0.2215,
-    "indistinguishable": 0.2367,
-    "poor": 0.5418,
-    "area_kha": 414.6
+    "good": 0.2332,
+    "indistinguishable": 0.2725,
+    "poor": 0.4943,
+    "area_kha": 477.3
    }
   },
   "area_kha_2025": {
    "both up": {
-    "good": 25.9,
-    "indistinguishable": 28.4,
-    "poor": 67.3
+    "good": 36.6,
+    "indistinguishable": 44.2,
+    "poor": 66.4
    },
    "GPP only": {
-    "good": 41.2,
-    "indistinguishable": 41.5,
-    "poor": 86.2
+    "good": 44.4,
+    "indistinguishable": 45.8,
+    "poor": 95.9
    },
    "height only": {
-    "good": 24.8,
-    "indistinguishable": 28.3,
-    "poor": 71.4
+    "good": 30.4,
+    "indistinguishable": 40.1,
+    "poor": 73.8
    },
    "invaded candidate": {
-    "good": 9.6,
-    "indistinguishable": 17.3,
-    "poor": 63.6
+    "good": 15.3,
+    "indistinguishable": 32.6,
+    "poor": 64.9
    },
    "stable": {
-    "good": 377.2,
-    "indistinguishable": 404.6,
-    "poor": 1176.3
+    "good": 407.7,
+    "indistinguishable": 455.8,
+    "poor": 1240.6
    },
    "degrading": {
-    "good": 113.0,
-    "indistinguishable": 106.0,
-    "poor": 250.7
+    "good": 96.3,
+    "indistinguishable": 117.4,
+    "poor": 307.6
    },
    "positive-trend land": {
-    "good": 91.8,
-    "indistinguishable": 98.1,
-    "poor": 224.6
+    "good": 111.3,
+    "indistinguishable": 130.0,
+    "poor": 235.9
    }
   },
-  "max_abs_diff_pp_2022_2025": 0.63,
+  "max_abs_diff_pp_2022_2025": 1.13,
   "biome_2022": {
    "Albany Thicket": {
     "good": 0.1023,
@@ -433,61 +433,61 @@
   "persistence": {
    "transitions": {
     "good": {
-     "good": 0.5807,
-     "indistinguishable": 0.2635,
-     "poor": 0.1558
+     "good": 0.7097,
+     "indistinguishable": 0.2112,
+     "poor": 0.0791
     },
     "indistinguishable": {
-     "poor": 0.4376,
-     "indistinguishable": 0.3581,
-     "good": 0.2043
+     "indistinguishable": 0.5429,
+     "poor": 0.2864,
+     "good": 0.1707
     },
     "poor": {
-     "poor": 0.7842,
-     "indistinguishable": 0.1638,
-     "good": 0.052
+     "poor": 0.8269,
+     "indistinguishable": 0.1549,
+     "good": 0.0182
     }
    },
    "good in 2022": {
-    "old_fields_observed": 0.5807,
+    "old_fields_observed": 0.7097,
     "nonstable_1725": {
-     "unmatched": 0.8066,
-     "matched_expected": 0.6673,
-     "old_fields_on_matched": 0.5798,
-     "matched_share": 0.9905
+     "unmatched": 0.8965,
+     "matched_expected": 0.8272,
+     "old_fields_on_matched": 0.7082,
+     "matched_share": 0.9876
     },
     "all": {
-     "unmatched": 0.8698,
-     "matched_expected": 0.6823,
-     "old_fields_on_matched": 0.5806,
-     "matched_share": 0.9937
+     "unmatched": 0.9285,
+     "matched_expected": 0.8357,
+     "old_fields_on_matched": 0.7094,
+     "matched_share": 0.9949
     },
     "stable_1721": {
-     "unmatched": 0.9329,
-     "matched_expected": 0.7617,
-     "old_fields_on_matched": 0.5846,
-     "matched_share": 0.9246
+     "unmatched": 0.9625,
+     "matched_expected": 0.8683,
+     "old_fields_on_matched": 0.7207,
+     "matched_share": 0.9355
     }
    },
    "poor in 2022": {
-    "old_fields_observed": 0.7842,
+    "old_fields_observed": 0.8269,
     "nonstable_1725": {
-     "unmatched": 0.7122,
-     "matched_expected": 0.7101,
-     "old_fields_on_matched": 0.7765,
-     "matched_share": 0.9258
+     "unmatched": 0.721,
+     "matched_expected": 0.7869,
+     "old_fields_on_matched": 0.8192,
+     "matched_share": 0.922
     },
     "all": {
-     "unmatched": 0.7075,
-     "matched_expected": 0.7094,
-     "old_fields_on_matched": 0.7775,
-     "matched_share": 0.9473
+     "unmatched": 0.7171,
+     "matched_expected": 0.7859,
+     "old_fields_on_matched": 0.8204,
+     "matched_share": 0.9419
     },
     "stable_1721": {
-     "unmatched": 0.5685,
-     "matched_expected": 0.5613,
-     "old_fields_on_matched": 0.7417,
-     "matched_share": 0.3177
+     "unmatched": 0.5987,
+     "matched_expected": 0.7196,
+     "old_fields_on_matched": 0.7635,
+     "matched_share": 0.2841
     }
    }
   }
@@ -581,93 +581,93 @@
    }
   },
   "all_2025": {
-   "good": 0.204,
-   "indistinguishable": 0.2016,
-   "poor": 0.5944,
-   "area_kha": 2933.2
+   "good": 0.2411,
+   "indistinguishable": 0.2322,
+   "poor": 0.5266,
+   "area_kha": 3216.0
   },
   "groups_2025": {
    "both up": {
-    "good": 0.1906,
-    "indistinguishable": 0.2188,
-    "poor": 0.5906,
-    "area_kha": 121.6
+    "good": 0.2634,
+    "indistinguishable": 0.2885,
+    "poor": 0.4481,
+    "area_kha": 147.2
    },
    "GPP only": {
-    "good": 0.2409,
-    "indistinguishable": 0.225,
-    "poor": 0.5341,
-    "area_kha": 169.0
+    "good": 0.287,
+    "indistinguishable": 0.2454,
+    "poor": 0.4676,
+    "area_kha": 186.1
    },
    "height only": {
-    "good": 0.2032,
-    "indistinguishable": 0.2103,
-    "poor": 0.5865,
-    "area_kha": 124.5
+    "good": 0.2545,
+    "indistinguishable": 0.2696,
+    "poor": 0.4759,
+    "area_kha": 144.4
    },
    "invaded candidate": {
-    "good": 0.1075,
-    "indistinguishable": 0.1782,
-    "poor": 0.7143,
-    "area_kha": 90.4
+    "good": 0.161,
+    "indistinguishable": 0.2835,
+    "poor": 0.5555,
+    "area_kha": 112.9
    },
    "stable": {
-    "good": 0.199,
-    "indistinguishable": 0.1963,
-    "poor": 0.6047,
-    "area_kha": 1958.1
+    "good": 0.2359,
+    "indistinguishable": 0.2235,
+    "poor": 0.5407,
+    "area_kha": 2104.1
    },
    "degrading": {
-    "good": 0.234,
-    "indistinguishable": 0.2131,
-    "poor": 0.5529,
-    "area_kha": 469.7
+    "good": 0.2533,
+    "indistinguishable": 0.2257,
+    "poor": 0.521,
+    "area_kha": 521.3
    },
    "positive-trend land": {
-    "good": 0.2148,
-    "indistinguishable": 0.2188,
-    "poor": 0.5664,
-    "area_kha": 414.6
+    "good": 0.2699,
+    "indistinguishable": 0.2661,
+    "poor": 0.4641,
+    "area_kha": 477.3
    }
   },
   "area_kha_2025": {
    "both up": {
-    "good": 23.2,
-    "indistinguishable": 26.6,
-    "poor": 71.8
+    "good": 38.8,
+    "indistinguishable": 42.5,
+    "poor": 66.0
    },
    "GPP only": {
-    "good": 40.7,
-    "indistinguishable": 38.0,
-    "poor": 90.3
+    "good": 53.4,
+    "indistinguishable": 45.7,
+    "poor": 87.0
    },
    "height only": {
-    "good": 25.3,
-    "indistinguishable": 26.2,
-    "poor": 73.0
+    "good": 36.8,
+    "indistinguishable": 38.9,
+    "poor": 68.7
    },
    "invaded candidate": {
-    "good": 9.7,
-    "indistinguishable": 16.1,
-    "poor": 64.6
+    "good": 18.2,
+    "indistinguishable": 32.0,
+    "poor": 62.7
    },
    "stable": {
-    "good": 389.6,
-    "indistinguishable": 384.4,
-    "poor": 1184.0
+    "good": 496.2,
+    "indistinguishable": 470.2,
+    "poor": 1137.7
    },
    "degrading": {
-    "good": 109.9,
-    "indistinguishable": 100.1,
-    "poor": 259.7
+    "good": 132.0,
+    "indistinguishable": 117.7,
+    "poor": 271.6
    },
    "positive-trend land": {
-    "good": 89.1,
-    "indistinguishable": 90.7,
-    "poor": 234.8
+    "good": 128.8,
+    "indistinguishable": 127.0,
+    "poor": 221.5
    }
   },
-  "max_abs_diff_pp_2022_2025": 5.69,
+  "max_abs_diff_pp_2022_2025": 1.28,
   "biome_2022": {
    "Albany Thicket": {
     "good": 0.0716,
@@ -859,61 +859,61 @@
   "persistence": {
    "transitions": {
     "good": {
-     "good": 0.5392,
-     "indistinguishable": 0.2638,
-     "poor": 0.197
+     "good": 0.7233,
+     "indistinguishable": 0.2241,
+     "poor": 0.0526
     },
     "indistinguishable": {
-     "poor": 0.4867,
-     "indistinguishable": 0.312,
-     "good": 0.2012
+     "indistinguishable": 0.4961,
+     "poor": 0.2929,
+     "good": 0.2109
     },
     "poor": {
-     "poor": 0.8015,
-     "indistinguishable": 0.1462,
-     "good": 0.0523
+     "poor": 0.817,
+     "indistinguishable": 0.1523,
+     "good": 0.0308
     }
    },
    "good in 2022": {
-    "old_fields_observed": 0.5392,
+    "old_fields_observed": 0.7233,
     "nonstable_1725": {
-     "unmatched": 0.7591,
-     "matched_expected": 0.6133,
-     "old_fields_on_matched": 0.5398,
-     "matched_share": 0.9911
+     "unmatched": 0.8804,
+     "matched_expected": 0.7852,
+     "old_fields_on_matched": 0.7232,
+     "matched_share": 0.9938
     },
     "all": {
-     "unmatched": 0.8347,
-     "matched_expected": 0.6335,
-     "old_fields_on_matched": 0.5393,
-     "matched_share": 0.9955
+     "unmatched": 0.9154,
+     "matched_expected": 0.7874,
+     "old_fields_on_matched": 0.7229,
+     "matched_share": 0.9966
     },
     "stable_1721": {
-     "unmatched": 0.9153,
-     "matched_expected": 0.7354,
-     "old_fields_on_matched": 0.5368,
-     "matched_share": 0.9844
+     "unmatched": 0.9573,
+     "matched_expected": 0.8071,
+     "old_fields_on_matched": 0.7228,
+     "matched_share": 0.9925
     }
    },
    "poor in 2022": {
-    "old_fields_observed": 0.8015,
+    "old_fields_observed": 0.817,
     "nonstable_1725": {
-     "unmatched": 0.7718,
-     "matched_expected": 0.7333,
-     "old_fields_on_matched": 0.7993,
-     "matched_share": 0.96
+     "unmatched": 0.8265,
+     "matched_expected": 0.8174,
+     "old_fields_on_matched": 0.815,
+     "matched_share": 0.9703
     },
     "all": {
-     "unmatched": 0.76,
-     "matched_expected": 0.7208,
-     "old_fields_on_matched": 0.7996,
-     "matched_share": 0.9688
+     "unmatched": 0.8245,
+     "matched_expected": 0.814,
+     "old_fields_on_matched": 0.8146,
+     "matched_share": 0.9761
     },
     "stable_1721": {
-     "unmatched": 0.5632,
-     "matched_expected": 0.5819,
-     "old_fields_on_matched": 0.8034,
-     "matched_share": 0.4566
+     "unmatched": 0.7884,
+     "matched_expected": 0.7625,
+     "old_fields_on_matched": 0.8093,
+     "matched_share": 0.427
     }
    }
   }

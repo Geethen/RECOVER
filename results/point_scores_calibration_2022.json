@@ -26,7 +26,7 @@
   1.0
  ],
  "method": "ClassicHCAS calibrate(): splinefun monoH.FC, clipped to [0, 1]",
- "score": "full DoR (pmean-10 of conv, adjacent-bioregion and NIAPS DoRs; reads national_scored_<year>, which must be scored with the same AGG)",
+ "score": "full DoR (pmean-10 of conv, adjacent-bioregion and NIAPS DoRs; reads point_scores_national_<year>, which must be scored with the same AGG)",
  "knots": "0.1st pct, median cropland+built-up, median stable naturals, 99.9th pct (national sample, reported bioregions)",
  "n_points": 321326,
  "n_stable": 51230
