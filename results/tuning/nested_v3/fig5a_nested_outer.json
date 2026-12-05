@@ -1,5 +1,5 @@
 {
- "note": "Per-bioregion NESTED outer-fold AUCs for Fig. 7a (old Fig. 5a), 2026-11-22, deployed setting v3_k25.",
+ "note": "Per-bioregion AUCs of the nested cross-validation (outer folds) for the evaluation figure, deployed setting v3_k25.",
  "summary": {
   "nested": {
    "auc_crop": 0.9710235593538294,
