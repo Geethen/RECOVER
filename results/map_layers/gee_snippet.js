@@ -9,5 +9,6 @@ var trends_2000_2022 = ee.Image(ROOT + 'trends_2000_2022').rename(['gpp_slope', 
 
 var classVis = {bands: ['condition_class'], min: 1, max: 3, palette: ['0F4D3A', 'BDBDBD', 'C2802B']};
 Map.addLayer(classes_2022, classVis, 'Condition class 2022');
-Map.addLayer(condition_2022.select('dor'), {min: 0.3, max: 0.7, palette: ['C2802B', 'F5F5F5', '0F4D3A']}, 'DoR 2022', false);
+// DoR rescaled to 0-1 for display (Supplementary Note S3); compare classes, not DoR values, between bioregions.
+Map.addLayer(condition_2022.select('condition_index'), {min: 0.1, max: 0.9, palette: ['C2802B', 'F5F5F5', '0F4D3A']}, 'DoR 2022 (rescaled)', false);
 Map.setCenter(24.5, -31.5, 6);

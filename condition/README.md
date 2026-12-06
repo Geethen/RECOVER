@@ -16,15 +16,15 @@ For a short example that scores your own sites with this package, see
 | [`folds.py`](src/condition/folds.py) | Spatial cross-validation folds (k-fold nearest-neighbour distance matching, knndm) | `knndm_folds` |
 
 The deployed South African score is built from these parts in [`../workflow/common/scorer.py`](../workflow/common/scorer.py). That file
-adds the reference-point rules, the three contrast pools and the deployed settings (`CONFIGS["v3_k25"]`). The trend
+adds the reference-point rules, the three contrast pools and the deployed settings (`CONFIGS["v3_k25"]`). The trajectory
 classes come from [`../workflow/trends/trends_mann_kendall.py`](../workflow/trends/trends_mann_kendall.py), not from `trend.py`.
 
 ## Module for your own sites
 
 [`core.py`](src/condition/core.py) holds the DoR score for one site: mean cosine distance to the k nearest
-near-natural and contrast points, its bootstrap 95% interval and its class (`cosine_dists_to_set`, `knn_score`,
-`bootstrap_ci`, `classify`). It is the same formula as `scorer.py` for one contrast pool, without the spatial
-exclusion, and the main README's own-area example uses it. It is copied unchanged from the
+reference and contrast points, its bootstrap 95% uncertainty interval and its class (`cosine_dists_to_set`, `knn_score`,
+`bootstrap_ci`, `classify`). It is the same formula as `scorer.py` for one contrast pool, without the 3 km
+exclusion zone, and the main README's own-area example uses it. It is copied unchanged from the
 [DegreeofRecovery](https://github.com/Geethen/DegreeofRecovery) repository. The same code gives the same DoR only
 with the same inputs, reference points and settings.
 

@@ -38,17 +38,17 @@ def test_readme_own_area_example():
     from condition.core import bootstrap_ci, classify, cosine_dists_to_set, knn_score
     from condition.whiten import fit_whitener
     rng = np.random.default_rng(0)
-    X_natural, X_converted = rng.normal(1, 1, (300, 64)), rng.normal(-1, 1, (300, 64))
+    X_reference, X_converted = rng.normal(1, 1, (300, 64)), rng.normal(-1, 1, (300, 64))
     X_sites = np.vstack([rng.normal(1, 1, (3, 64)), rng.normal(-1, 1, (3, 64))])
-    whiten = fit_whitener(np.vstack([X_natural, X_sites]), shrink=0.625)
-    G, B, S = whiten(X_natural), whiten(X_converted), whiten(X_sites)
+    whiten = fit_whitener(np.vstack([X_reference, X_sites]), shrink=0.625)
+    G, B, S = whiten(X_reference), whiten(X_converted), whiten(X_sites)
     out = []
     for site in S:
         dor, lo, hi = bootstrap_ci(lambda g, b: knn_score(g, b, 25), cosine_dists_to_set(site, G),
                                    cosine_dists_to_set(site, B), n_boot=50, rng=rng)
         assert 0 <= lo <= dor <= hi <= 1
         out.append((dor, classify(dor, lo, hi, 0.5)))
-    assert min(d for d, _ in out[:3]) > max(d for d, _ in out[3:])     # natural-like sites score higher
+    assert min(d for d, _ in out[:3]) > max(d for d, _ in out[3:])     # reference-like sites score higher
     assert all(c in ("regenerating", "indistinguishable", "degraded") for _, c in out)
 
 

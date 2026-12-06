@@ -8,34 +8,34 @@ var STATS = {"national":{"kha":3224.0,"kha_classed":3216.0,"cls_pct":[20.4,21.8,
 var CONDITION_NAMES = ['Near-natural', 'Indeterminate', 'Severely degraded'];
 var CONDITION_COLORS = ['#0F4D3A', '#BDBDBD', '#C2802B'];
 var GROUP_NAMES = [
-  'GPP and height increasing',
-  'GPP only increasing',
-  'Height only increasing',
+  'GPP and height increased',
+  'Only GPP increased',
+  'Only height increased',
   'Invaded candidate',
-  'Stable (no trend)',
-  'Degrading'
+  'No significant trend',
+  'Decline'
 ];
 var GROUP_COLORS = [
   '#08306B', '#2171B5', '#6BAED6', '#9E4FA5', '#D9D9D9', '#B2182B'
 ];
 var TRAJECTORY_NAMES = [
   'GPP and short-vegetation height both increasing',
-  'GPP increasing; height has no trend',
-  'Height increasing; GPP has no trend',
-  'No trend in either GPP or height',
+  'GPP increasing; height has no significant trend',
+  'Height increasing; GPP has no significant trend',
+  'No significant trend in GPP or height',
   'GPP decreasing',
   'Short-vegetation height decreasing',
   'GPP and short-vegetation height both decreasing'
 ];
 var LAYER_NAMES = [
   'Condition class 2022',
-  'Degree of regeneration (DoR) 2022',
+  'Degree of regeneration (DoR) 2022, raw',
   'Trajectory group 2000–2022',
   'GPP trend (Theil–Sen slope)',
   'Height trend (Theil–Sen slope)',
-  'Condition index 2022'
+  'DoR 2022, rescaled for display'
 ];
-var DEFAULT_LAYER = 5;   // condition index: comparable colours across bioregions
+var DEFAULT_LAYER = 0;   // condition class: the only value comparable between bioregions
 
 // DATA
 var conditionBands = [
@@ -414,7 +414,7 @@ function distributionChart(record) {
 function trajectoryChart(record) {
   var shortNames = [
     'GPP + height ↑', 'GPP only ↑', 'Height only ↑',
-    'Invaded candidate', 'Stable', 'Degrading'
+    'Invaded candidate', 'No sig. trend', 'Decline'
   ];
   var values = GROUP_NAMES.map(function(name, i) {
     var area = record.grp_kha ? record.grp_kha[i] : null;
@@ -612,9 +612,9 @@ layerDefinitions[LAYER_NAMES[5]] = {
   image: condition.select('condition_index'),
   vis: {min: 0.1, max: 0.9, palette: ['#C2802B', '#F5F5F5', '#0F4D3A']},
   ticks: ['0.10', '0.50', '0.90'],
-  units: 'DoR rescaled to 0–1 with one national monotone spline, so colours compare across ' +
-    'bioregions (raw DoR is on each bioregion\'s own scale). For display only; the classes and ' +
-    'statistics use DoR.'
+  units: 'DoR rescaled to 0–1 for display (monotone spline, Supplementary Note S3). Neither raw nor ' +
+    'rescaled DoR is comparable between bioregions; compare condition classes. The classes and ' +
+    'statistics use the raw DoR.'
 };
 layerDefinitions[LAYER_NAMES[4]] = {
   image: trends.select('svh_slope'),
@@ -824,10 +824,10 @@ leftPanel.add(label(
 var aboutPanel = ui.Panel({style: {shown: false, margin: '4px 0'}});
 [
   'Old fields are formerly cultivated areas where cropping has been abandoned.',
-  'Degree of regeneration (DoR, 0–1) measures similarity to nearby stable natural reference vegetation.',
+  'Degree of regeneration (DoR, 0–1) measures how much more a pixel resembles stable untransformed land of its bioregion than converted land, adjacent bioregions or invaded land.',
   'The three condition classes are near-natural, indeterminate and severely degraded; the map uses the supplied classes and bioregion thresholds.',
   'Trajectory groups combine Mann–Kendall significance (p < 0.05) with the Theil–Sen trend sign for GPP and short-vegetation height.',
-  'An invaded candidate has a positive trend on a pixel mapped as invasive alien plants; it does not necessarily indicate recovery.',
+  'An invaded candidate has an increase on a NIAPS-mapped invasion. A decline is a statistical decrease, not degradation; condition is shown by the classes.',
   'RECOVER data are licensed CC BY 4.0; please cite the accompanying RECOVER article and acknowledge Global Pasture Watch.'
 ].forEach(function(text) {
   aboutPanel.add(label(text, STYLE.muted));
